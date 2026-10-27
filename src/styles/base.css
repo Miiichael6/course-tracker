@@ -59,6 +59,17 @@ button {
   cursor: default;
 }
 
+.button--ghost {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.button--ghost:hover:not(:disabled) {
+  background: var(--surface-alt);
+}
+
 .button--small {
   padding: 6px 14px;
   font-size: 14px;
