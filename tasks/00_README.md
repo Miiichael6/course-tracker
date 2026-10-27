@@ -30,7 +30,7 @@ Documento fuente: [../docs/concepto.md](../docs/concepto.md)
 ## Decisiones pendientes (bloquean tareas)
 
 - [x] **D1** El proyecto no es un repositorio git. ¿Lo inicializo para trabajar cada tarea en su rama? → **Sí**: `git init`, la tarea 01 queda como commit inicial en `main` (2026-10-26)
-- [x] **D2** ¿Qué reproductor se usa? → **Vidstack** (`@vidstack/react`), personalizable y profesional (2026-10-26). Los formatos que WebView2 no decodifica (avi, algunos mkv) siguen ofreciendo "Abrir con el reproductor del sistema"; convertir con ffmpeg queda fuera del alcance por ahora
+- [x] **D2** ¿Qué reproductor se usa? → **Video.js 10** (`@videojs/react`), personalizable y profesional (2026-10-26; al instalar Vidstack resultó deprecado, sustituido por su sucesor). Los formatos que WebView2 no decodifica (avi, algunos mkv) siguen ofreciendo "Abrir con el reproductor del sistema"; convertir con ffmpeg queda fuera del alcance por ahora
 
 ## Tablero
 
@@ -38,7 +38,7 @@ Documento fuente: [../docs/concepto.md](../docs/concepto.md)
 |---|---|---|---|---|
 | 01 | [Backend Rust: escaneo y persistencia](done/01_backend_rust.md) | 1 Base | ninguna | ✅ Terminada |
 | 02 | [Base del frontend y biblioteca](done/02_biblioteca.md) | 2 Biblioteca | 01 | ✅ Terminada |
-| 03 | [Reproductor: temario, visor y progreso](pending/03_reproductor.md) | 3 Reproductor | 02 | ⬜ Pendiente |
+| 03 | [Reproductor: temario, visor y progreso](done/03_reproductor.md) | 3 Reproductor | 02 | ✅ Terminada |
 | 04 | [Autoplay, velocidad, subtítulos y duraciones](pending/04_experiencia_estudio.md) | 4 Experiencia | 03 | ⬜ Pendiente |
 | 05 | [Pestañas: resumen, recursos y notas](pending/05_pestanas_recursos_notas.md) | 5 Pestañas | 03 | ⬜ Pendiente |
 | 06 | [Acabado visual e instalador](pending/06_acabado_build.md) | 6 Cierre | 04, 05 | ⬜ Pendiente |

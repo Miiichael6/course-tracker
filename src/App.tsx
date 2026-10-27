@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { api } from "./api";
 import DropOverlay from "./components/DropOverlay";
 import Library from "./components/library/Library";
-import CourseScreen from "./components/player/CourseScreen";
+import CoursePlayer from "./components/player/CoursePlayer";
 import { useFolderDrop } from "./hooks/useFolderDrop";
 import type { Course } from "./types";
 
@@ -29,7 +29,7 @@ export default function App() {
   return (
     <>
       {course ? (
-        <CourseScreen course={course} onBack={() => setCourse(null)} />
+        <CoursePlayer key={course.id} course={course} onBack={() => setCourse(null)} />
       ) : (
         <Library onOpen={openCourse} opening={opening} error={error} onDismissError={() => setError(null)} />
       )}

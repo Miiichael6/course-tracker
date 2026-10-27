@@ -1,0 +1,106 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { api } from "../api";
+import type { Progress } from "../types";
+import { throttleTask } from "../utils/throttle";
+
+const SAVE_INTERVAL_MS = 1500;
+
+/**
+ * Loads a course's progress and saves every change, throttled. The ref holds the latest
+ * progress (source of truth); the state is the snapshot the UI renders.
+ */
+export function useCourseProgress(courseId: string) {
+  const [progress, setProgress] = useState<Progress | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const latest = useRef<Progress | null>(null);
+
+  const saver = useMemo(
+    () =>
+      throttleTask(() => {
+        if (latest.current) api.saveProgress(courseId, latest.current).catch((e) => setError(String(e)));
+      }, SAVE_INTERVAL_MS),
+    [courseId],
+  );
+
+  useEffect(() => {
+    let active = true;
+    api
+      .getProgress(courseId)
+      .then((loaded) => {
+        if (!active) return;
+        latest.current = loaded;
+        setProgress(loaded);
+      })
+      .catch((e) => active && setError(String(e)));
+
+    const flushWhenHidden = () => document.visibilityState === "hidden" && saver.flush();
+    document.addEventListener("visibilitychange", flushWhenHidden);
+    window.addEventListener("beforeunload", saver.flush);
+    return () => {
+      active = false;
+      document.removeEventListener("visibilitychange", flushWhenHidden);
+      window.removeEventListener("beforeunload", saver.flush);
+      saver.flush();
+    };
+  }, [courseId, saver]);
+
+  const update = useCallback(
+    (change: (current: Progress) => Progress) => {
+      if (!latest.current) return;
+      const next = change(latest.current);
+      if (next === latest.current) return;
+      latest.current = next;
+      setProgress(next);
+      saver.schedule();
+    },
+    [saver],
+  );
+
+  /** Stores the playback position without re-rendering (it changes several times per second). */
+  const setPosition = useCallback(
+    (lectureId: string, seconds: number) => {
+      if (!latest.current) return;
+      latest.current = { ...latest.current, positions: { ...latest.current.positions, [lectureId]: seconds } };
+      saver.schedule();
+    },
+    [saver],
+  );
+
+  const setComplete = useCallback(
+    (lectureId: string, complete: boolean) =>
+      update((current) => {
+        if (current.completed.includes(lectureId) === complete) return current;
+        const completed = complete
+          ? [...current.completed, lectureId]
+          : current.completed.filter((id) => id !== lectureId);
+        return { ...current, completed };
+      }),
+    [update],
+  );
+
+  const toggleComplete = useCallback(
+    (lectureId: string) => setComplete(lectureId, !latest.current?.completed.includes(lectureId)),
+    [setComplete],
+  );
+
+  const setLastLecture = useCallback(
+    (lectureId: string) =>
+      update((current) => (current.lastLecture === lectureId ? current : { ...current, lastLecture: lectureId })),
+    [update],
+  );
+
+  const setDuration = useCallback(
+    (lectureId: string, seconds: number) =>
+      update((current) =>
+        current.durations[lectureId] === seconds
+          ? current
+          : { ...current, durations: { ...current.durations, [lectureId]: seconds } },
+      ),
+    [update],
+  );
+
+  /** Saved position read from the ref, so it includes positions stored without re-render. */
+  const positionOf = useCallback((lectureId: string) => latest.current?.positions[lectureId], []);
+
+  return { progress, error, setComplete, toggleComplete, setLastLecture, setDuration, setPosition, positionOf };
+}

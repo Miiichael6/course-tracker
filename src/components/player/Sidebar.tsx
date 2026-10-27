@@ -1,0 +1,74 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { Course, Lecture, Progress } from "../../types";
+import { filterSections, sectionStats } from "../../utils/course";
+import Icon from "../Icon";
+import SectionItem from "./SectionItem";
+
+interface Props {
+  course: Course;
+  progress: Progress;
+  currentId: string | null;
+  onSelect: (lecture: Lecture) => void;
+  onToggleComplete: (lecture: Lecture) => void;
+  onClose: () => void;
+}
+
+export default function Sidebar({ course, progress, currentId, onSelect, onToggleComplete, onClose }: Props) {
+  const [query, setQuery] = useState("");
+  const listRef = useRef<HTMLDivElement>(null);
+
+  const completed = useMemo(() => new Set(progress.completed), [progress.completed]);
+  const sections = useMemo(() => filterSections(course.sections, query), [course.sections, query]);
+  // Stats come from the full sections, so searching doesn't change the counts.
+  const statsById = useMemo(
+    () => new Map(course.sections.map((section) => [section.id, sectionStats(section, completed, progress.durations)])),
+    [course.sections, completed, progress.durations],
+  );
+  const searching = query.trim() !== "";
+
+  // Keep the current lecture visible when it changes (after its section unfolds).
+  useEffect(() => {
+    const frame = requestAnimationFrame(() =>
+      listRef.current?.querySelector(".lecture-row--current")?.scrollIntoView({ block: "nearest" }),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [currentId]);
+
+  return (
+    <aside className="sidebar">
+      <header className="sidebar__header">
+        <h2>Contenido del curso</h2>
+        <button className="icon-button" onClick={onClose} title="Ocultar">
+          <Icon name="close" size={16} />
+        </button>
+      </header>
+
+      <label className="sidebar__search">
+        <Icon name="search" size={16} />
+        <input
+          type="search"
+          placeholder="Buscar clase"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+      </label>
+
+      <div className="sidebar__list" ref={listRef}>
+        {sections.map((section) => (
+          <SectionItem
+            key={section.id}
+            section={section}
+            stats={statsById.get(section.id)!}
+            completed={completed}
+            durations={progress.durations}
+            currentId={currentId}
+            forceOpen={searching}
+            onSelect={onSelect}
+            onToggleComplete={onToggleComplete}
+          />
+        ))}
+        {sections.length === 0 && <p className="sidebar__empty muted">Ninguna clase coincide con "{query}".</p>}
+      </div>
+    </aside>
+  );
+}
