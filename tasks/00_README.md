@@ -37,7 +37,7 @@ Documento fuente: [../docs/concepto.md](../docs/concepto.md)
 | # | Tarea | Fase | Depende de | Estado |
 |---|---|---|---|---|
 | 01 | [Backend Rust: escaneo y persistencia](done/01_backend_rust.md) | 1 Base | ninguna | ✅ Terminada |
-| 02 | [Base del frontend y biblioteca](pending/02_biblioteca.md) | 2 Biblioteca | 01 | ⬜ Pendiente |
+| 02 | [Base del frontend y biblioteca](done/02_biblioteca.md) | 2 Biblioteca | 01 | ✅ Terminada |
 | 03 | [Reproductor: temario, visor y progreso](pending/03_reproductor.md) | 3 Reproductor | 02 | ⬜ Pendiente |
 | 04 | [Autoplay, velocidad, subtítulos y duraciones](pending/04_experiencia_estudio.md) | 4 Experiencia | 03 | ⬜ Pendiente |
 | 05 | [Pestañas: resumen, recursos y notas](pending/05_pestanas_recursos_notas.md) | 5 Pestañas | 03 | ⬜ Pendiente |
