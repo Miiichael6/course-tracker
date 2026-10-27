@@ -1,0 +1,61 @@
+// Mirrors the serde structs in src-tauri/src/scanner.rs and store.rs.
+
+export type LectureKind = "video" | "audio" | "html" | "pdf" | "text";
+
+export interface Resource {
+  name: string;
+  path: string;
+  ext: string;
+  size: number;
+}
+
+export interface Subtitle {
+  label: string;
+  path: string;
+}
+
+export interface Lecture {
+  id: string;
+  index: number;
+  title: string;
+  kind: LectureKind;
+  path: string;
+  ext: string;
+  subtitles: Subtitle[];
+  resources: Resource[];
+}
+
+export interface Section {
+  id: string;
+  index: number;
+  title: string;
+  lectures: Lecture[];
+  resources: Resource[];
+}
+
+export interface Course {
+  id: string;
+  title: string;
+  root: string;
+  sections: Section[];
+  totalLectures: number;
+}
+
+export interface Progress {
+  completed: string[];
+  positions: Record<string, number>;
+  durations: Record<string, number>;
+  notes: Record<string, string>;
+  lastLecture: string | null;
+}
+
+export interface LibraryItem {
+  id: string;
+  title: string;
+  root: string;
+  totalLectures: number;
+  addedAt: number;
+  lastOpened: number;
+  completed: number;
+  exists: boolean;
+}

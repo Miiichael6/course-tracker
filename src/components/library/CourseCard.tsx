@@ -1,0 +1,88 @@
+import type { LibraryItem } from "../../types";
+import { formatRelative, percent } from "../../utils/format";
+import Icon from "../Icon";
+
+interface Props {
+  item: LibraryItem;
+  onOpen: (item: LibraryItem) => void;
+  onRemove: (item: LibraryItem) => void;
+}
+
+const HUE_STEPS = 360;
+
+/** Same course, same cover color. */
+function coverHue(id: string): number {
+  return parseInt(id.slice(0, 6), 16) % HUE_STEPS;
+}
+
+function initials(title: string): string {
+  return title
+    .split(/\s+/)
+    .filter((word) => /^[\p{L}\p{N}]/u.test(word))
+    .slice(0, 2)
+    .map((word) => word[0].toUpperCase())
+    .join("");
+}
+
+export default function CourseCard({ item, onOpen, onRemove }: Props) {
+  const done = percent(item.completed, item.totalLectures);
+  const hue = coverHue(item.id);
+  const started = item.completed > 0;
+
+  return (
+    <article className={`course-card ${item.exists ? "" : "course-card--missing"}`}>
+      <button
+        className="course-card__cover"
+        style={{ background: `linear-gradient(135deg, hsl(${hue} 70% 45%), hsl(${(hue + 40) % HUE_STEPS} 75% 30%))` }}
+        onClick={() => onOpen(item)}
+        disabled={!item.exists}
+        title={item.exists ? "Abrir curso" : "La carpeta ya no existe"}
+      >
+        <span className="course-card__initials">{initials(item.title)}</span>
+        {item.exists && (
+          <span className="course-card__play">
+            <Icon name="play" size={26} />
+          </span>
+        )}
+      </button>
+
+      <div className="course-card__body">
+        <h3 className="course-card__title" title={item.title}>
+          {item.title}
+        </h3>
+        <p className="course-card__path" title={item.root}>
+          {item.root}
+        </p>
+
+        {item.exists ? (
+          <>
+            <div className="progress" aria-label={`${done}% completado`}>
+              <div className="progress__fill" style={{ width: `${done}%` }} />
+            </div>
+            <p className="course-card__meta">
+              {item.completed} de {item.totalLectures} clases · {done}%
+            </p>
+          </>
+        ) : (
+          <p className="course-card__warning">
+            <Icon name="alert" size={14} /> Carpeta no encontrada
+          </p>
+        )}
+
+        <footer className="course-card__footer">
+          <span className="muted">Abierto {formatRelative(item.lastOpened)}</span>
+          <div className="course-card__actions">
+            <button className="icon-button" onClick={() => onRemove(item)} title="Quitar de la biblioteca">
+              <Icon name="trash" size={16} />
+            </button>
+            {item.exists && (
+              <button className="button button--small" onClick={() => onOpen(item)}>
+                {started ? "Continuar" : "Empezar"}
+              </button>
+            )}
+          </div>
+        </footer>
+      </div>
+    </article>
+  );
+}

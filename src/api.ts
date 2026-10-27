@@ -1,0 +1,24 @@
+import { convertFileSrc, invoke } from "@tauri-apps/api/core";
+import type { Course, LibraryItem, Progress } from "./types";
+
+export const api = {
+  openCourse: (path: string) => invoke<Course>("open_course", { path }),
+  getLibrary: () => invoke<LibraryItem[]>("get_library"),
+  removeCourse: (id: string) => invoke<void>("remove_course", { id }),
+  getProgress: (id: string) => invoke<Progress>("get_progress", { id }),
+  saveProgress: (id: string, progress: Progress) => invoke<void>("save_progress", { id, progress }),
+  readTextFile: (path: string) => invoke<string>("read_text_file", { path }),
+  readSubtitle: (path: string) => invoke<string>("read_subtitle", { path }),
+  openExternal: (path: string) => invoke<void>("open_external", { path }),
+  revealInFolder: (path: string) => invoke<void>("reveal_in_folder", { path }),
+};
+
+const ASSET_BASE = convertFileSrc("");
+
+/**
+ * Asset-protocol URL for a local file. Unlike convertFileSrc, each path segment is
+ * encoded separately so relative links inside local html files keep resolving.
+ */
+export function fileUrl(path: string): string {
+  return ASSET_BASE + path.replace(/\\/g, "/").split("/").map(encodeURIComponent).join("/");
+}
