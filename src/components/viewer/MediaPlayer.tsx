@@ -1,10 +1,12 @@
 import { Audio, AudioPlayer, AudioSkin } from "@videojs/react/audio";
 import { I18nProvider } from "@videojs/react/i18n";
 import { Video, VideoPlayer, VideoSkin } from "@videojs/react/video";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { fileUrl } from "../../api";
+import { useSubtitleTracks } from "../../hooks/useSubtitleTracks";
 import type { Lecture } from "../../types";
 import { reachedCompletion, resumePosition } from "../../utils/playback";
+import UnsupportedMedia from "./UnsupportedMedia";
 import "@videojs/react/audio/skin.css";
 import "@videojs/react/video/skin.css";
 
@@ -14,24 +16,46 @@ interface Props {
   lecture: Lecture;
   /** Saved position in seconds, if any. */
   startAt: number | undefined;
+  autoPlay: boolean;
+  playbackRate: number;
   onPosition: (seconds: number) => void;
   onDuration: (seconds: number) => void;
   onComplete: () => void;
+  onEnded: () => void;
+  onRateChange: (rate: number) => void;
 }
 
+type MediaEvent = React.SyntheticEvent<HTMLMediaElement>;
+
 /** Video.js player for video and audio lectures. Remount it (key) to change lecture. */
-export default function MediaPlayer({ lecture, startAt, onPosition, onDuration, onComplete }: Props) {
+export default function MediaPlayer({
+  lecture,
+  startAt,
+  autoPlay,
+  playbackRate,
+  onPosition,
+  onDuration,
+  onComplete,
+  onEnded,
+  onRateChange,
+}: Props) {
   const completionReported = useRef(false);
+  const [failed, setFailed] = useState(false);
+  const tracks = useSubtitleTracks(lecture.subtitles);
 
   const mediaProps = {
     src: fileUrl(lecture.path),
     preload: "metadata" as const,
-    onLoadedMetadata: (event: React.SyntheticEvent<HTMLMediaElement>) => {
+    autoPlay,
+    onLoadedMetadata: (event: MediaEvent) => {
       const media = event.currentTarget;
       onDuration(media.duration);
       media.currentTime = resumePosition(startAt, media.duration);
+      // A new source resets the speed, so the remembered one is applied on every load.
+      media.defaultPlaybackRate = playbackRate;
+      media.playbackRate = playbackRate;
     },
-    onTimeUpdate: (event: React.SyntheticEvent<HTMLMediaElement>) => {
+    onTimeUpdate: (event: MediaEvent) => {
       const { currentTime, duration } = event.currentTarget;
       onPosition(currentTime);
       if (!completionReported.current && reachedCompletion(currentTime, duration)) {
@@ -39,6 +63,12 @@ export default function MediaPlayer({ lecture, startAt, onPosition, onDuration, 
         onComplete();
       }
     },
+    onRateChange: (event: MediaEvent) => onRateChange(event.currentTarget.playbackRate),
+    onEnded,
+    onError: () => setFailed(true),
+    children: tracks.map((track) => (
+      <track key={track.src} kind="subtitles" src={track.src} label={track.label} srcLang={track.language} />
+    )),
   };
 
   return (
@@ -58,6 +88,7 @@ export default function MediaPlayer({ lecture, startAt, onPosition, onDuration, 
               <Video {...mediaProps} playsInline />
             </VideoSkin>
           </VideoPlayer>
+          {failed && <UnsupportedMedia lecture={lecture} />}
         </div>
       )}
     </I18nProvider>

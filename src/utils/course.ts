@@ -59,3 +59,19 @@ export function filterSections(sections: Section[], query: string): Section[] {
     }))
     .filter((section) => section.lectures.length > 0);
 }
+
+export function isMediaLecture(lecture: Lecture): boolean {
+  return lecture.kind === "video" || lecture.kind === "audio";
+}
+
+/** First media lecture whose duration is unknown and hasn't failed before. */
+export function nextLectureWithoutDuration(
+  entries: LectureEntry[],
+  durations: Record<string, number>,
+  failed: Set<string>,
+): Lecture | null {
+  const found = entries.find(
+    ({ lecture }) => isMediaLecture(lecture) && durations[lecture.id] === undefined && !failed.has(lecture.id),
+  );
+  return found?.lecture ?? null;
+}
