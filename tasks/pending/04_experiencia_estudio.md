@@ -9,12 +9,12 @@ Estudiar seguido como en Udemy: pasa sola a la siguiente clase, se controla la v
 ## Pasos
 
 ### Paso 1: Controles de clase
-- [ ] `src/components/player/LectureToolbar.tsx`: anterior/siguiente, interruptor de reproducción automática, marcar completada; la velocidad se elige en el menú de Vidstack y, junto con autoplay, se recuerda en `localStorage` con try/catch (§4.2, D2)
+- [ ] `src/components/player/LectureToolbar.tsx`: anterior/siguiente, interruptor de reproducción automática, marcar completada; la velocidad se elige en el menú de Video.js y, junto con autoplay, se recuerda en `localStorage` con try/catch (§4.2, D2)
 - [ ] `src/components/viewer/NextUpOverlay.tsx`: al terminar, "Siguiente: …" con cuenta atrás de 5 s, "Reproducir ahora" y "Cancelar" (§4.1)
 
 ### Paso 2: Subtítulos y formatos
-- [ ] `MediaPlayer.tsx`: pistas `<Track kind="subtitles">` de Vidstack desde `read_subtitle` como Blob URL (se liberan al cambiar de clase), elegibles en su menú (§4.2)
-- [ ] `MediaPlayer.tsx`: si Vidstack emite error de formato, mensaje + botón "Abrir con el reproductor del sistema" (`open_external`) (§4.4, ver D2)
+- [ ] `MediaPlayer.tsx`: pistas `<track kind="subtitles">` dentro de `<Video>` de Video.js desde `read_subtitle` como Blob URL (se liberan al cambiar de clase), elegibles en su menú (§4.2)
+- [ ] `MediaPlayer.tsx`: si Video.js emite error de formato, mensaje + botón "Abrir con el reproductor del sistema" (`open_external`) (§4.4, ver D2)
 
 ### Paso 3: Duraciones
 - [ ] `src/hooks/useDurationProbe.ts`: lee en segundo plano, de una en una, la duración de los videos que aún no la tienen (`<video preload="metadata">` con tiempo límite) y la guarda en `Progress.durations` (§4.3)

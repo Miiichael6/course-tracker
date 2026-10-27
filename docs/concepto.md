@@ -21,7 +21,7 @@ Stack: Tauri 2 + Vite + TypeScript + React (frontend) y Rust (backend).
 
 ## §4 Experiencia de estudio
 - §4.1 Al terminar, pasar a la siguiente con cuenta atrás cancelable (reproducción automática activable).
-- §4.2 Anterior/siguiente, velocidad de reproducción, subtítulos. Reproductor: Vidstack (personalizable).
+- §4.2 Anterior/siguiente, velocidad de reproducción, subtítulos. Reproductor: Video.js 10 (personalizable).
 - §4.3 Duración de cada video, calculada en segundo plano.
 - §4.4 Si el formato no se puede reproducir (mkv, avi…), ofrecer abrirlo con el reproductor del sistema.
 
