@@ -1,8 +1,14 @@
 import { useEffect, useState } from "react";
-import type { Lecture, LectureKind, Section } from "../../types";
-import type { SectionStats } from "../../utils/course";
+import type { Lecture, LectureKind, Progress, Resource, Section } from "../../types";
+import { watchedFraction, type SectionStats } from "../../utils/course";
 import { formatClock, formatLength } from "../../utils/format";
 import Icon, { type IconName } from "../Icon";
+import ProgressRing from "../ProgressRing";
+import LectureThumbnail from "./LectureThumbnail";
+import ResourceMenu from "./ResourceMenu";
+
+const SECTION_RING_SIZE = 36;
+const LECTURE_RING_SIZE = 20;
 
 const KIND_ICONS: Record<LectureKind, IconName> = {
   video: "video",
@@ -15,24 +21,27 @@ const KIND_ICONS: Record<LectureKind, IconName> = {
 interface Props {
   section: Section;
   stats: SectionStats;
-  completed: Set<string>;
-  durations: Record<string, number>;
+  progress: Progress;
+  /** Video thumbnail URLs by lecture id. */
+  thumbnails: Record<string, string>;
   currentId: string | null;
   /** Searching keeps every matching section expanded. */
   forceOpen: boolean;
   onSelect: (lecture: Lecture) => void;
   onToggleComplete: (lecture: Lecture) => void;
+  onOpenResource: (resource: Resource) => void;
 }
 
 export default function SectionItem({
   section,
   stats,
-  completed,
-  durations,
+  progress,
+  thumbnails,
   currentId,
   forceOpen,
   onSelect,
   onToggleComplete,
+  onOpenResource,
 }: Props) {
   const containsCurrent = section.lectures.some((lecture) => lecture.id === currentId);
   const [open, setOpen] = useState(containsCurrent);
@@ -48,6 +57,12 @@ export default function SectionItem({
   return (
     <section className="section-item">
       <button className="section-item__header" onClick={() => setOpen(!expanded)} aria-expanded={expanded}>
+        <ProgressRing
+          value={stats.total > 0 ? stats.done / stats.total : 0}
+          size={SECTION_RING_SIZE}
+          done={stats.total > 0 && stats.done === stats.total}
+          showLabel
+        />
         <span className="section-item__heading">
           <strong>
             Sección {section.index}: {section.title}
@@ -61,26 +76,38 @@ export default function SectionItem({
         <ul className="section-item__lectures">
           {section.lectures.map((lecture) => {
             const isCurrent = lecture.id === currentId;
-            const isDone = completed.has(lecture.id);
-            const duration = durations[lecture.id];
+            const isDone = progress.completed.includes(lecture.id);
+            const watched = watchedFraction(lecture, progress);
+            const duration = progress.durations[lecture.id];
             return (
               <li key={lecture.id} className={`lecture-row ${isCurrent ? "lecture-row--current" : ""}`}>
-                <input
-                  type="checkbox"
-                  className="lecture-row__check"
-                  checked={isDone}
-                  onChange={() => onToggleComplete(lecture)}
-                  title={isDone ? "Marcar como no completada" : "Marcar como completada"}
-                />
+                <button
+                  className="lecture-row__ring"
+                  onClick={() => onToggleComplete(lecture)}
+                  aria-pressed={isDone}
+                  title={
+                    isDone
+                      ? "Completada · pulsa para desmarcarla"
+                      : `${Math.round(watched * 100)}% visto · pulsa para marcarla completada`
+                  }
+                >
+                  <ProgressRing value={watched} size={LECTURE_RING_SIZE} done={isDone} />
+                </button>
                 <button className="lecture-row__main" onClick={() => onSelect(lecture)}>
-                  <span className="lecture-row__title">
-                    {lecture.index}. {lecture.title}
-                  </span>
-                  <span className="lecture-row__meta">
-                    <Icon name={KIND_ICONS[lecture.kind]} size={14} />
-                    {duration ? formatClock(duration) : lecture.ext.toUpperCase()}
+                  {lecture.kind === "video" && <LectureThumbnail src={thumbnails[lecture.id]} />}
+                  <span className="lecture-row__text">
+                    <span className="lecture-row__title">
+                      {lecture.index}. {lecture.title}
+                    </span>
+                    <span className="lecture-row__meta">
+                      <Icon name={KIND_ICONS[lecture.kind]} size={14} />
+                      {duration ? formatClock(duration) : lecture.ext.toUpperCase()}
+                    </span>
                   </span>
                 </button>
+                {lecture.resources.length > 0 && (
+                  <ResourceMenu resources={lecture.resources} onOpen={onOpenResource} />
+                )}
               </li>
             );
           })}

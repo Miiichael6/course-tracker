@@ -1,8 +1,9 @@
+mod cover;
 mod scanner;
 mod store;
 
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use scanner::Course;
 use store::{LibraryItem, Progress, Store};
@@ -14,22 +15,49 @@ const MAX_TEXT_BYTES: u64 = 5 * 1024 * 1024;
 #[tauri::command]
 fn open_course(app: AppHandle, store: State<Store>, path: String) -> Result<Course, String> {
     let course = scanner::scan(Path::new(&path))?;
-    // Let the webview stream videos/html/pdf from this folder through the asset protocol.
-    app.asset_protocol_scope()
-        .allow_directory(&path, true)
-        .map_err(|e| e.to_string())?;
-    store.touch_course(&course)?;
+    allow_files(&app, &path)?;
+    store.touch_course(&course, cover::pick_video(&course))?;
     Ok(course)
 }
 
-#[tauri::command]
-fn get_library(store: State<Store>) -> Vec<LibraryItem> {
-    store.library()
+/// Lets the webview stream videos/html/pdf/images from this folder through the asset protocol.
+fn allow_files(app: &AppHandle, dir: impl AsRef<Path>) -> Result<(), String> {
+    app.asset_protocol_scope().allow_directory(dir, true).map_err(|e| e.to_string())
+}
+
+fn covers_dir(app: &AppHandle) -> Result<PathBuf, String> {
+    Ok(app.path().app_data_dir().map_err(|e| e.to_string())?.join("covers"))
 }
 
 #[tauri::command]
-fn remove_course(store: State<Store>, id: String) -> Result<(), String> {
+fn get_library(app: AppHandle, store: State<Store>) -> Result<Vec<LibraryItem>, String> {
+    for root in store.roots_without_cover_video() {
+        if let Ok(course) = scanner::scan(Path::new(&root)) {
+            store.set_cover_video(&course.id, cover::pick_video(&course))?;
+        }
+    }
+    let items = store.library();
+    // The library shows covers before any course is opened.
+    allow_files(&app, covers_dir(&app)?)?;
+    for item in items.iter().filter(|i| i.exists) {
+        allow_files(&app, &item.entry.root)?;
+    }
+    Ok(items)
+}
+
+#[tauri::command]
+fn remove_course(app: AppHandle, store: State<Store>, id: String) -> Result<(), String> {
+    cover::remove_custom(&covers_dir(&app)?, &id, None);
     store.remove(&id)
+}
+
+/// Sets the user's own cover image, or goes back to the automatic one with None.
+#[tauri::command]
+fn set_course_cover(app: AppHandle, store: State<Store>, id: String, image: Option<String>) -> Result<(), String> {
+    let dir = covers_dir(&app)?;
+    let saved = image.map(|source| cover::save_custom(&dir, &id, Path::new(&source))).transpose()?;
+    cover::remove_custom(&dir, &id, saved.as_deref());
+    store.set_cover_image(&id, saved.map(|p| p.to_string_lossy().into_owned()))
 }
 
 #[tauri::command]
@@ -92,6 +120,7 @@ pub fn run() {
             open_course,
             get_library,
             remove_course,
+            set_course_cover,
             get_progress,
             save_progress,
             read_text_file,

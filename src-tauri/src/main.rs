@@ -2,5 +2,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    mi_udemy_lib::run()
+    pirate_course_tracker_lib::run()
 }

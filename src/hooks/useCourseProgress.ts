@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../api";
 import type { Progress } from "../types";
+import { withNote } from "../utils/course";
 import { throttleTask } from "../utils/throttle";
 
 const SAVE_INTERVAL_MS = 1500;
+/** Playback positions re-render the UI (the syllabus rings) once per this many seconds watched. */
+const POSITION_RENDER_STEP_S = 5;
 
 /**
  * Loads a course's progress and saves every change, throttled. The ref holds the latest
@@ -56,11 +59,17 @@ export function useCourseProgress(courseId: string) {
     [saver],
   );
 
-  /** Stores the playback position without re-rendering (it changes several times per second). */
+  /**
+   * Stores the playback position. It changes several times per second, so it only re-renders
+   * when it crosses a POSITION_RENDER_STEP_S boundary.
+   */
   const setPosition = useCallback(
     (lectureId: string, seconds: number) => {
       if (!latest.current) return;
+      const step = (value: number | undefined) => Math.floor((value ?? 0) / POSITION_RENDER_STEP_S);
+      const crossedStep = step(latest.current.positions[lectureId]) !== step(seconds);
       latest.current = { ...latest.current, positions: { ...latest.current.positions, [lectureId]: seconds } };
+      if (crossedStep) setProgress(latest.current);
       saver.schedule();
     },
     [saver],
@@ -99,8 +108,27 @@ export function useCourseProgress(courseId: string) {
     [update],
   );
 
+  /** Each keystroke re-renders (the notes list follows it); saving stays throttled. */
+  const setNote = useCallback(
+    (lectureId: string, text: string) =>
+      update((current) =>
+        (current.notes[lectureId] ?? "") === text ? current : { ...current, notes: withNote(current.notes, lectureId, text) },
+      ),
+    [update],
+  );
+
   /** Saved position read from the ref, so it includes positions stored without re-render. */
   const positionOf = useCallback((lectureId: string) => latest.current?.positions[lectureId], []);
 
-  return { progress, error, setComplete, toggleComplete, setLastLecture, setDuration, setPosition, positionOf };
+  return {
+    progress,
+    error,
+    setComplete,
+    toggleComplete,
+    setLastLecture,
+    setDuration,
+    setPosition,
+    setNote,
+    positionOf,
+  };
 }

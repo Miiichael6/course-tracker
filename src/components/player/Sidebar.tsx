@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Course, Lecture, Progress } from "../../types";
+import type { Course, Lecture, Progress, Resource } from "../../types";
 import { filterSections, sectionStats } from "../../utils/course";
 import Icon from "../Icon";
 import SectionItem from "./SectionItem";
@@ -7,13 +7,24 @@ import SectionItem from "./SectionItem";
 interface Props {
   course: Course;
   progress: Progress;
+  thumbnails: Record<string, string>;
   currentId: string | null;
   onSelect: (lecture: Lecture) => void;
   onToggleComplete: (lecture: Lecture) => void;
+  onOpenResource: (resource: Resource) => void;
   onClose: () => void;
 }
 
-export default function Sidebar({ course, progress, currentId, onSelect, onToggleComplete, onClose }: Props) {
+export default function Sidebar({
+  course,
+  progress,
+  thumbnails,
+  currentId,
+  onSelect,
+  onToggleComplete,
+  onOpenResource,
+  onClose,
+}: Props) {
   const [query, setQuery] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -59,12 +70,13 @@ export default function Sidebar({ course, progress, currentId, onSelect, onToggl
             key={section.id}
             section={section}
             stats={statsById.get(section.id)!}
-            completed={completed}
-            durations={progress.durations}
+            progress={progress}
+            thumbnails={thumbnails}
             currentId={currentId}
             forceOpen={searching}
             onSelect={onSelect}
             onToggleComplete={onToggleComplete}
+            onOpenResource={onOpenResource}
           />
         ))}
         {sections.length === 0 && <p className="sidebar__empty muted">Ninguna clase coincide con "{query}".</p>}

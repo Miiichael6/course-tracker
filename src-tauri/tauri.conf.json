@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Mi Udemy",
+  "productName": "Pirate Course Tracker",
   "version": "0.1.0",
   "identifier": "com.michael.miudemy",
   "build": {
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Mi Udemy",
+        "title": "Pirate Course Tracker",
         "width": 1400,
         "height": 860,
         "minWidth": 900,

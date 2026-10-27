@@ -6,6 +6,7 @@ import { fileUrl } from "../../api";
 import { useSubtitleTracks } from "../../hooks/useSubtitleTracks";
 import type { Lecture } from "../../types";
 import { reachedCompletion, resumePosition } from "../../utils/playback";
+import SubtitleOverlay from "./SubtitleOverlay";
 import UnsupportedMedia from "./UnsupportedMedia";
 import "@videojs/react/audio/skin.css";
 import "@videojs/react/video/skin.css";
@@ -41,6 +42,7 @@ export default function MediaPlayer({
 }: Props) {
   const completionReported = useRef(false);
   const [failed, setFailed] = useState(false);
+  const [videoElement, setVideoElement] = useState<HTMLVideoElement | null>(null);
   const tracks = useSubtitleTracks(lecture.subtitles);
 
   const mediaProps = {
@@ -85,7 +87,8 @@ export default function MediaPlayer({
         <div className="media-stage">
           <VideoPlayer>
             <VideoSkin className="media-skin media-skin--video">
-              <Video {...mediaProps} playsInline />
+              <Video {...mediaProps} ref={setVideoElement} playsInline />
+              <SubtitleOverlay video={videoElement} />
             </VideoSkin>
           </VideoPlayer>
           {failed && <UnsupportedMedia lecture={lecture} />}
