@@ -1,0 +1,73 @@
+# Tareas: Mi Udemy
+
+Documento fuente: [../docs/concepto.md](../docs/concepto.md)
+
+## Cómo se usa
+
+- Cada archivo `NN_nombre.md` es una tarea. Se hacen **en orden numérico** salvo que las dependencias digan otra cosa.
+- Cada tarea tiene un **Estado** general y una lista de **pasos** con casilla.
+- Al marcar un paso: `- [ ]` → `- [x]`.
+- Solo si una tarea es **muy compleja** (no es lo habitual), se **subdivide** en `NN.1_nombre.md`, `NN.2_nombre.md`... Cada subtarea enlaza a su padre (`**Tarea padre:**`) y la padre las lista en su sección `## Subtareas`. La padre no se cierra hasta que todas sus subtareas estén ✅.
+- Al cerrar cada **fase**, la app debe arrancar (`npm run tauri dev`) y se hace commit.
+- En la sección **Bitácora** de cada archivo se anotan, de forma resumida (1 a 3 líneas), decisiones no obvias, problemas y fecha de cierre.
+- Cada archivo vive en la carpeta que corresponde a su estado, y al moverlo se actualiza su enlace y su estado en el **Tablero**:
+
+  | Carpeta | Cuándo |
+  |---|---|
+  | [pending/](pending/) | Tarea no iniciada (⬜) o bloqueada (⛔) |
+  | [in_progress/](in_progress/) | Al **empezar** a trabajarla (🔄). Solo una familia a la vez |
+  | [done/](done/) | Al **terminarla** (✅), con todos sus pasos, criterios y subtareas cumplidos |
+
+### Leyenda de estados
+
+| Estado | Significado |
+|---|---|
+| ⬜ Pendiente | No iniciada |
+| 🔄 En progreso | Se está trabajando |
+| ✅ Terminada | Todos los pasos, criterios y subtareas cumplidos |
+| ⛔ Bloqueada | Espera una decisión o a otra tarea |
+
+## Decisiones pendientes (bloquean tareas)
+
+- [x] **D1** El proyecto no es un repositorio git. ¿Lo inicializo para trabajar cada tarea en su rama? → **Sí**: `git init`, la tarea 01 queda como commit inicial en `main` (2026-10-26)
+- [x] **D2** ¿Qué reproductor se usa? → **Vidstack** (`@vidstack/react`), personalizable y profesional (2026-10-26). Los formatos que WebView2 no decodifica (avi, algunos mkv) siguen ofreciendo "Abrir con el reproductor del sistema"; convertir con ffmpeg queda fuera del alcance por ahora
+
+## Tablero
+
+| # | Tarea | Fase | Depende de | Estado |
+|---|---|---|---|---|
+| 01 | [Backend Rust: escaneo y persistencia](done/01_backend_rust.md) | 1 Base | ninguna | ✅ Terminada |
+| 02 | [Base del frontend y biblioteca](pending/02_biblioteca.md) | 2 Biblioteca | 01 | ⬜ Pendiente |
+| 03 | [Reproductor: temario, visor y progreso](pending/03_reproductor.md) | 3 Reproductor | 02 | ⬜ Pendiente |
+| 04 | [Autoplay, velocidad, subtítulos y duraciones](pending/04_experiencia_estudio.md) | 4 Experiencia | 03 | ⬜ Pendiente |
+| 05 | [Pestañas: resumen, recursos y notas](pending/05_pestanas_recursos_notas.md) | 5 Pestañas | 03 | ⬜ Pendiente |
+| 06 | [Acabado visual e instalador](pending/06_acabado_build.md) | 6 Cierre | 04, 05 | ⬜ Pendiente |
+
+## Cobertura del documento fuente
+
+| Requisito del doc | Tarea |
+|---|---|
+| §1.1 Diálogo y arrastrar carpeta | 02 |
+| §1.2–§1.4 Secciones, orden, títulos, tipos | 01 |
+| §2.1–§2.2 Biblioteca | 02 |
+| §3.1 Barra de progreso | 03 |
+| §3.2 Temario lateral | 03 |
+| §3.3 Visor por tipo | 03 |
+| §3.4 Retomar y completar | 03 |
+| §4.1 Siguiente automática | 04 |
+| §4.2 Controles, velocidad, subtítulos | 04 |
+| §4.3 Duraciones | 04 |
+| §4.4 Formatos no soportados | 04 |
+| §5.1 Resumen | 05 |
+| §5.2 Recursos | 05 |
+| §5.3 Notas | 05 |
+| §6.1 Persistencia | 01, 03 |
+| §7.1 Tema y estados | 06 |
+| §7.2 Icono e instalador | 06 |
+
+## Diagrama de dependencias
+
+```
+01 → 02 → 03 ─┬→ 04 ─┬→ 06
+              └→ 05 ─┘
+```
