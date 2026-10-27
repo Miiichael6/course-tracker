@@ -56,6 +56,10 @@ export interface LibraryItem {
   totalLectures: number;
   addedAt: number;
   lastOpened: number;
+  /** Video the automatic cover frame is taken from. */
+  coverVideo: string | null;
+  /** The user's own cover, copied into the app data folder. */
+  coverImage: string | null;
   completed: number;
   exists: boolean;
 }

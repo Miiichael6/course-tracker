@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { api } from "../../api";
 import { useCourseProgress } from "../../hooks/useCourseProgress";
 import { useDurationProbe } from "../../hooks/useDurationProbe";
+import { useFileActions } from "../../hooks/useFileActions";
 import { usePlayerPreferences } from "../../hooks/usePlayerPreferences";
-import type { Course, Lecture } from "../../types";
+import { useThumbnails } from "../../hooks/useThumbnails";
+import type { Course, Lecture, Resource } from "../../types";
 import { flattenLectures, initialLectureId, isMediaLecture, neighbors } from "../../utils/course";
+import { previewKind, type PreviewKind } from "../../utils/fileKinds";
+import LectureTabs from "../tabs/LectureTabs";
 import LectureView from "../viewer/LectureView";
 import NextUpOverlay from "../viewer/NextUpOverlay";
+import ResourcePreview from "../viewer/ResourcePreview";
 import LectureToolbar from "./LectureToolbar";
 import Sidebar from "./Sidebar";
 import TopBar from "./TopBar";
@@ -17,8 +21,9 @@ interface Props {
 }
 
 export default function CoursePlayer({ course, onBack }: Props) {
-  const { progress, error, setComplete, toggleComplete, setLastLecture, setDuration, setPosition, positionOf } =
+  const { progress, error, setComplete, toggleComplete, setLastLecture, setDuration, setPosition, setNote, positionOf } =
     useCourseProgress(course.id);
+  const { error: fileError, openExternal, revealInFolder } = useFileActions();
   const { preferences, updatePreferences } = usePlayerPreferences();
   const entries = useMemo(() => flattenLectures(course), [course]);
   const [currentId, setCurrentId] = useState<string | null>(null);
@@ -26,9 +31,10 @@ export default function CoursePlayer({ course, onBack }: Props) {
   const [autoStart, setAutoStart] = useState(false);
   const [nextUp, setNextUp] = useState<Lecture | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [actionError, setActionError] = useState<string | null>(null);
+  const [preview, setPreview] = useState<{ resource: Resource; kind: PreviewKind } | null>(null);
 
   useDurationProbe(entries, progress, setDuration);
+  const thumbnails = useThumbnails(course.id, entries);
 
   // Pick the starting lecture once the progress has loaded.
   useEffect(() => {
@@ -50,9 +56,19 @@ export default function CoursePlayer({ course, onBack }: Props) {
 
   const playNextUp = useCallback(() => nextUp && goTo(nextUp), [nextUp, goTo]);
 
-  const openExternally = (lecture: Lecture) => api.openExternal(lecture.path).catch((e) => setActionError(String(e)));
+  /** Previews what the app can show; anything else opens with the system. */
+  const openResource = useCallback(
+    (resource: Resource) => {
+      const kind = previewKind(resource.ext);
+      if (kind) setPreview({ resource, kind });
+      else openExternal(resource.path);
+    },
+    [openExternal],
+  );
 
-  const shownError = error ?? actionError;
+  const closePreview = useCallback(() => setPreview(null), []);
+
+  const shownError = error ?? fileError;
 
   return (
     <div className={`course-player ${sidebarOpen ? "" : "course-player--wide"}`}>
@@ -102,7 +118,16 @@ export default function CoursePlayer({ course, onBack }: Props) {
               onNext={() => next && goTo(next.lecture)}
               onToggleComplete={() => toggleComplete(current.lecture.id)}
               onAutoplayChange={(autoplay) => updatePreferences({ autoplay })}
-              onOpenExternally={() => openExternally(current.lecture)}
+              onOpenExternally={() => openExternal(current.lecture.path)}
+            />
+            <LectureTabs
+              entries={entries}
+              current={current}
+              progress={progress}
+              onOpenResource={openResource}
+              onReveal={revealInFolder}
+              onNoteChange={(text) => setNote(current.lecture.id, text)}
+              onSelectLecture={goTo}
             />
           </>
         ) : (
@@ -114,10 +139,22 @@ export default function CoursePlayer({ course, onBack }: Props) {
         <Sidebar
           course={course}
           progress={progress}
+          thumbnails={thumbnails}
           currentId={currentId}
           onSelect={goTo}
           onToggleComplete={(lecture) => toggleComplete(lecture.id)}
+          onOpenResource={openResource}
           onClose={() => setSidebarOpen(false)}
+        />
+      )}
+
+      {preview && (
+        <ResourcePreview
+          resource={preview.resource}
+          kind={preview.kind}
+          onOpenExternally={() => openExternal(preview.resource.path)}
+          onReveal={() => revealInFolder(preview.resource.path)}
+          onClose={closePreview}
         />
       )}
     </div>

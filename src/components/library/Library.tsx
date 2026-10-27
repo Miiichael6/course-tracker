@@ -5,6 +5,8 @@ import type { LibraryItem } from "../../types";
 import Icon from "../Icon";
 import CourseCard from "./CourseCard";
 
+const COVER_EXTENSIONS = ["png", "jpg", "jpeg", "webp", "gif", "bmp", "avif"];
+
 interface Props {
   onOpen: (path: string) => void;
   opening: boolean;
@@ -40,6 +42,23 @@ export default function Library({ onOpen, opening, error, onDismissError }: Prop
     reload();
   };
 
+  const changeCover = async (item: LibraryItem, image: string | null) => {
+    try {
+      await api.setCourseCover(item.id, image);
+      reload();
+    } catch (e) {
+      setLoadError(String(e));
+    }
+  };
+
+  const pickCover = async (item: LibraryItem) => {
+    const image = await open({
+      title: `Portada de "${item.title}"`,
+      filters: [{ name: "Imágenes", extensions: COVER_EXTENSIONS }],
+    });
+    if (typeof image === "string") changeCover(item, image);
+  };
+
   const shownError = error ?? loadError;
 
   return (
@@ -47,7 +66,7 @@ export default function Library({ onOpen, opening, error, onDismissError }: Prop
       <header className="appbar">
         <div className="appbar__brand">
           <img src="/icon.svg" alt="" width={28} height={28} />
-          <span>Mi Udemy</span>
+          <span>Pirate Course Tracker</span>
         </div>
         <button className="button" onClick={pickFolder} disabled={opening}>
           <Icon name="plus" /> Agregar curso
@@ -86,7 +105,14 @@ export default function Library({ onOpen, opening, error, onDismissError }: Prop
         {items && items.length > 0 && (
           <section className="course-grid">
             {items.map((item) => (
-              <CourseCard key={item.id} item={item} onOpen={(i) => onOpen(i.root)} onRemove={removeCourse} />
+              <CourseCard
+                key={item.id}
+                item={item}
+                onOpen={(i) => onOpen(i.root)}
+                onRemove={removeCourse}
+                onPickCover={pickCover}
+                onResetCover={(i) => changeCover(i, null)}
+              />
             ))}
           </section>
         )}

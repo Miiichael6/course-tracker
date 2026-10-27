@@ -26,6 +26,12 @@ pub struct LibraryEntry {
     pub total_lectures: usize,
     pub added_at: u64,
     pub last_opened: u64,
+    /// Video the automatic cover frame is taken from.
+    #[serde(default)]
+    pub cover_video: Option<String>,
+    /// The user's own cover, copied into the app data folder.
+    #[serde(default)]
+    pub cover_image: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -72,7 +78,7 @@ impl Store {
         fs::rename(&tmp, &self.path).map_err(|e| e.to_string())
     }
 
-    pub fn touch_course(&self, course: &Course) -> Result<(), String> {
+    pub fn touch_course(&self, course: &Course, cover_video: Option<String>) -> Result<(), String> {
         let mut data = self.data.lock().unwrap();
         let ts = now();
         match data.library.iter_mut().find(|e| e.id == course.id) {
@@ -80,6 +86,7 @@ impl Store {
                 e.title = course.title.clone();
                 e.total_lectures = course.total_lectures;
                 e.last_opened = ts;
+                e.cover_video = cover_video;
             }
             None => data.library.push(LibraryEntry {
                 id: course.id.clone(),
@@ -88,6 +95,8 @@ impl Store {
                 total_lectures: course.total_lectures,
                 added_at: ts,
                 last_opened: ts,
+                cover_video,
+                cover_image: None,
             }),
         }
         self.persist(&data)
@@ -106,6 +115,31 @@ impl Store {
             .collect();
         items.sort_by(|a, b| b.entry.last_opened.cmp(&a.entry.last_opened));
         items
+    }
+
+    /// Folders of courses saved before covers existed, to pick their cover video.
+    pub fn roots_without_cover_video(&self) -> Vec<String> {
+        let data = self.data.lock().unwrap();
+        data.library
+            .iter()
+            .filter(|e| e.cover_video.is_none() && PathBuf::from(&e.root).is_dir())
+            .map(|e| e.root.clone())
+            .collect()
+    }
+
+    pub fn set_cover_video(&self, id: &str, video: Option<String>) -> Result<(), String> {
+        self.update_entry(id, |e| e.cover_video = video)
+    }
+
+    pub fn set_cover_image(&self, id: &str, image: Option<String>) -> Result<(), String> {
+        self.update_entry(id, |e| e.cover_image = image)
+    }
+
+    fn update_entry(&self, id: &str, change: impl FnOnce(&mut LibraryEntry)) -> Result<(), String> {
+        let mut data = self.data.lock().unwrap();
+        let entry = data.library.iter_mut().find(|e| e.id == id).ok_or("El curso no está en la biblioteca")?;
+        change(entry);
+        self.persist(&data)
     }
 
     pub fn remove(&self, id: &str) -> Result<(), String> {

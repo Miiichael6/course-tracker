@@ -1,11 +1,15 @@
+import { useCourseCover } from "../../hooks/useCourseCover";
 import type { LibraryItem } from "../../types";
 import { formatRelative, percent } from "../../utils/format";
 import Icon from "../Icon";
+import CoverMenu from "./CoverMenu";
 
 interface Props {
   item: LibraryItem;
   onOpen: (item: LibraryItem) => void;
   onRemove: (item: LibraryItem) => void;
+  onPickCover: (item: LibraryItem) => void;
+  onResetCover: (item: LibraryItem) => void;
 }
 
 const HUE_STEPS = 360;
@@ -24,27 +28,41 @@ function initials(title: string): string {
     .join("");
 }
 
-export default function CourseCard({ item, onOpen, onRemove }: Props) {
+export default function CourseCard({ item, onOpen, onRemove, onPickCover, onResetCover }: Props) {
   const done = percent(item.completed, item.totalLectures);
   const hue = coverHue(item.id);
   const started = item.completed > 0;
+  const cover = useCourseCover(item);
 
   return (
     <article className={`course-card ${item.exists ? "" : "course-card--missing"}`}>
-      <button
-        className="course-card__cover"
-        style={{ background: `linear-gradient(135deg, hsl(${hue} 70% 45%), hsl(${(hue + 40) % HUE_STEPS} 75% 30%))` }}
-        onClick={() => onOpen(item)}
-        disabled={!item.exists}
-        title={item.exists ? "Abrir curso" : "La carpeta ya no existe"}
-      >
-        <span className="course-card__initials">{initials(item.title)}</span>
+      <div className="course-card__media">
+        <button
+          className="course-card__cover"
+          style={{ background: `linear-gradient(135deg, hsl(${hue} 70% 45%), hsl(${(hue + 40) % HUE_STEPS} 75% 30%))` }}
+          onClick={() => onOpen(item)}
+          disabled={!item.exists}
+          title={item.exists ? "Abrir curso" : "La carpeta ya no existe"}
+        >
+          {cover ? (
+            <img className="course-card__image" src={cover} alt="" />
+          ) : (
+            <span className="course-card__initials">{initials(item.title)}</span>
+          )}
+          {item.exists && (
+            <span className="course-card__play">
+              <Icon name="play" size={26} />
+            </span>
+          )}
+        </button>
         {item.exists && (
-          <span className="course-card__play">
-            <Icon name="play" size={26} />
-          </span>
+          <CoverMenu
+            hasCustom={item.coverImage !== null}
+            onPickImage={() => onPickCover(item)}
+            onUseVideoFrame={() => onResetCover(item)}
+          />
         )}
-      </button>
+      </div>
 
       <div className="course-card__body">
         <h3 className="course-card__title" title={item.title}>

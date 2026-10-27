@@ -75,3 +75,58 @@ export function nextLectureWithoutDuration(
   );
   return found?.lecture ?? null;
 }
+
+export interface CourseStats {
+  sections: number;
+  lectures: number;
+  done: number;
+  /** Sum of the durations known so far, in seconds. */
+  seconds: number;
+  /** Media lectures whose duration hasn't been read yet. */
+  unknownDurations: number;
+}
+
+export function courseStats(entries: LectureEntry[], progress: Progress): CourseStats {
+  const completed = new Set(progress.completed);
+  const sections = new Set(entries.map((entry) => entry.section.id));
+  return entries.reduce<CourseStats>(
+    (stats, { lecture }) => {
+      const duration = progress.durations[lecture.id];
+      return {
+        ...stats,
+        done: stats.done + (completed.has(lecture.id) ? 1 : 0),
+        seconds: stats.seconds + (duration ?? 0),
+        unknownDurations: stats.unknownDurations + (isMediaLecture(lecture) && duration === undefined ? 1 : 0),
+      };
+    },
+    { sections: sections.size, lectures: entries.length, done: 0, seconds: 0, unknownDurations: 0 },
+  );
+}
+
+export interface NoteEntry extends LectureEntry {
+  note: string;
+}
+
+/** Lectures with a non-blank note, in study order. */
+export function lecturesWithNotes(entries: LectureEntry[], notes: Record<string, string>): NoteEntry[] {
+  return entries.flatMap((entry) => {
+    const note = notes[entry.lecture.id];
+    return note?.trim() ? [{ ...entry, note }] : [];
+  });
+}
+
+/** Notes without the lecture's key once its text is erased, so empty notes aren't stored. */
+export function withNote(notes: Record<string, string>, lectureId: string, text: string): Record<string, string> {
+  if (text) return { ...notes, [lectureId]: text };
+  const { [lectureId]: _removed, ...rest } = notes;
+  return rest;
+}
+
+/** Share of a lecture already studied: 1 if completed, else the watched part of a media lecture. */
+export function watchedFraction(lecture: Lecture, progress: Progress): number {
+  if (progress.completed.includes(lecture.id)) return 1;
+  const duration = progress.durations[lecture.id];
+  const position = progress.positions[lecture.id];
+  if (!isMediaLecture(lecture) || !duration || !position) return 0;
+  return Math.min(1, position / duration);
+}

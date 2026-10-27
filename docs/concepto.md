@@ -1,4 +1,4 @@
-# Mi Udemy: concepto
+# Pirate Course Tracker: concepto
 
 App de escritorio para estudiar cursos guardados en disco con la experiencia de Udemy.
 Stack: Tauri 2 + Vite + TypeScript + React (frontend) y Rust (backend).

@@ -1,4 +1,4 @@
-# Tareas: Mi Udemy
+# Tareas: Pirate Course Tracker
 
 Documento fuente: [../docs/concepto.md](../docs/concepto.md)
 
@@ -40,7 +40,7 @@ Documento fuente: [../docs/concepto.md](../docs/concepto.md)
 | 02 | [Base del frontend y biblioteca](done/02_biblioteca.md) | 2 Biblioteca | 01 | ✅ Terminada |
 | 03 | [Reproductor: temario, visor y progreso](done/03_reproductor.md) | 3 Reproductor | 02 | ✅ Terminada |
 | 04 | [Autoplay, velocidad, subtítulos y duraciones](done/04_experiencia_estudio.md) | 4 Experiencia | 03 | ✅ Terminada |
-| 05 | [Pestañas: resumen, recursos y notas](pending/05_pestanas_recursos_notas.md) | 5 Pestañas | 03 | ⬜ Pendiente |
+| 05 | [Pestañas: resumen, recursos y notas](done/05_pestanas_recursos_notas.md) | 5 Pestañas | 03 | ✅ Terminada |
 | 06 | [Acabado visual e instalador](pending/06_acabado_build.md) | 6 Cierre | 04, 05 | ⬜ Pendiente |
 
 ## Cobertura del documento fuente

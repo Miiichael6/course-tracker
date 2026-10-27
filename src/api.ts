@@ -5,6 +5,7 @@ export const api = {
   openCourse: (path: string) => invoke<Course>("open_course", { path }),
   getLibrary: () => invoke<LibraryItem[]>("get_library"),
   removeCourse: (id: string) => invoke<void>("remove_course", { id }),
+  setCourseCover: (id: string, image: string | null) => invoke<void>("set_course_cover", { id, image }),
   getProgress: (id: string) => invoke<Progress>("get_progress", { id }),
   saveProgress: (id: string, progress: Progress) => invoke<void>("save_progress", { id, progress }),
   readTextFile: (path: string) => invoke<string>("read_text_file", { path }),
