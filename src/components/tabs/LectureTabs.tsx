@@ -70,7 +70,7 @@ export default function LectureTabs({
 
   return (
     <div className="lecture-tabs">
-      <div className="lecture-tabs__strip" role="tablist">
+      <div className="tab-strip" role="tablist">
         {LECTURE_TABS.map((tab) => (
           <button
             key={tab}
@@ -78,15 +78,21 @@ export default function LectureTabs({
             id={`lecture-tab-${tab}`}
             aria-selected={tab === selected}
             aria-controls="lecture-tab-panel"
-            className={`lecture-tabs__tab ${tab === selected ? "is-selected" : ""}`}
+            className={`tab-strip__tab ${tab === selected ? "is-selected" : ""}`}
             onClick={() => setSelected(tab)}
           >
             {TAB_LABELS[tab]}
-            {counts[tab] > 0 && <span className="lecture-tabs__count">{counts[tab]}</span>}
+            {counts[tab] > 0 && <span className="tab-strip__count">{counts[tab]}</span>}
           </button>
         ))}
       </div>
-      <div className="lecture-tabs__panel" id="lecture-tab-panel" role="tabpanel" aria-labelledby={`lecture-tab-${selected}`}>
+      <div
+        key={selected}
+        className="lecture-tabs__panel"
+        id="lecture-tab-panel"
+        role="tabpanel"
+        aria-labelledby={`lecture-tab-${selected}`}
+      >
         {panels[selected]()}
       </div>
     </div>

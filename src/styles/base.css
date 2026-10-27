@@ -11,6 +11,40 @@ body,
   margin: 0;
 }
 
+/* The app never scrolls sideways: wide content wraps or scrolls inside its own box. */
+html,
+body {
+  overflow-x: hidden;
+}
+
+/* Scrollbars: thin rounded thumb on a clear track, darker while hovered or dragged.
+   (WebView2 is Chromium; the standard scrollbar-color would switch these pseudo-elements off.) */
+::-webkit-scrollbar {
+  width: var(--scrollbar-size);
+  height: var(--scrollbar-size);
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  /* The transparent border insets the thumb so it floats off the edge. */
+  border: 2px solid transparent;
+  border-radius: var(--scrollbar-size);
+  background: var(--scrollbar-thumb) padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+}
+
 body {
   background: var(--bg);
   color: var(--text);
@@ -39,15 +73,16 @@ button {
 .button {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 18px;
+  gap: 6px;
+  padding: 7px 14px;
   border: none;
   border-radius: var(--radius);
   background: var(--accent);
   color: #fff;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s;
+  transition: background var(--duration-fast);
 }
 
 .button:hover:not(:disabled) {
@@ -71,15 +106,55 @@ button {
 }
 
 .button--small {
-  padding: 6px 14px;
-  font-size: 14px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+/* Tabs: under the viewer and in the library */
+
+.tab-strip {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tab-strip__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: -1px;
+  padding: 12px 16px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tab-strip__tab:hover {
+  color: var(--text);
+}
+
+.tab-strip__tab.is-selected {
+  border-bottom-color: var(--text);
+  color: var(--text);
+}
+
+.tab-strip__count {
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  font-size: 12px;
+  text-align: center;
 }
 
 .icon-button {
   display: inline-grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   padding: 0;
   border: none;
   border-radius: 50%;
@@ -103,7 +178,7 @@ button {
 .progress__fill {
   height: 100%;
   background: var(--accent);
-  transition: width 0.3s ease;
+  transition: width var(--duration-slow) var(--ease-out);
 }
 
 .alert {

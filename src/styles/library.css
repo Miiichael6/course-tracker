@@ -46,7 +46,7 @@
   background: var(--surface);
   text-align: center;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
+  transition: border-color var(--duration-fast), background var(--duration-fast);
 }
 
 .empty-drop svg {
@@ -76,7 +76,7 @@
   border-radius: var(--radius-lg);
   background: var(--surface);
   box-shadow: var(--shadow);
-  transition: box-shadow 0.2s, transform 0.2s;
+  transition: box-shadow var(--duration-base), transform var(--duration-base);
 }
 
 .course-card:hover {
@@ -116,7 +116,7 @@
   border-radius: 50%;
   background: rgb(0 0 0 / 0.55);
   opacity: 0;
-  transition: opacity 0.2s;
+  transition: opacity var(--duration-base);
 }
 
 .course-card__play svg {
@@ -213,7 +213,7 @@
   top: 8px;
   right: 8px;
   opacity: 0;
-  transition: opacity 0.2s;
+  transition: opacity var(--duration-base);
 }
 
 .course-card:hover .cover-menu,
@@ -236,4 +236,120 @@
 
 .cover-menu__toggle:hover {
   background: rgb(0 0 0 / 0.75);
+}
+
+/* Tabs: courses / recent lectures */
+
+.library__tabs {
+  margin-bottom: 24px;
+}
+
+/* Recent lectures */
+
+.recent-list {
+  display: grid;
+  gap: 8px;
+  max-width: 920px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recent-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 10px 16px 10px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: box-shadow var(--duration-base), border-color var(--duration-base);
+}
+
+.recent-row:hover:not(:disabled) {
+  border-color: transparent;
+  box-shadow: var(--shadow-hover);
+}
+
+.recent-row:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.recent-row__thumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 128px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+  color: var(--muted);
+}
+
+.recent-row__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.recent-row__play {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  opacity: 0;
+  transition: opacity var(--duration-base);
+}
+
+.recent-row:hover:not(:disabled) .recent-row__play {
+  opacity: 1;
+}
+
+.recent-row__text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.recent-row__title,
+.recent-row__course {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recent-row__course {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.recent-row__progress {
+  display: block;
+  max-width: 240px;
+  margin-top: 4px;
+}
+
+.recent-row__when {
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.recent-row__done {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--success);
+  font-weight: 600;
 }

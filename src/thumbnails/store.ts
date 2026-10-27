@@ -37,6 +37,17 @@ export async function loadCourseThumbnails(courseId: string): Promise<Map<string
   }
 }
 
+/** One lecture's stored thumbnail, or null when it was never captured (or IndexedDB is unavailable). */
+export async function loadThumbnail(courseId: string, lectureId: string): Promise<Blob | null> {
+  try {
+    const db = await openDatabase();
+    const blob = await request(db.transaction(STORE, "readonly").objectStore(STORE).get(keyOf(courseId, lectureId)));
+    return (blob as Blob | undefined) ?? null;
+  } catch {
+    return null;
+  }
+}
+
 /** Stores a thumbnail; failures are ignored (it is captured again next time). */
 export async function saveThumbnail(courseId: string, lectureId: string, blob: Blob): Promise<void> {
   try {

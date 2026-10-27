@@ -1,4 +1,5 @@
 mod cover;
+mod history;
 mod scanner;
 mod store;
 
@@ -6,7 +7,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use scanner::Course;
-use store::{LibraryItem, Progress, Store};
+use history::RecentLecture;
+use store::{LibraryItem, Progress, RecentItem, Store};
 use tauri::{AppHandle, Manager, State};
 use tauri_plugin_opener::OpenerExt;
 
@@ -71,6 +73,16 @@ fn save_progress(store: State<Store>, id: String, progress: Progress) -> Result<
 }
 
 #[tauri::command]
+fn record_watched(store: State<Store>, lecture: RecentLecture) -> Result<(), String> {
+    store.record_watched(lecture)
+}
+
+#[tauri::command]
+fn get_recent(store: State<Store>) -> Vec<RecentItem> {
+    store.recent()
+}
+
+#[tauri::command]
 fn read_text_file(path: String) -> Result<String, String> {
     let size = fs::metadata(&path).map_err(|e| e.to_string())?.len();
     if size > MAX_TEXT_BYTES {
@@ -123,6 +135,8 @@ pub fn run() {
             set_course_cover,
             get_progress,
             save_progress,
+            record_watched,
+            get_recent,
             read_text_file,
             read_subtitle,
             open_external,

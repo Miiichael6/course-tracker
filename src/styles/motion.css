@@ -1,0 +1,195 @@
+/* Motion: how screens, cards, menus and progress appear. Imported last so it only adds
+   animations on top of the layout styles; everything is turned off with reduced motion. */
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise-distance));
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes ring-fill {
+  from {
+    stroke-dashoffset: var(--ring-circumference);
+  }
+}
+
+@keyframes bar-fill {
+  from {
+    width: 0;
+  }
+}
+
+@keyframes done-pop {
+  0% {
+    transform: scale(0.4);
+  }
+  60% {
+    transform: scale(1.15);
+  }
+}
+
+/* Screens */
+
+.library__main,
+.course-player__content {
+  animation: fade-in var(--duration-slow) var(--ease-out);
+}
+
+.sidebar {
+  animation: slide-in-right var(--duration-slow) var(--ease-out);
+}
+
+.busy-overlay {
+  animation: fade-in var(--duration-base) var(--ease-out);
+}
+
+.alert {
+  animation: rise-in var(--duration-base) var(--ease-out);
+}
+
+.empty-drop,
+.sidebar__empty,
+.tab-empty {
+  animation: rise-in var(--duration-slow) var(--ease-out);
+}
+
+/* Library */
+
+.course-card {
+  animation: rise-in var(--duration-slow) var(--ease-out) backwards;
+  animation-delay: calc(min(var(--stagger, 0), var(--stagger-max)) * var(--stagger-step));
+}
+
+.recent-list li {
+  animation: rise-in var(--duration-slow) var(--ease-out) backwards;
+  animation-delay: calc(min(var(--stagger, 0), var(--stagger-max)) * var(--stagger-step));
+}
+
+.course-card__image {
+  animation: fade-in var(--duration-slow) var(--ease-out);
+}
+
+/* Progress fills up when it appears, after its card or row has risen in */
+.course-card .progress__fill,
+.recent-row .progress__fill {
+  animation: bar-fill var(--duration-slow) var(--ease-out) backwards;
+  animation-delay: calc(min(var(--stagger, 0), var(--stagger-max)) * var(--stagger-step) + var(--duration-base));
+}
+
+/* Viewer: a new lecture fades in instead of cutting */
+
+.media-stage,
+.frame-viewer {
+  animation: fade-in var(--duration-slow) var(--ease-out);
+}
+
+.next-up {
+  animation: rise-in var(--duration-base) var(--ease-out);
+}
+
+/* Syllabus */
+
+.section-item__lectures {
+  --rise-distance: -4px;
+  animation: rise-in var(--duration-base) var(--ease-out);
+}
+
+.lecture-row {
+  transition: background var(--duration-base) var(--ease-out);
+}
+
+.progress-ring__fill {
+  animation: ring-fill var(--duration-slow) var(--ease-out);
+}
+
+.section-item__chevron,
+.switch__track::after {
+  transition-timing-function: var(--ease-spring);
+}
+
+.lecture-thumb img {
+  animation: fade-in var(--duration-slow) var(--ease-out);
+}
+
+.progress-ring--done {
+  animation: done-pop var(--duration-slow) var(--ease-spring);
+}
+
+/* Tabs */
+
+.tab-strip__tab {
+  transition: color var(--duration-fast), border-color var(--duration-base) var(--ease-out);
+}
+
+.lecture-tabs__panel {
+  animation: rise-in var(--duration-base) var(--ease-out);
+}
+
+/* Overlays */
+
+.modal-backdrop {
+  animation: fade-in var(--duration-base) var(--ease-out);
+}
+
+.resource-preview {
+  animation: pop-in var(--duration-base) var(--ease-out);
+}
+
+.menu-list {
+  transform-origin: top right;
+  animation: pop-in var(--duration-fast) var(--ease-out);
+}
+
+/* Buttons give under the click */
+
+.button,
+.icon-button,
+.topbar__button,
+.cover-menu__toggle,
+.lecture-row__ring {
+  transition-property: background, border-color, color, transform;
+  transition-duration: var(--duration-fast);
+}
+
+.button:active:not(:disabled),
+.icon-button:active:not(:disabled),
+.topbar__button:active,
+.cover-menu__toggle:active,
+.lecture-row__ring:active {
+  transform: scale(0.94);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+
+  .course-card:hover {
+    transform: none;
+  }
+}

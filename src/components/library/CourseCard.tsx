@@ -1,4 +1,5 @@
 import { useCourseCover } from "../../hooks/useCourseCover";
+import type { CSSProperties } from "react";
 import type { LibraryItem } from "../../types";
 import { formatRelative, percent } from "../../utils/format";
 import Icon from "../Icon";
@@ -6,6 +7,8 @@ import CoverMenu from "./CoverMenu";
 
 interface Props {
   item: LibraryItem;
+  /** Position in the grid, so the cards appear one after another. */
+  order: number;
   onOpen: (item: LibraryItem) => void;
   onRemove: (item: LibraryItem) => void;
   onPickCover: (item: LibraryItem) => void;
@@ -28,14 +31,17 @@ function initials(title: string): string {
     .join("");
 }
 
-export default function CourseCard({ item, onOpen, onRemove, onPickCover, onResetCover }: Props) {
+export default function CourseCard({ item, order, onOpen, onRemove, onPickCover, onResetCover }: Props) {
   const done = percent(item.completed, item.totalLectures);
   const hue = coverHue(item.id);
   const started = item.completed > 0;
   const cover = useCourseCover(item);
 
   return (
-    <article className={`course-card ${item.exists ? "" : "course-card--missing"}`}>
+    <article
+      className={`course-card ${item.exists ? "" : "course-card--missing"}`}
+      style={{ "--stagger": order } as CSSProperties}
+    >
       <div className="course-card__media">
         <button
           className="course-card__cover"

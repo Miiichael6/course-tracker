@@ -1,22 +1,15 @@
 import { useEffect, useState } from "react";
-import type { Lecture, LectureKind, Progress, Resource, Section } from "../../types";
+import type { Lecture, Progress, Resource, Section } from "../../types";
 import { watchedFraction, type SectionStats } from "../../utils/course";
 import { formatClock, formatLength } from "../../utils/format";
-import Icon, { type IconName } from "../Icon";
+import Icon from "../Icon";
+import { LECTURE_KIND_ICONS } from "../lectureKindIcons";
 import ProgressRing from "../ProgressRing";
 import LectureThumbnail from "./LectureThumbnail";
 import ResourceMenu from "./ResourceMenu";
 
 const SECTION_RING_SIZE = 36;
 const LECTURE_RING_SIZE = 20;
-
-const KIND_ICONS: Record<LectureKind, IconName> = {
-  video: "video",
-  audio: "audio",
-  html: "globe",
-  pdf: "file",
-  text: "file",
-};
 
 interface Props {
   section: Section;
@@ -100,7 +93,7 @@ export default function SectionItem({
                       {lecture.index}. {lecture.title}
                     </span>
                     <span className="lecture-row__meta">
-                      <Icon name={KIND_ICONS[lecture.kind]} size={14} />
+                      <Icon name={LECTURE_KIND_ICONS[lecture.kind]} size={14} />
                       {duration ? formatClock(duration) : lecture.ext.toUpperCase()}
                     </span>
                   </span>

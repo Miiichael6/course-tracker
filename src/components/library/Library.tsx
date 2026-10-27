@@ -1,14 +1,22 @@
 import { ask, open } from "@tauri-apps/plugin-dialog";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../../api";
-import type { LibraryItem } from "../../types";
+import type { LibraryItem, RecentItem } from "../../types";
+import { LIBRARY_VIEWS, loadLibraryView, saveLibraryView, type LibraryView } from "../../utils/preferences";
 import Icon from "../Icon";
 import CourseCard from "./CourseCard";
+import RecentList from "./RecentList";
 
 const COVER_EXTENSIONS = ["png", "jpg", "jpeg", "webp", "gif", "bmp", "avif"];
 
+const VIEW_LABELS: Record<LibraryView, string> = {
+  courses: "Cursos",
+  recent: "Últimos vistos",
+};
+
 interface Props {
-  onOpen: (path: string) => void;
+  /** Opens a course folder, optionally right on one of its lectures. */
+  onOpen: (path: string, lectureId?: string) => void;
   opening: boolean;
   error: string | null;
   onDismissError: () => void;
@@ -16,16 +24,24 @@ interface Props {
 
 export default function Library({ onOpen, opening, error, onDismissError }: Props) {
   const [items, setItems] = useState<LibraryItem[] | null>(null);
+  const [recent, setRecent] = useState<RecentItem[]>([]);
+  const [view, setView] = useState(loadLibraryView);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const reload = useCallback(() => {
+    // The library goes first: it opens file access for the covers and the recent thumbnails' courses.
     api
       .getLibrary()
-      .then(setItems)
+      .then((library) => {
+        setItems(library);
+        return api.getRecent();
+      })
+      .then(setRecent)
       .catch((e) => setLoadError(String(e)));
   }, []);
 
   useEffect(reload, [reload]);
+  useEffect(() => saveLibraryView(view), [view]);
 
   const pickFolder = async () => {
     const dir = await open({ directory: true, title: "Elige la carpeta del curso" });
@@ -103,11 +119,37 @@ export default function Library({ onOpen, opening, error, onDismissError }: Prop
         )}
 
         {items && items.length > 0 && (
-          <section className="course-grid">
-            {items.map((item) => (
+          <div className="tab-strip library__tabs" role="tablist">
+            {LIBRARY_VIEWS.map((option) => (
+              <button
+                key={option}
+                role="tab"
+                id={`library-tab-${option}`}
+                aria-selected={option === view}
+                aria-controls="library-tab-panel"
+                className={`tab-strip__tab ${option === view ? "is-selected" : ""}`}
+                onClick={() => setView(option)}
+              >
+                {VIEW_LABELS[option]}
+                {option === "recent" && recent.length > 0 && <span className="tab-strip__count">{recent.length}</span>}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {items && items.length > 0 && view === "recent" && (
+          <section key="recent" id="library-tab-panel" role="tabpanel" aria-labelledby="library-tab-recent">
+            <RecentList items={recent} onOpen={(item) => onOpen(item.root, item.lectureId)} />
+          </section>
+        )}
+
+        {items && items.length > 0 && view === "courses" && (
+          <section className="course-grid" id="library-tab-panel" role="tabpanel" aria-labelledby="library-tab-courses">
+            {items.map((item, order) => (
               <CourseCard
                 key={item.id}
                 item={item}
+                order={order}
                 onOpen={(i) => onOpen(i.root)}
                 onRemove={removeCourse}
                 onPickCover={pickCover}

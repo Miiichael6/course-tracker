@@ -8,12 +8,14 @@ import type { Course } from "./types";
 
 export default function App() {
   const [course, setCourse] = useState<Course | null>(null);
+  const [startLectureId, setStartLectureId] = useState<string | undefined>();
   const [opening, setOpening] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const openCourse = useCallback(async (path: string) => {
+  const openCourse = useCallback(async (path: string, lectureId?: string) => {
     setOpening(true);
     setError(null);
+    setStartLectureId(lectureId);
     try {
       setCourse(await api.openCourse(path));
     } catch (e) {
@@ -24,12 +26,12 @@ export default function App() {
     }
   }, []);
 
-  const dragging = useFolderDrop(openCourse);
+  const dragging = useFolderDrop((path) => openCourse(path));
 
   return (
     <>
       {course ? (
-        <CoursePlayer key={course.id} course={course} onBack={() => setCourse(null)} />
+        <CoursePlayer key={course.id} course={course} startLectureId={startLectureId} onBack={() => setCourse(null)} />
       ) : (
         <Library onOpen={openCourse} opening={opening} error={error} onDismissError={() => setError(null)} />
       )}

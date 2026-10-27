@@ -1,5 +1,5 @@
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
-import type { Course, LibraryItem, Progress } from "./types";
+import type { Course, LibraryItem, Progress, RecentItem, RecentLecture } from "./types";
 
 export const api = {
   openCourse: (path: string) => invoke<Course>("open_course", { path }),
@@ -8,6 +8,8 @@ export const api = {
   setCourseCover: (id: string, image: string | null) => invoke<void>("set_course_cover", { id, image }),
   getProgress: (id: string) => invoke<Progress>("get_progress", { id }),
   saveProgress: (id: string, progress: Progress) => invoke<void>("save_progress", { id, progress }),
+  recordWatched: (lecture: RecentLecture) => invoke<void>("record_watched", { lecture }),
+  getRecent: () => invoke<RecentItem[]>("get_recent"),
   readTextFile: (path: string) => invoke<string>("read_text_file", { path }),
   readSubtitle: (path: string) => invoke<string>("read_subtitle", { path }),
   openExternal: (path: string) => invoke<void>("open_external", { path }),

@@ -63,3 +63,24 @@ export interface LibraryItem {
   completed: number;
   exists: boolean;
 }
+
+/** A lecture as the history records it. */
+export interface RecentLecture {
+  courseId: string;
+  lectureId: string;
+  title: string;
+  section: string;
+  kind: LectureKind;
+}
+
+/** A "Últimos vistos" entry, with where the user left the lecture. */
+export interface RecentItem extends RecentLecture {
+  /** Unix seconds. */
+  watchedAt: number;
+  courseTitle: string;
+  root: string;
+  exists: boolean;
+  position: number;
+  duration: number;
+  completed: boolean;
+}

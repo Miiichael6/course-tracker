@@ -4,6 +4,7 @@ import {
   isSubtitlePosition,
   type SubtitlePosition,
 } from "./subtitlePosition";
+import { DEFAULT_SIDEBAR_WIDTH } from "./sidebarWidth";
 
 export interface PlayerPreferences {
   autoplay: boolean;
@@ -55,6 +56,50 @@ export function saveLectureTab(tab: LectureTab): void {
     localStorage.setItem(TAB_STORAGE_KEY, tab);
   } catch {
     // Storage unavailable: the tab only lasts this session.
+  }
+}
+
+export const LIBRARY_VIEWS = ["courses", "recent"] as const;
+export type LibraryView = (typeof LIBRARY_VIEWS)[number];
+
+const LIBRARY_VIEW_KEY = "pirate-course-tracker:library-view";
+const DEFAULT_LIBRARY_VIEW: LibraryView = "courses";
+
+/** Last library tab (courses or recent lectures), or the courses when none (or an unknown one) is stored. */
+export function loadLibraryView(): LibraryView {
+  try {
+    const stored = localStorage.getItem(LIBRARY_VIEW_KEY);
+    return LIBRARY_VIEWS.find((view) => view === stored) ?? DEFAULT_LIBRARY_VIEW;
+  } catch {
+    return DEFAULT_LIBRARY_VIEW;
+  }
+}
+
+export function saveLibraryView(view: LibraryView): void {
+  try {
+    localStorage.setItem(LIBRARY_VIEW_KEY, view);
+  } catch {
+    // Storage unavailable: the tab only lasts this session.
+  }
+}
+
+const SIDEBAR_WIDTH_KEY = "pirate-course-tracker:sidebar-width";
+
+/** Width the user gave "Contenido del curso"; the default when none (or garbage) is stored. */
+export function loadSidebarWidth(): number {
+  try {
+    const stored = Number(localStorage.getItem(SIDEBAR_WIDTH_KEY));
+    return stored > 0 ? stored : DEFAULT_SIDEBAR_WIDTH;
+  } catch {
+    return DEFAULT_SIDEBAR_WIDTH;
+  }
+}
+
+export function saveSidebarWidth(width: number): void {
+  try {
+    localStorage.setItem(SIDEBAR_WIDTH_KEY, String(width));
+  } catch {
+    // Storage unavailable: the width only lasts this session.
   }
 }
 

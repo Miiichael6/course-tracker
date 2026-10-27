@@ -1,7 +1,9 @@
 .course-player {
+  /* Set from the saved width; the clamp also keeps it fitting when the window shrinks. */
   --sidebar-width: 380px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--sidebar-width);
+  overflow: hidden;
+  grid-template-columns: minmax(0, 1fr) clamp(280px, var(--sidebar-width), max(280px, calc(100vw - 480px)));
   grid-template-rows: auto minmax(0, 1fr);
   height: 100%;
 }
@@ -27,8 +29,8 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   border: none;
   border-radius: 50%;
   background: transparent;
@@ -73,6 +75,7 @@
 /* Content */
 
 .course-player__content {
+  overflow-x: hidden;
   overflow-y: auto;
   background: var(--surface);
 }
@@ -153,7 +156,7 @@
   height: 20px;
   border-radius: 10px;
   background: var(--border);
-  transition: background 0.15s;
+  transition: background var(--duration-fast);
 }
 
 .switch__track::after {
@@ -166,7 +169,7 @@
   border-radius: 50%;
   background: #fff;
   box-shadow: var(--shadow);
-  transition: transform 0.15s;
+  transition: transform var(--duration-fast);
 }
 
 .switch input:checked + .switch__track {
@@ -281,6 +284,8 @@
 /* Sidebar */
 
 .sidebar {
+  grid-column: 2;
+  grid-row: 2;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -327,6 +332,7 @@
 
 .sidebar__list {
   flex: 1;
+  overflow-x: hidden;
   overflow-y: auto;
   border-top: 1px solid var(--border);
 }
@@ -373,7 +379,7 @@
 
 .section-item__chevron {
   flex: none;
-  transition: transform 0.15s;
+  transition: transform var(--duration-fast);
 }
 
 .section-item__chevron.is-open {
@@ -424,6 +430,7 @@
 
 .lecture-row__main {
   display: grid;
+  min-width: 0;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: start;
   flex: 1;
@@ -455,44 +462,6 @@
 
 .lecture-tabs {
   padding: 0 32px 48px;
-}
-
-.lecture-tabs__strip {
-  display: flex;
-  gap: 4px;
-  border-bottom: 1px solid var(--border);
-}
-
-.lecture-tabs__tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: -1px;
-  padding: 12px 16px;
-  border: none;
-  border-bottom: 2px solid transparent;
-  background: transparent;
-  color: var(--muted);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.lecture-tabs__tab:hover {
-  color: var(--text);
-}
-
-.lecture-tabs__tab.is-selected {
-  border-bottom-color: var(--text);
-  color: var(--text);
-}
-
-.lecture-tabs__count {
-  min-width: 20px;
-  padding: 1px 6px;
-  border-radius: 10px;
-  background: var(--surface-alt);
-  font-size: 12px;
-  text-align: center;
 }
 
 .lecture-tabs__panel {
@@ -755,6 +724,50 @@
   border-color: var(--text);
 }
 
+/* Draggable edge of the syllabus: sits over its left border, in the same grid cell */
+
+.sidebar-resizer {
+  grid-column: 2;
+  grid-row: 2;
+  z-index: 5;
+  justify-self: start;
+  width: 8px;
+  margin-left: -4px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.sidebar-resizer::after {
+  content: "";
+  display: block;
+  width: 2px;
+  height: 100%;
+  margin: 0 auto;
+  background: transparent;
+  transition: background var(--duration-fast);
+}
+
+.sidebar-resizer:hover::after,
+.sidebar-resizer:focus-visible::after,
+.is-resizing .sidebar-resizer::after {
+  background: var(--accent);
+}
+
+.sidebar-resizer:focus-visible {
+  outline: none;
+}
+
+/* While dragging, the whole window keeps the resize cursor and nothing gets selected;
+   iframes (html/pdf lectures) would otherwise swallow the pointer. */
+.is-resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+
+.is-resizing iframe {
+  pointer-events: none;
+}
+
 /* Progress rings (syllabus) */
 
 .progress-ring {
@@ -774,13 +787,13 @@
 
 .progress-ring__track {
   stroke: var(--border);
-  transition: stroke 0.15s;
+  transition: stroke var(--duration-fast);
 }
 
 .progress-ring__fill {
   stroke: var(--accent);
   stroke-linecap: round;
-  transition: stroke-dashoffset 0.3s ease;
+  transition: stroke-dashoffset var(--duration-slow) var(--ease-out);
 }
 
 .progress-ring__label {
@@ -793,7 +806,7 @@
   border-radius: 50%;
   background: var(--accent);
   color: #fff;
-  transition: background 0.15s;
+  transition: background var(--duration-fast);
 }
 
 /* Subtitles: painted by the app (draggable) instead of the browser */

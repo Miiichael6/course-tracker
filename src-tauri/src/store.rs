@@ -5,6 +5,7 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use crate::history::{push_recent, RecentLecture};
 use crate::scanner::Course;
 
 #[derive(Serialize, Deserialize, Default, Clone)]
@@ -43,11 +44,26 @@ pub struct LibraryItem {
     pub exists: bool,
 }
 
+/// A history entry with where the user left it, for "Últimos vistos".
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RecentItem {
+    #[serde(flatten)]
+    pub lecture: RecentLecture,
+    pub course_title: String,
+    pub root: String,
+    pub exists: bool,
+    pub position: f64,
+    pub duration: f64,
+    pub completed: bool,
+}
+
 #[derive(Serialize, Deserialize, Default)]
 #[serde(default)]
 struct Data {
     library: Vec<LibraryEntry>,
     progress: HashMap<String, Progress>,
+    recent: Vec<RecentLecture>,
 }
 
 pub struct Store {
@@ -146,7 +162,39 @@ impl Store {
         let mut data = self.data.lock().unwrap();
         data.library.retain(|e| e.id != id);
         data.progress.remove(id);
+        data.recent.retain(|r| r.course_id != id);
         self.persist(&data)
+    }
+
+    pub fn record_watched(&self, mut lecture: RecentLecture) -> Result<(), String> {
+        let mut data = self.data.lock().unwrap();
+        lecture.watched_at = now();
+        push_recent(&mut data.recent, lecture);
+        self.persist(&data)
+    }
+
+    /// Latest lectures first, only of courses still in the library.
+    pub fn recent(&self) -> Vec<RecentItem> {
+        let data = self.data.lock().unwrap();
+        data.recent
+            .iter()
+            .filter_map(|r| {
+                let course = data.library.iter().find(|e| e.id == r.course_id)?;
+                let progress = data.progress.get(&r.course_id);
+                let lookup = |map: fn(&Progress) -> &HashMap<String, f64>| {
+                    progress.and_then(|p| map(p).get(&r.lecture_id).copied()).unwrap_or(0.0)
+                };
+                Some(RecentItem {
+                    lecture: r.clone(),
+                    course_title: course.title.clone(),
+                    root: course.root.clone(),
+                    exists: PathBuf::from(&course.root).is_dir(),
+                    position: lookup(|p| &p.positions),
+                    duration: lookup(|p| &p.durations),
+                    completed: progress.is_some_and(|p| p.completed.contains(&r.lecture_id)),
+                })
+            })
+            .collect()
     }
 
     pub fn progress(&self, id: &str) -> Progress {

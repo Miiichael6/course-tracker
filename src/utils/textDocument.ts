@@ -7,7 +7,7 @@ const DOCUMENT_STYLE = `
     font: 16px/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
   h1, h2, h3 { line-height: 1.25; }
   img { max-width: 100%; }
-  a { color: #6420cf; }
+  a { color: #1d4ed8; }
   pre, code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 14px; }
   pre { padding: 14px 16px; overflow: auto; border-radius: 8px; background: #f2f3f5; }
   pre.plain { padding: 0; background: none; white-space: pre-wrap; }

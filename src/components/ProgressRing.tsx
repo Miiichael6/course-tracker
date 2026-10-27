@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Icon from "./Icon";
 
 const STROKE = 3;
@@ -39,6 +40,8 @@ export default function ProgressRing({ value, size, done = false, showLabel = fa
           strokeDasharray={circumference}
           strokeDashoffset={circumference * (1 - fraction)}
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
+          // Lets the fill animate in from empty when the ring appears.
+          style={{ "--ring-circumference": circumference } as CSSProperties}
         />
       </svg>
       {showLabel && <span className="progress-ring__label">{Math.round(fraction * 100)}%</span>}

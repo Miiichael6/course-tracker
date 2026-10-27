@@ -26,8 +26,9 @@ export function neighbors(entries: LectureEntry[], lectureId: string) {
 }
 
 /** Last opened lecture, else the first one not completed, else the first one. */
-export function initialLectureId(entries: LectureEntry[], progress: Progress): string | null {
+export function initialLectureId(entries: LectureEntry[], progress: Progress, requested?: string): string | null {
   const ids = entries.map((entry) => entry.lecture.id);
+  if (requested && ids.includes(requested)) return requested;
   if (progress.lastLecture && ids.includes(progress.lastLecture)) return progress.lastLecture;
   const completed = new Set(progress.completed);
   return ids.find((id) => !completed.has(id)) ?? ids[0] ?? null;
