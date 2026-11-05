@@ -118,6 +118,25 @@ fn reveal_in_folder(app: AppHandle, path: String) -> Result<(), String> {
     app.opener().reveal_item_in_dir(path).map_err(|e| e.to_string())
 }
 
+/// Without decorations Windows 11 may draw the window with square corners; ask DWM to round them.
+/// Windows 10 doesn't support it and keeps square corners.
+#[cfg(windows)]
+fn round_corners(window: &tauri::WebviewWindow) {
+    use windows::Win32::Graphics::Dwm::{DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND, DwmSetWindowAttribute};
+
+    let Ok(hwnd) = window.hwnd() else { return };
+    let preference = DWMWCP_ROUND;
+    // Best effort: a failure only leaves the corners square.
+    let _ = unsafe {
+        DwmSetWindowAttribute(
+            hwnd,
+            DWMWA_WINDOW_CORNER_PREFERENCE,
+            std::ptr::from_ref(&preference).cast(),
+            size_of_val(&preference) as u32,
+        )
+    };
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -126,6 +145,10 @@ pub fn run() {
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
             app.manage(Store::load(dir.join("data.json")));
+            #[cfg(windows)]
+            if let Some(window) = app.get_webview_window("main") {
+                round_corners(&window);
+            }
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![

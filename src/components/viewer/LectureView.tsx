@@ -15,6 +15,7 @@ interface Props {
   onComplete: () => void;
   onEnded: () => void;
   onRateChange: (rate: number) => void;
+  theater?: { active: boolean; onToggle: () => void };
 }
 
 /** Picks the viewer for the lecture's kind. Documents count as completed once opened. */

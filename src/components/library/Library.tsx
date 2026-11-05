@@ -4,6 +4,7 @@ import { api } from "../../api";
 import type { LibraryItem, RecentItem } from "../../types";
 import { LIBRARY_VIEWS, loadLibraryView, saveLibraryView, type LibraryView } from "../../utils/preferences";
 import Icon from "../Icon";
+import WindowControls from "../window/WindowControls";
 import CourseCard from "./CourseCard";
 import RecentList from "./RecentList";
 
@@ -54,8 +55,12 @@ export default function Library({ onOpen, opening, error, onDismissError }: Prop
       { title: "Quitar curso", kind: "warning", okLabel: "Quitar", cancelLabel: "Cancelar" },
     );
     if (!confirmed) return;
-    await api.removeCourse(item.id);
-    reload();
+    try {
+      await api.removeCourse(item.id);
+      reload();
+    } catch (e) {
+      setLoadError(String(e));
+    }
   };
 
   const changeCover = async (item: LibraryItem, image: string | null) => {
@@ -79,14 +84,15 @@ export default function Library({ onOpen, opening, error, onDismissError }: Prop
 
   return (
     <div className="library">
-      <header className="appbar">
-        <div className="appbar__brand">
+      <header className="appbar" data-tauri-drag-region>
+        <div className="appbar__brand" data-tauri-drag-region>
           <img src="/icon.svg" alt="" width={28} height={28} />
-          <span>Pirate Course Tracker</span>
+          <span data-tauri-drag-region>Pirate Course Tracker</span>
         </div>
         <button className="button" onClick={pickFolder} disabled={opening}>
           <Icon name="plus" /> Agregar curso
         </button>
+        <WindowControls />
       </header>
 
       <main className="library__main">
@@ -108,6 +114,8 @@ export default function Library({ onOpen, opening, error, onDismissError }: Prop
             </button>
           </div>
         )}
+
+        {!items && !loadError && <p className="library__loading muted">Cargando tu biblioteca…</p>}
 
         {items && items.length === 0 && (
           <button className="empty-drop" onClick={pickFolder} disabled={opening}>

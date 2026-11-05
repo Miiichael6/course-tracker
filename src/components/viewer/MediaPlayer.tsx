@@ -7,6 +7,7 @@ import { useSubtitleTracks } from "../../hooks/useSubtitleTracks";
 import type { Lecture } from "../../types";
 import { reachedCompletion, resumePosition } from "../../utils/playback";
 import SubtitleOverlay from "./SubtitleOverlay";
+import TheaterButton from "./TheaterButton";
 import UnsupportedMedia from "./UnsupportedMedia";
 import "@videojs/react/audio/skin.css";
 import "@videojs/react/video/skin.css";
@@ -24,6 +25,8 @@ interface Props {
   onComplete: () => void;
   onEnded: () => void;
   onRateChange: (rate: number) => void;
+  /** Theater mode state and toggle; videos only. */
+  theater?: { active: boolean; onToggle: () => void };
 }
 
 type MediaEvent = React.SyntheticEvent<HTMLMediaElement>;
@@ -39,10 +42,12 @@ export default function MediaPlayer({
   onComplete,
   onEnded,
   onRateChange,
+  theater,
 }: Props) {
   const completionReported = useRef(false);
   const [failed, setFailed] = useState(false);
   const [videoElement, setVideoElement] = useState<HTMLVideoElement | null>(null);
+  const [stage, setStage] = useState<HTMLDivElement | null>(null);
   const tracks = useSubtitleTracks(lecture.subtitles);
 
   const mediaProps = {
@@ -84,13 +89,14 @@ export default function MediaPlayer({
           </AudioPlayer>
         </div>
       ) : (
-        <div className="media-stage">
+        <div className="media-stage" ref={setStage}>
           <VideoPlayer>
             <VideoSkin className="media-skin media-skin--video">
               <Video {...mediaProps} ref={setVideoElement} playsInline />
               <SubtitleOverlay video={videoElement} />
             </VideoSkin>
           </VideoPlayer>
+          {theater && <TheaterButton stage={stage} active={theater.active} onToggle={theater.onToggle} />}
           {failed && <UnsupportedMedia lecture={lecture} />}
         </div>
       )}

@@ -20,8 +20,9 @@
   align-items: center;
   gap: 12px;
   height: 56px;
-  padding: 0 12px;
+  padding: 0 0 0 12px;
   background: var(--chrome);
+  user-select: none;
   color: var(--chrome-text);
 }
 
@@ -90,6 +91,133 @@
   justify-content: center;
   height: min(70vh, 56.25vw);
   background: #000;
+}
+
+.course-player__viewer--video {
+  height: min(calc(70vh - 16px), calc(56.25vw - 16px));
+  margin: 8px 8px 0;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+/*
+ * Theater mode, as on YouTube: the video spans the full width at 75% of the window height, with the
+ * toolbar and tabs below it; the whole page scrolls. The sidebar is hidden (its content floats over
+ * the video instead, see .theater-panel). Only CSS changes, so the player
+ * isn't remounted and playback carries on. The content column is unwrapped (display: contents) so
+ * its children sit in the page grid:
+ *   1 top bar · 2 alert · 3 video · 4 toolbar · 5 tabs
+ */
+.course-player--theater {
+  overflow-x: hidden;
+  overflow-y: auto;
+  grid-template-rows: auto auto auto auto 1fr;
+  background: var(--surface);
+}
+
+.course-player--theater .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.course-player--theater .course-player__content {
+  display: contents;
+}
+
+.course-player--theater .course-player__content > * {
+  grid-column: 1;
+}
+
+.course-player--theater .course-player__content > .alert {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+.course-player--theater .course-player__viewer--theater {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  height: 75vh;
+  margin: 0;
+  border-radius: 0;
+}
+
+.course-player--theater .lecture-toolbar {
+  grid-row: 4;
+}
+
+.course-player--theater .lecture-tabs {
+  grid-row: 5;
+}
+
+/* Theater mode's floating course content, top right over the video. */
+.theater-panel {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.theater-panel__toggle {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 50%;
+  background: rgb(28 29 31 / 0.72);
+  backdrop-filter: blur(8px);
+  color: var(--chrome-text);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  /* Shown along with the player controls, like the rest of the video chrome. */
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    background var(--duration-fast);
+}
+
+.course-player__viewer:has(.media-skin[data-controls-visible]) .theater-panel__toggle,
+.theater-panel:hover .theater-panel__toggle,
+.theater-panel:focus-within .theater-panel__toggle,
+.theater-panel--open .theater-panel__toggle {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.theater-panel__toggle:hover,
+.theater-panel--open .theater-panel__toggle {
+  background: rgb(28 29 31 / 0.92);
+}
+
+.theater-panel__toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.theater-panel__window {
+  /* Leaves room for the player's control bar at the bottom. */
+  height: calc(75vh - 12px - 48px - 72px);
+  width: min(520px, calc(100vw - 24px));
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: 0 16px 48px rgb(0 0 0 / 0.5);
+  animation: rise-in var(--duration-base) var(--ease-out);
+}
+
+.theater-panel__window .sidebar {
+  height: 100%;
+  border-left: none;
+  animation: none;
 }
 
 .course-player__viewer--html,
@@ -199,6 +327,16 @@
   height: 100%;
 }
 
+/* Theater button portaled into the Video.js control bar; the skin's .media-button styles it. */
+.theater-slot {
+  display: contents;
+}
+
+/* Theater mode means nothing in fullscreen. */
+.media-skin:fullscreen .theater-slot {
+  display: none;
+}
+
 .media-stage--audio {
   max-width: 720px;
   height: auto;
@@ -215,6 +353,18 @@
 
 .media-skin--video {
   height: 100%;
+}
+
+/* Video.js scales its controls up to 1.75× in fullscreen on wide screens, which makes the bar huge;
+   keep it close to the windowed size (unlayered, so it beats the skin's @layer rules). */
+.media-skin--video:fullscreen {
+  --media-scale: 1;
+}
+
+@media (width >= 1920px) {
+  .media-skin--video:fullscreen {
+    --media-scale: 1.15;
+  }
 }
 
 .media-stage--audio .media-skin {
@@ -346,7 +496,12 @@
   border-bottom: 1px solid var(--border);
 }
 
+/* The header of an open section stays pinned while scrolling its lectures; being sticky inside its own
+   .section-item, the next section's header pushes it away. */
 .section-item__header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -397,6 +552,8 @@
   align-items: flex-start;
   gap: 4px;
   padding-left: 16px;
+  /* Scrolling to the current lecture keeps it clear of the pinned section header. */
+  scroll-margin-top: 96px;
 }
 
 .lecture-row:hover {
@@ -873,4 +1030,33 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* Window controls (frameless window) */
+
+.window-controls {
+  display: flex;
+  flex: none;
+  align-self: stretch;
+}
+
+.window-controls__button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  opacity: 0.85;
+  cursor: default;
+}
+
+.window-controls__button:hover {
+  background: rgb(128 128 128 / 0.2);
+  opacity: 1;
+}
+
+.window-controls__button--close:hover {
+  background: #c42b1c;
+  color: #fff;
 }
