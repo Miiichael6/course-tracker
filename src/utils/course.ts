@@ -49,16 +49,59 @@ function normalize(text: string): string {
   return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 }
 
-/** Keeps the lectures whose title matches the query; sections without matches are dropped. */
-export function filterSections(sections: Section[], query: string): Section[] {
-  const needle = normalize(query.trim());
-  if (!needle) return sections;
+/** Spanish words that name a lecture kind, so "texto" finds text lectures. */
+const KIND_ALIASES: Record<string, string> = { texto: "text", documento: "pdf", pagina: "html", web: "html" };
+
+/** Treats htm/html (and similar pairs) as one extension when filtering. */
+function sameExtension(a: string, b: string): boolean {
+  const canonical = (ext: string) => ({ htm: "html", jpeg: "jpg", markdown: "md" })[ext] ?? ext;
+  return canonical(a) === canonical(b);
+}
+
+/**
+ * Whether one search word matches the lecture: ".pdf" filters by extension only; any other
+ * word matches the title, the extension ("pdf", "html", "mp4") or the kind ("video", "texto").
+ */
+function matchesTerm(lecture: Lecture, term: string): boolean {
+  const ext = lecture.ext.toLowerCase();
+  if (term.startsWith(".")) return sameExtension(ext, term.slice(1));
+  return (
+    normalize(lecture.title).includes(term) ||
+    sameExtension(ext, term) ||
+    lecture.kind === term ||
+    lecture.kind === KIND_ALIASES[term]
+  );
+}
+
+/**
+ * Keeps the lectures matching every word of the query and, when given, the extension
+ * filter; sections without matches are dropped.
+ */
+export function filterSections(sections: Section[], query: string, extension: string | null = null): Section[] {
+  const terms = normalize(query.trim()).split(/\s+/).filter(Boolean);
+  if (terms.length === 0 && !extension) return sections;
   return sections
     .map((section) => ({
       ...section,
-      lectures: section.lectures.filter((lecture) => normalize(lecture.title).includes(needle)),
+      lectures: section.lectures.filter(
+        (lecture) =>
+          (!extension || sameExtension(lecture.ext.toLowerCase(), extension)) &&
+          terms.every((term) => matchesTerm(lecture, term)),
+      ),
     }))
     .filter((section) => section.lectures.length > 0);
+}
+
+/** The course's lecture extensions (htm counted as html), most frequent first. */
+export function lectureExtensions(sections: Section[]): string[] {
+  const counts = new Map<string, number>();
+  for (const section of sections) {
+    for (const lecture of section.lectures) {
+      const ext = lecture.ext.toLowerCase() === "htm" ? "html" : lecture.ext.toLowerCase();
+      if (ext) counts.set(ext, (counts.get(ext) ?? 0) + 1);
+    }
+  }
+  return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([ext]) => ext);
 }
 
 export function isMediaLecture(lecture: Lecture): boolean {

@@ -64,6 +64,7 @@ mod tests {
             path: path.into(),
             ext: String::new(),
             subtitles: Vec::new(),
+            transcript: None,
             resources: Vec::new(),
         }
     }

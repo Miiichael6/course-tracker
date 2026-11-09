@@ -22,6 +22,8 @@ export interface Lecture {
   path: string;
   ext: string;
   subtitles: Subtitle[];
+  /** Path of a ".txt" named like this video or audio. */
+  transcript: string | null;
   resources: Resource[];
 }
 

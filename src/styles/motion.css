@@ -168,9 +168,24 @@
 
 /* Syllabus */
 
+.section-item__body {
+  transition: grid-template-rows var(--duration-slow) var(--ease-out);
+}
+
 .section-item__lectures {
-  --rise-distance: -4px;
-  animation: rise-in var(--duration-base) var(--ease-out);
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+
+.section-item__body.is-open .section-item__lectures {
+  opacity: 1;
+}
+
+/* Rows drop into place one after another while the section unfolds. */
+.section-item__body.is-open .lecture-row {
+  --rise-distance: -6px;
+  animation: rise-in var(--duration-slow) var(--ease-out) backwards;
+  animation-delay: calc(min(var(--stagger, 0), var(--stagger-max)) * 25ms + 40ms);
 }
 
 .lecture-row {
