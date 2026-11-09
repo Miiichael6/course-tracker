@@ -39,6 +39,8 @@ pub struct Lecture {
     pub path: String,
     pub ext: String,
     pub subtitles: Vec<Subtitle>,
+    /// A ".txt" named like this video or audio: its transcript, not a lecture of its own.
+    pub transcript: Option<String>,
     pub resources: Vec<Resource>,
 }
 
@@ -151,9 +153,20 @@ fn build_section(
 ) -> Option<Section> {
     let mut lectures: Vec<(PathBuf, Lecture)> = Vec::new();
     let mut subtitles = Vec::new();
+    let mut transcripts = Vec::new();
     let mut resources = Vec::new();
 
+    let media: Vec<PathBuf> = files
+        .iter()
+        .filter(|f| matches!(classify(f), FileClass::Lecture(LectureKind::Video | LectureKind::Audio)))
+        .cloned()
+        .collect();
+
     for f in files {
+        if ext_of(&f) == "txt" && media_owner(&media, &f).is_some() {
+            transcripts.push(f);
+            continue;
+        }
         match classify(&f) {
             FileClass::Lecture(kind) => {
                 *counter += 1;
@@ -165,6 +178,7 @@ fn build_section(
                     path: f.to_string_lossy().into_owned(),
                     ext: ext_of(&f),
                     subtitles: Vec::new(),
+                    transcript: None,
                     resources: Vec::new(),
                 };
                 lectures.push((f, lecture));
@@ -175,21 +189,24 @@ fn build_section(
         }
     }
 
-    // Subtitles go to the media lecture whose file stem is the longest prefix of theirs.
+    // Subtitles and transcripts go to the media lecture whose file stem is the longest prefix of theirs.
     for sub in subtitles {
-        let sub_stem = stem(&sub).to_lowercase();
-        let target = lectures
-            .iter_mut()
-            .filter(|(p, l)| {
-                matches!(l.kind, LectureKind::Video | LectureKind::Audio)
-                    && p.parent() == sub.parent()
-                    && sub_stem.starts_with(&stem(p).to_lowercase())
-            })
-            .max_by_key(|(p, _)| stem(p).len());
-        if let Some((p, lecture)) = target {
-            let rest = sub_stem[stem(p).len()..].trim_matches(|c: char| !c.is_alphanumeric()).to_string();
+        let Some(owner) = media_owner(&media, &sub) else { continue };
+        if let Some((p, lecture)) = lectures.iter_mut().find(|(p, _)| p == owner) {
+            let rest = stem(&sub).to_lowercase()[stem(p).to_lowercase().len()..]
+                .trim_matches(|c: char| !c.is_alphanumeric())
+                .to_string();
             let label = if rest.is_empty() { "Subtítulos".to_string() } else { rest };
             lecture.subtitles.push(Subtitle { label, path: sub.to_string_lossy().into_owned() });
+        }
+    }
+    for text in transcripts {
+        let owner = media_owner(&media, &text);
+        if let Some((_, lecture)) = lectures.iter_mut().find(|(p, _)| Some(p) == owner) {
+            // An exact name match ("003 Intro.txt") wins over a suffixed one ("003 Intro.en.txt").
+            if lecture.transcript.is_none() || stem(&text).len() == stem(Path::new(&lecture.path)).len() {
+                lecture.transcript = Some(text.to_string_lossy().into_owned());
+            }
         }
     }
 
@@ -219,6 +236,16 @@ fn build_section(
         lectures: lectures.into_iter().map(|(_, l)| l).collect(),
         resources: section_resources,
     })
+}
+
+/// The video or audio in the same folder whose stem is the longest prefix of `file`'s stem
+/// ("003 Intro.mp4" owns "003 Intro.srt", "003 Intro.es.vtt" and "003 Intro.txt").
+fn media_owner<'a>(media: &'a [PathBuf], file: &Path) -> Option<&'a PathBuf> {
+    let file_stem = stem(file).to_lowercase();
+    media
+        .iter()
+        .filter(|m| m.parent() == file.parent() && file_stem.starts_with(&stem(m).to_lowercase()))
+        .max_by_key(|m| stem(m).len())
 }
 
 fn to_resource(path: &Path) -> Resource {
@@ -342,6 +369,26 @@ mod tests {
         assert_eq!(clean_title("01 - Setup_del_entorno"), "Setup del entorno");
         assert_eq!(clean_title("2D Art"), "2D Art");
         assert_eq!(clean_title("42"), "42");
+    }
+
+    #[test]
+    fn transcripts_attach_to_their_video() {
+        let dir = std::env::temp_dir().join(format!("pct-scan-{}", std::process::id()));
+        let section = dir.join("01 Intro");
+        fs::create_dir_all(&section).unwrap();
+        for name in ["001 Hola.mp4", "001 Hola.txt", "002 Notas.txt", "003 Video.mp4", "003 Video.es.txt"] {
+            fs::write(section.join(name), "x").unwrap();
+        }
+        let course = scan(&dir).unwrap();
+        fs::remove_dir_all(&dir).ok();
+
+        let lectures = &course.sections[0].lectures;
+        let titles: Vec<&str> = lectures.iter().map(|l| l.title.as_str()).collect();
+        assert_eq!(titles, vec!["Hola", "Notas", "Video"]);
+        assert!(lectures[0].transcript.as_deref().unwrap().ends_with("001 Hola.txt"));
+        assert!(lectures[1].transcript.is_none());
+        assert!(lectures[2].transcript.as_deref().unwrap().ends_with("003 Video.es.txt"));
+        assert_eq!(course.total_lectures, 3);
     }
 
     #[test]

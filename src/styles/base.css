@@ -259,6 +259,23 @@ button {
   box-shadow: var(--shadow);
 }
 
+/* A right-click menu, placed at the cursor (left/top set inline) above everything else. */
+.menu-list.context-menu {
+  position: fixed;
+  right: auto;
+  z-index: 100;
+  transform-origin: top left;
+}
+
+.menu-list button:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+.menu-list button:disabled:hover {
+  background: transparent;
+}
+
 .menu-list button {
   display: flex;
   align-items: center;

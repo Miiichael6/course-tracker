@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import type { Lecture } from "../../types";
 import { isMediaLecture } from "../../utils/course";
 import FrameViewer from "./FrameViewer";
+import HtmlViewer from "./HtmlViewer";
 import MediaPlayer from "./MediaPlayer";
 import TextViewer from "./TextViewer";
 
@@ -15,6 +16,7 @@ interface Props {
   onComplete: () => void;
   onEnded: () => void;
   onRateChange: (rate: number) => void;
+  theater?: { active: boolean; onToggle: () => void };
 }
 
 /** Picks the viewer for the lecture's kind. Documents count as completed once opened. */
@@ -28,5 +30,6 @@ export default function LectureView({ lecture, onComplete, ...mediaProps }: Prop
 
   if (media) return <MediaPlayer key={lecture.id} lecture={lecture} onComplete={onComplete} {...mediaProps} />;
   if (lecture.kind === "text") return <TextViewer lecture={lecture} />;
+  if (lecture.kind === "html") return <HtmlViewer key={lecture.id} lecture={lecture} />;
   return <FrameViewer key={lecture.id} lecture={lecture} />;
 }

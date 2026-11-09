@@ -1,5 +1,5 @@
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::PathBuf;
 use std::sync::Mutex;
@@ -75,6 +75,23 @@ fn now() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
 }
 
+/// Drops completion and history for ids whose file is still on disk but is no longer a
+/// lecture (e.g. a ".txt" now read as its video's transcript), so counts stay right.
+/// Ids whose file is missing are kept, in case the drive or folder is just unavailable.
+fn forget_reclassified(data: &mut Data, course: &Course) {
+    let lectures: HashSet<&str> =
+        course.sections.iter().flat_map(|s| s.lectures.iter().map(|l| l.id.as_str())).collect();
+    let root = PathBuf::from(&course.root);
+    let stale = |id: &str| !lectures.contains(id) && root.join(id).is_file();
+    if let Some(progress) = data.progress.get_mut(&course.id) {
+        progress.completed.retain(|id| !stale(id));
+        if progress.last_lecture.as_deref().is_some_and(|id| stale(id)) {
+            progress.last_lecture = None;
+        }
+    }
+    data.recent.retain(|r| r.course_id != course.id || !stale(&r.lecture_id));
+}
+
 impl Store {
     pub fn load(path: PathBuf) -> Self {
         let data = fs::read_to_string(&path)
@@ -115,6 +132,7 @@ impl Store {
                 cover_image: None,
             }),
         }
+        forget_reclassified(&mut data, course);
         self.persist(&data)
     }
 

@@ -3,11 +3,13 @@ import { useCourseProgress } from "../../hooks/useCourseProgress";
 import { useDurationProbe } from "../../hooks/useDurationProbe";
 import { useFileActions } from "../../hooks/useFileActions";
 import { usePlayerPreferences } from "../../hooks/usePlayerPreferences";
+import { useShortcuts } from "../../hooks/useShortcuts";
 import { useThumbnails } from "../../hooks/useThumbnails";
 import { useWatchHistory } from "../../hooks/useWatchHistory";
 import type { Course, Lecture, Resource } from "../../types";
 import { flattenLectures, initialLectureId, isMediaLecture, neighbors } from "../../utils/course";
 import { previewKind, type PreviewKind } from "../../utils/fileKinds";
+import { withViewTransition } from "../../utils/motion";
 import { loadSidebarWidth, saveSidebarWidth } from "../../utils/preferences";
 import { clampSidebarWidth } from "../../utils/sidebarWidth";
 import LectureTabs from "../tabs/LectureTabs";
@@ -17,6 +19,7 @@ import ResourcePreview from "../viewer/ResourcePreview";
 import LectureToolbar from "./LectureToolbar";
 import Sidebar from "./Sidebar";
 import SidebarResizer from "./SidebarResizer";
+import TheaterCoursePanel from "./TheaterCoursePanel";
 import TopBar from "./TopBar";
 
 interface Props {
@@ -37,6 +40,7 @@ export default function CoursePlayer({ course, startLectureId, onBack }: Props) 
   const [autoStart, setAutoStart] = useState(false);
   const [nextUp, setNextUp] = useState<Lecture | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [theater, setTheater] = useState(false);
   const [sidebarWidth, setSidebarWidth] = useState(() => clampSidebarWidth(loadSidebarWidth(), window.innerWidth));
   const [preview, setPreview] = useState<{ resource: Resource; kind: PreviewKind } | null>(null);
 
@@ -55,6 +59,23 @@ export default function CoursePlayer({ course, startLectureId, onBack }: Props) 
   const current = useMemo(() => entries.find((entry) => entry.lecture.id === currentId) ?? null, [entries, currentId]);
   useWatchHistory(course.id, current);
   const { previous, next } = useMemo(() => neighbors(entries, currentId ?? ""), [entries, currentId]);
+  // Theater mode only applies to videos; other lectures keep the normal layout meanwhile.
+  const canTheater = current?.lecture.kind === "video";
+  const inTheater = theater && canTheater;
+  // In theater mode the course content floats over the video instead of the sidebar.
+  const showSidebar = sidebarOpen && !inTheater;
+
+  const toggleSidebar = useCallback(() => {
+    // Asking for the sidebar in theater mode leaves it, so the sidebar can show.
+    withViewTransition(() => {
+      if (inTheater) {
+        setTheater(false);
+        setSidebarOpen(true);
+      } else setSidebarOpen((open) => !open);
+    });
+  }, [inTheater]);
+  const closeSidebar = useCallback(() => withViewTransition(() => setSidebarOpen(false)), []);
+  const toggleTheater = useCallback(() => withViewTransition(() => setTheater((on) => !on)), []);
 
   const goTo = useCallback((lecture: Lecture) => {
     setNextUp(null);
@@ -81,27 +102,39 @@ export default function CoursePlayer({ course, startLectureId, onBack }: Props) 
     saveSidebarWidth(width);
   }, []);
 
+  useShortcuts(preview === null, {
+    next: () => next && goTo(next.lecture),
+    previous: () => previous && goTo(previous.lecture),
+    toggleSidebar,
+    // Not in fullscreen, where theater mode has nothing to change.
+    toggleTheater: () => canTheater && !document.fullscreenElement && toggleTheater(),
+  });
+
   const shownError = error ?? fileError;
 
   return (
     <div
-      className={`course-player ${sidebarOpen ? "" : "course-player--wide"}`}
+      className={`course-player ${showSidebar ? "" : "course-player--wide"} ${inTheater ? "course-player--theater" : ""}`}
       style={{ "--sidebar-width": `${sidebarWidth}px` } as CSSProperties}
     >
       <TopBar
         title={course.title}
         completed={progress?.completed.length ?? 0}
         total={course.totalLectures}
-        sidebarOpen={sidebarOpen}
+        sidebarOpen={showSidebar}
         onBack={onBack}
-        onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
+        onToggleSidebar={toggleSidebar}
       />
 
       <main className="course-player__content">
         {shownError && <p className="alert">{shownError}</p>}
         {current && progress ? (
           <>
-            <div className={`course-player__viewer course-player__viewer--${current.lecture.kind}`}>
+            <div
+              className={`course-player__viewer course-player__viewer--${current.lecture.kind} ${
+                inTheater ? "course-player__viewer--theater" : ""
+              }`}
+            >
               <LectureView
                 lecture={current.lecture}
                 startAt={positionOf(current.lecture.id)}
@@ -112,6 +145,7 @@ export default function CoursePlayer({ course, startLectureId, onBack }: Props) 
                 onComplete={() => setComplete(current.lecture.id, true)}
                 onEnded={() => next && setNextUp(next.lecture)}
                 onRateChange={(playbackRate) => updatePreferences({ playbackRate })}
+                theater={canTheater ? { active: inTheater, onToggle: toggleTheater } : undefined}
               />
               {nextUp && (
                 <NextUpOverlay
@@ -119,6 +153,18 @@ export default function CoursePlayer({ course, startLectureId, onBack }: Props) 
                   countdown={preferences.autoplay}
                   onPlay={playNextUp}
                   onCancel={() => setNextUp(null)}
+                />
+              )}
+              {inTheater && (
+                <TheaterCoursePanel
+                  course={course}
+                  progress={progress}
+                  thumbnails={thumbnails}
+                  currentId={currentId}
+                  onSelect={goTo}
+                  onToggleComplete={(lecture) => toggleComplete(lecture.id)}
+                  onOpenResource={openResource}
+                  onReveal={revealInFolder}
                 />
               )}
             </div>
@@ -147,11 +193,11 @@ export default function CoursePlayer({ course, startLectureId, onBack }: Props) 
             />
           </>
         ) : (
-          <p className="viewer-message muted">{progress ? "Este curso no tiene clases." : "Cargando el curso…"}</p>
+          <p className="viewer-message muted">{emptyMessage(progress !== null, error !== null)}</p>
         )}
       </main>
 
-      {sidebarOpen && progress && (
+      {showSidebar && progress && (
         <>
           <SidebarResizer width={sidebarWidth} onResize={setSidebarWidth} onCommit={commitSidebarWidth} />
           <Sidebar
@@ -162,7 +208,8 @@ export default function CoursePlayer({ course, startLectureId, onBack }: Props) 
             onSelect={goTo}
             onToggleComplete={(lecture) => toggleComplete(lecture.id)}
             onOpenResource={openResource}
-            onClose={() => setSidebarOpen(false)}
+            onReveal={revealInFolder}
+            onClose={closeSidebar}
           />
         </>
       )}
@@ -178,4 +225,9 @@ export default function CoursePlayer({ course, startLectureId, onBack }: Props) 
       )}
     </div>
   );
+}
+
+function emptyMessage(loaded: boolean, failed: boolean): string {
+  if (loaded) return "Este curso no tiene clases.";
+  return failed ? "No se pudo cargar el progreso del curso." : "Cargando el curso…";
 }

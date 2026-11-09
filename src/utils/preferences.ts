@@ -35,7 +35,7 @@ export function savePreferences(preferences: PlayerPreferences): void {
   }
 }
 
-export const LECTURE_TABS = ["overview", "resources", "notes"] as const;
+export const LECTURE_TABS = ["overview", "transcript", "resources", "notes"] as const;
 export type LectureTab = (typeof LECTURE_TABS)[number];
 
 const TAB_STORAGE_KEY = "pirate-course-tracker:lecture-tab";

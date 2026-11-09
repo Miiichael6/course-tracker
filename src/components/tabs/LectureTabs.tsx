@@ -5,9 +5,11 @@ import { loadLectureTab, saveLectureTab, LECTURE_TABS, type LectureTab } from ".
 import NotesTab from "./NotesTab";
 import OverviewTab from "./OverviewTab";
 import ResourcesTab from "./ResourcesTab";
+import TranscriptTab from "./TranscriptTab";
 
 const TAB_LABELS: Record<LectureTab, string> = {
   overview: "Resumen",
+  transcript: "Transcripción",
   resources: "Recursos",
   notes: "Notas",
 };
@@ -22,7 +24,7 @@ interface Props {
   onSelectLecture: (lecture: Lecture) => void;
 }
 
-/** Overview, resources and notes under the viewer; the chosen tab is remembered across lectures and restarts. */
+/** Overview, transcript, resources and notes under the viewer; the chosen tab is remembered across lectures and restarts. */
 export default function LectureTabs({
   entries,
   current,
@@ -39,8 +41,13 @@ export default function LectureTabs({
 
   useEffect(() => saveLectureTab(selected), [selected]);
 
+  // The transcript tab only exists for lectures that have one; the choice is kept for the next.
+  const tabs = LECTURE_TABS.filter((tab) => tab !== "transcript" || lecture.transcript);
+  const active = tabs.includes(selected) ? selected : "overview";
+
   const counts: Record<LectureTab, number> = {
     overview: 0,
+    transcript: 0,
     resources: lecture.resources.length + section.resources.length,
     notes: allNotes.length,
   };
@@ -49,6 +56,7 @@ export default function LectureTabs({
     overview: () => (
       <OverviewTab stats={stats} lecture={lecture} section={section} onReveal={() => onReveal(lecture.path)} />
     ),
+    transcript: () => (lecture.transcript ? <TranscriptTab path={lecture.transcript} /> : null),
     resources: () => (
       <ResourcesTab
         lecture={lecture}
@@ -71,14 +79,14 @@ export default function LectureTabs({
   return (
     <div className="lecture-tabs">
       <div className="tab-strip" role="tablist">
-        {LECTURE_TABS.map((tab) => (
+        {tabs.map((tab) => (
           <button
             key={tab}
             role="tab"
             id={`lecture-tab-${tab}`}
-            aria-selected={tab === selected}
+            aria-selected={tab === active}
             aria-controls="lecture-tab-panel"
-            className={`tab-strip__tab ${tab === selected ? "is-selected" : ""}`}
+            className={`tab-strip__tab ${tab === active ? "is-selected" : ""}`}
             onClick={() => setSelected(tab)}
           >
             {TAB_LABELS[tab]}
@@ -87,13 +95,13 @@ export default function LectureTabs({
         ))}
       </div>
       <div
-        key={selected}
+        key={active}
         className="lecture-tabs__panel"
         id="lecture-tab-panel"
         role="tabpanel"
-        aria-labelledby={`lecture-tab-${selected}`}
+        aria-labelledby={`lecture-tab-${active}`}
       >
-        {panels[selected]()}
+        {panels[active]()}
       </div>
     </div>
   );

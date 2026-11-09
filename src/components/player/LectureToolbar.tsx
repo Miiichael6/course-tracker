@@ -1,4 +1,5 @@
 import type { Lecture, Section } from "../../types";
+import { SHORTCUT_HINTS } from "../../utils/shortcuts";
 import Icon from "../Icon";
 
 interface Props {
@@ -42,10 +43,10 @@ export default function LectureToolbar({
       </div>
 
       <div className="lecture-toolbar__actions">
-        <button className="button button--ghost" onClick={onPrevious} disabled={!hasPrevious} title="Clase anterior">
+        <button className="button button--ghost" onClick={onPrevious} disabled={!hasPrevious} title={`Clase anterior (${SHORTCUT_HINTS.previous})`}>
           <Icon name="back" /> Anterior
         </button>
-        <button className="button button--ghost" onClick={onNext} disabled={!hasNext} title="Clase siguiente">
+        <button className="button button--ghost" onClick={onNext} disabled={!hasNext} title={`Clase siguiente (${SHORTCUT_HINTS.next})`}>
           Siguiente <Icon name="forward" />
         </button>
         <button

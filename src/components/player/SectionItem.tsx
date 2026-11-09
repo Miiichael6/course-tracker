@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import type { Lecture, Progress, Resource, Section } from "../../types";
 import { watchedFraction, type SectionStats } from "../../utils/course";
 import { formatClock, formatLength } from "../../utils/format";
@@ -23,6 +23,8 @@ interface Props {
   onSelect: (lecture: Lecture) => void;
   onToggleComplete: (lecture: Lecture) => void;
   onOpenResource: (resource: Resource) => void;
+  /** Right-click on a lecture. */
+  onLectureMenu: (lecture: Lecture, event: React.MouseEvent) => void;
 }
 
 export default function SectionItem({
@@ -35,6 +37,7 @@ export default function SectionItem({
   onSelect,
   onToggleComplete,
   onOpenResource,
+  onLectureMenu,
 }: Props) {
   const containsCurrent = section.lectures.some((lecture) => lecture.id === currentId);
   const [open, setOpen] = useState(containsCurrent);
@@ -45,6 +48,19 @@ export default function SectionItem({
   }, [containsCurrent]);
 
   const expanded = open || forceOpen;
+  // The list stays mounted while it folds away, and gets "is-open" a frame after mounting
+  // so its height animates from zero in both directions.
+  const [mounted, setMounted] = useState(expanded);
+  const [shown, setShown] = useState(expanded);
+  useEffect(() => {
+    if (!expanded) {
+      setShown(false);
+      return;
+    }
+    setMounted(true);
+    const frame = requestAnimationFrame(() => setShown(true));
+    return () => cancelAnimationFrame(frame);
+  }, [expanded]);
   const summary = `${stats.done}/${stats.total}${stats.seconds > 0 ? ` · ${formatLength(stats.seconds)}` : ""}`;
 
   return (
@@ -65,46 +81,58 @@ export default function SectionItem({
         <Icon name="chevronDown" className={`section-item__chevron ${expanded ? "is-open" : ""}`} />
       </button>
 
-      {expanded && (
-        <ul className="section-item__lectures">
-          {section.lectures.map((lecture) => {
-            const isCurrent = lecture.id === currentId;
-            const isDone = progress.completed.includes(lecture.id);
-            const watched = watchedFraction(lecture, progress);
-            const duration = progress.durations[lecture.id];
-            return (
-              <li key={lecture.id} className={`lecture-row ${isCurrent ? "lecture-row--current" : ""}`}>
-                <button
-                  className="lecture-row__ring"
-                  onClick={() => onToggleComplete(lecture)}
-                  aria-pressed={isDone}
-                  title={
-                    isDone
-                      ? "Completada · pulsa para desmarcarla"
-                      : `${Math.round(watched * 100)}% visto · pulsa para marcarla completada`
-                  }
+      {mounted && (
+        <div
+          className={`section-item__body ${shown ? "is-open" : ""}`}
+          onTransitionEnd={(event) => {
+            if (event.target === event.currentTarget && !shown) setMounted(false);
+          }}
+        >
+          <ul className="section-item__lectures">
+            {section.lectures.map((lecture, order) => {
+              const isCurrent = lecture.id === currentId;
+              const isDone = progress.completed.includes(lecture.id);
+              const watched = watchedFraction(lecture, progress);
+              const duration = progress.durations[lecture.id];
+              return (
+                <li
+                  key={lecture.id}
+                  className={`lecture-row ${isCurrent ? "lecture-row--current" : ""}`}
+                  style={{ "--stagger": order } as CSSProperties}
+                  onContextMenu={(event) => onLectureMenu(lecture, event)}
                 >
-                  <ProgressRing value={watched} size={LECTURE_RING_SIZE} done={isDone} />
-                </button>
-                <button className="lecture-row__main" onClick={() => onSelect(lecture)}>
-                  {lecture.kind === "video" && <LectureThumbnail src={thumbnails[lecture.id]} />}
-                  <span className="lecture-row__text">
-                    <span className="lecture-row__title">
-                      {lecture.index}. {lecture.title}
+                  <button
+                    className="lecture-row__ring"
+                    onClick={() => onToggleComplete(lecture)}
+                    aria-pressed={isDone}
+                    title={
+                      isDone
+                        ? "Completada · pulsa para desmarcarla"
+                        : `${Math.round(watched * 100)}% visto · pulsa para marcarla completada`
+                    }
+                  >
+                    <ProgressRing value={watched} size={LECTURE_RING_SIZE} done={isDone} />
+                  </button>
+                  <button className="lecture-row__main" onClick={() => onSelect(lecture)}>
+                    {lecture.kind === "video" && <LectureThumbnail src={thumbnails[lecture.id]} />}
+                    <span className="lecture-row__text">
+                      <span className="lecture-row__title">
+                        {lecture.index}. {lecture.title}
+                      </span>
+                      <span className="lecture-row__meta">
+                        <Icon name={LECTURE_KIND_ICONS[lecture.kind]} size={14} />
+                        {duration ? formatClock(duration) : lecture.ext.toUpperCase()}
+                      </span>
                     </span>
-                    <span className="lecture-row__meta">
-                      <Icon name={LECTURE_KIND_ICONS[lecture.kind]} size={14} />
-                      {duration ? formatClock(duration) : lecture.ext.toUpperCase()}
-                    </span>
-                  </span>
-                </button>
-                {lecture.resources.length > 0 && (
-                  <ResourceMenu resources={lecture.resources} onOpen={onOpenResource} />
-                )}
-              </li>
-            );
-          })}
-        </ul>
+                  </button>
+                  {lecture.resources.length > 0 && (
+                    <ResourceMenu resources={lecture.resources} onOpen={onOpenResource} />
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       )}
     </section>
   );
