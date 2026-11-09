@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Course, Lecture, Progress, Resource } from "../../types";
 import { filterSections, sectionStats } from "../../utils/course";
 import Icon from "../Icon";
+import LectureContextMenu, { type LectureMenuTarget } from "./LectureContextMenu";
 import SectionItem from "./SectionItem";
 
 interface Props {
@@ -12,6 +13,8 @@ interface Props {
   onSelect: (lecture: Lecture) => void;
   onToggleComplete: (lecture: Lecture) => void;
   onOpenResource: (resource: Resource) => void;
+  /** Shows a file in the system file explorer. */
+  onReveal: (path: string) => void;
   onClose: () => void;
 }
 
@@ -23,9 +26,19 @@ export default function Sidebar({
   onSelect,
   onToggleComplete,
   onOpenResource,
+  onReveal,
   onClose,
 }: Props) {
   const [query, setQuery] = useState("");
+  const [menu, setMenu] = useState<LectureMenuTarget | null>(null);
+  const closeMenu = useCallback(() => setMenu(null), []);
+  const openMenu = useCallback(
+    (lecture: Lecture, event: React.MouseEvent) => {
+      event.preventDefault();
+      setMenu({ lecture, x: event.clientX, y: event.clientY });
+    },
+    [],
+  );
   const listRef = useRef<HTMLDivElement>(null);
 
   const completed = useMemo(() => new Set(progress.completed), [progress.completed]);
@@ -77,10 +90,12 @@ export default function Sidebar({
             onSelect={onSelect}
             onToggleComplete={onToggleComplete}
             onOpenResource={onOpenResource}
+            onLectureMenu={openMenu}
           />
         ))}
         {sections.length === 0 && <p className="sidebar__empty muted">Ninguna clase coincide con "{query}".</p>}
       </div>
+      {menu && <LectureContextMenu target={menu} onReveal={onReveal} onClose={closeMenu} />}
     </aside>
   );
 }

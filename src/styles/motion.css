@@ -108,6 +108,64 @@
   animation: rise-in var(--duration-base) var(--ease-out);
 }
 
+/*
+ * Theater mode and the sidebar: the layout change runs inside a View Transition (utils/motion.ts),
+ * so the video, top bar, toolbar and tabs glide to their new place instead of jumping.
+ */
+
+.course-player .topbar {
+  view-transition-name: player-topbar;
+}
+
+.course-player__viewer {
+  view-transition-name: player-viewer;
+}
+
+.course-player .lecture-toolbar {
+  view-transition-name: player-toolbar;
+}
+
+.course-player .lecture-tabs {
+  view-transition-name: player-tabs;
+}
+
+.course-player > .sidebar {
+  view-transition-name: player-sidebar;
+}
+
+::view-transition-group(*) {
+  animation-duration: 420ms;
+  animation-timing-function: var(--ease-out);
+}
+
+/* The video snapshot fills its box while it resizes, instead of stretching or leaving gaps. */
+::view-transition-old(player-viewer),
+::view-transition-new(player-viewer) {
+  height: 100%;
+  object-fit: cover;
+}
+
+::view-transition-group(player-viewer) {
+  overflow: clip;
+}
+
+/* The sidebar slides out to the right edge (coming in, its own slide-in plays inside the snapshot). */
+::view-transition-old(player-sidebar):only-child {
+  animation: slide-out-right 300ms var(--ease-out) forwards;
+}
+
+@keyframes slide-out-right {
+  to {
+    opacity: 0;
+    transform: translateX(48px);
+  }
+}
+
+/* Theater mode's floating course content appears once the video has grown into place. */
+.theater-panel {
+  animation: fade-in var(--duration-slow) var(--ease-out) 240ms backwards;
+}
+
 /* Syllabus */
 
 .section-item__lectures {

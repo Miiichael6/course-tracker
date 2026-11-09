@@ -9,6 +9,7 @@ import { useWatchHistory } from "../../hooks/useWatchHistory";
 import type { Course, Lecture, Resource } from "../../types";
 import { flattenLectures, initialLectureId, isMediaLecture, neighbors } from "../../utils/course";
 import { previewKind, type PreviewKind } from "../../utils/fileKinds";
+import { withViewTransition } from "../../utils/motion";
 import { loadSidebarWidth, saveSidebarWidth } from "../../utils/preferences";
 import { clampSidebarWidth } from "../../utils/sidebarWidth";
 import LectureTabs from "../tabs/LectureTabs";
@@ -66,12 +67,15 @@ export default function CoursePlayer({ course, startLectureId, onBack }: Props) 
 
   const toggleSidebar = useCallback(() => {
     // Asking for the sidebar in theater mode leaves it, so the sidebar can show.
-    if (inTheater) {
-      setTheater(false);
-      setSidebarOpen(true);
-    } else setSidebarOpen((open) => !open);
+    withViewTransition(() => {
+      if (inTheater) {
+        setTheater(false);
+        setSidebarOpen(true);
+      } else setSidebarOpen((open) => !open);
+    });
   }, [inTheater]);
-  const toggleTheater = useCallback(() => setTheater((on) => !on), []);
+  const closeSidebar = useCallback(() => withViewTransition(() => setSidebarOpen(false)), []);
+  const toggleTheater = useCallback(() => withViewTransition(() => setTheater((on) => !on)), []);
 
   const goTo = useCallback((lecture: Lecture) => {
     setNextUp(null);
@@ -160,6 +164,7 @@ export default function CoursePlayer({ course, startLectureId, onBack }: Props) 
                   onSelect={goTo}
                   onToggleComplete={(lecture) => toggleComplete(lecture.id)}
                   onOpenResource={openResource}
+                  onReveal={revealInFolder}
                 />
               )}
             </div>
@@ -203,7 +208,8 @@ export default function CoursePlayer({ course, startLectureId, onBack }: Props) 
             onSelect={goTo}
             onToggleComplete={(lecture) => toggleComplete(lecture.id)}
             onOpenResource={openResource}
-            onClose={() => setSidebarOpen(false)}
+            onReveal={revealInFolder}
+            onClose={closeSidebar}
           />
         </>
       )}

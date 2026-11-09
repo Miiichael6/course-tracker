@@ -3,6 +3,7 @@ import { I18nProvider } from "@videojs/react/i18n";
 import { Video, VideoPlayer, VideoSkin } from "@videojs/react/video";
 import { useRef, useState } from "react";
 import { fileUrl } from "../../api";
+import { useFullscreenMotion } from "../../hooks/useFullscreenMotion";
 import { useSubtitleTracks } from "../../hooks/useSubtitleTracks";
 import type { Lecture } from "../../types";
 import { reachedCompletion, resumePosition } from "../../utils/playback";
@@ -49,6 +50,7 @@ export default function MediaPlayer({
   const [videoElement, setVideoElement] = useState<HTMLVideoElement | null>(null);
   const [stage, setStage] = useState<HTMLDivElement | null>(null);
   const tracks = useSubtitleTracks(lecture.subtitles);
+  useFullscreenMotion(stage);
 
   const mediaProps = {
     src: fileUrl(lecture.path),

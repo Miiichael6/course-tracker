@@ -23,6 +23,8 @@ interface Props {
   onSelect: (lecture: Lecture) => void;
   onToggleComplete: (lecture: Lecture) => void;
   onOpenResource: (resource: Resource) => void;
+  /** Right-click on a lecture. */
+  onLectureMenu: (lecture: Lecture, event: React.MouseEvent) => void;
 }
 
 export default function SectionItem({
@@ -35,6 +37,7 @@ export default function SectionItem({
   onSelect,
   onToggleComplete,
   onOpenResource,
+  onLectureMenu,
 }: Props) {
   const containsCurrent = section.lectures.some((lecture) => lecture.id === currentId);
   const [open, setOpen] = useState(containsCurrent);
@@ -73,7 +76,11 @@ export default function SectionItem({
             const watched = watchedFraction(lecture, progress);
             const duration = progress.durations[lecture.id];
             return (
-              <li key={lecture.id} className={`lecture-row ${isCurrent ? "lecture-row--current" : ""}`}>
+              <li
+                key={lecture.id}
+                className={`lecture-row ${isCurrent ? "lecture-row--current" : ""}`}
+                onContextMenu={(event) => onLectureMenu(lecture, event)}
+              >
                 <button
                   className="lecture-row__ring"
                   onClick={() => onToggleComplete(lecture)}
