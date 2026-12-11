@@ -4,6 +4,7 @@ import { useDurationProbe } from "../../hooks/useDurationProbe";
 import { useFileActions } from "../../hooks/useFileActions";
 import { usePlayerPreferences } from "../../hooks/usePlayerPreferences";
 import { useShortcuts } from "../../hooks/useShortcuts";
+import { useStudyTimer } from "../../hooks/useStudyTimer";
 import { useThumbnails } from "../../hooks/useThumbnails";
 import { useWatchHistory } from "../../hooks/useWatchHistory";
 import type { Course, Lecture, Resource } from "../../types";
@@ -30,12 +31,18 @@ interface Props {
 }
 
 export default function CoursePlayer({ course, startLectureId, onBack }: Props) {
-  const { progress, error, setComplete, setManyComplete, toggleComplete, setLastLecture, setDuration, setPosition, setNote, positionOf } =
-    useCourseProgress(course.id);
-  const { error: fileError, openExternal, revealInFolder } = useFileActions();
-  const { preferences, updatePreferences } = usePlayerPreferences();
   const entries = useMemo(() => flattenLectures(course), [course]);
   const [currentId, setCurrentId] = useState<string | null>(null);
+  // Media lecture whose playback is advancing right now, if any.
+  const [playingId, setPlayingId] = useState<string | null>(null);
+  const current = useMemo(() => entries.find((entry) => entry.lecture.id === currentId) ?? null, [entries, currentId]);
+  // Documents count as studied while on screen; videos and audios only while playing.
+  const studying = current !== null && (!isMediaLecture(current.lecture) || playingId === current.lecture.id);
+  const { recordCompletion } = useStudyTimer(course.id, studying);
+  const { progress, error, setComplete, setManyComplete, toggleComplete, setLastLecture, setDuration, setPosition, setNote, positionOf } =
+    useCourseProgress(course.id, recordCompletion);
+  const { error: fileError, openExternal, revealInFolder } = useFileActions();
+  const { preferences, updatePreferences } = usePlayerPreferences();
   // The lecture the app opens with waits for play; the ones the user moves to start by themselves.
   const [autoStart, setAutoStart] = useState(false);
   const [nextUp, setNextUp] = useState<Lecture | null>(null);
@@ -56,7 +63,6 @@ export default function CoursePlayer({ course, startLectureId, onBack }: Props) 
     if (currentId) setLastLecture(currentId);
   }, [currentId, setLastLecture]);
 
-  const current = useMemo(() => entries.find((entry) => entry.lecture.id === currentId) ?? null, [entries, currentId]);
   useWatchHistory(course.id, current);
   const { previous, next } = useMemo(() => neighbors(entries, currentId ?? ""), [entries, currentId]);
   // Theater mode only applies to videos; other lectures keep the normal layout meanwhile.
@@ -145,6 +151,7 @@ export default function CoursePlayer({ course, startLectureId, onBack }: Props) 
                 onComplete={() => setComplete(current.lecture.id, true)}
                 onEnded={() => next && setNextUp(next.lecture)}
                 onRateChange={(playbackRate) => updatePreferences({ playbackRate })}
+                onPlayingChange={(playing) => setPlayingId(playing ? current.lecture.id : null)}
                 theater={canTheater ? { active: inTheater, onToggle: toggleTheater } : undefined}
               />
               {nextUp && (

@@ -1,6 +1,6 @@
 # 07 · Cursos favoritos
 
-**Estado:** 🔄 En progreso
+**Estado:** ✅ Terminada
 **Fase:** 7 Personalización · **Depende de:** 02 · **Doc:** pedido del usuario 2026-12-10 (favoritos)
 
 ## Objetivo
@@ -20,18 +20,19 @@ El usuario puede marcar y desmarcar cursos como favoritos desde su tarjeta, la m
 - [x] `src/components/library/Library.tsx` → llama a la API y recarga; aplica orden/filtro de `utils/library.ts` (chip o pestaña "Favoritos" según D4) y recuerda el filtro en `utils/preferences.ts`
 
 ### Paso 3: Verificación
-- [ ] Prueba real: marcar 2 cursos, reiniciar la app, siguen marcados y se ven donde dice D4; desmarcar uno y desaparece del filtro
+- [x] Prueba real: marcar 2 cursos, reiniciar la app, siguen marcados y se ven donde dice D4; desmarcar uno y desaparece del filtro
 - [x] Código organizado: una responsabilidad por archivo, lógica pura separada de la integración, sin duplicación ni código muerto
 - [x] `cargo test`, `npm run build` pasan
 - [x] Commit: `feat(Biblioteca): agrega cursos favoritos` (774a383)
 
 ## Criterios de aceptación
-- [ ] La estrella de la tarjeta alterna favorito y se ve el estado sin recargar a mano
+- [x] La estrella de la tarjeta alterna favorito y se ve el estado sin recargar a mano
 - [x] Los favoritos persisten tras reiniciar y los datos antiguos cargan sin error (test con `Store::load` sobre el archivo guardado)
-- [ ] Los favoritos se encuentran como decide D4
+- [x] Los favoritos se encuentran como decide D4
 
 ## Bitácora
 <!-- Resumida: 1 a 3 entradas de una línea. Solo decisiones no obvias, problemas y desviaciones. -->
 - 2026-12-10: D3 → estructura actual; D4 → ambos: favoritos primero en la grilla (dentro de cada grupo, último abierto primero) y chip "Favoritos" con contador sobre la grilla, recordado en `localStorage`.
 - 2026-12-10: Al marcar la estrella se actualiza el estado local en vez de recargar la biblioteca (evita re-escanear portadas); estrella arriba a la izquierda, visible siempre si está activa. Color propio `--favorite` en tokens.
 - 2026-12-10: La prueba real (marcar, reiniciar, filtrar) queda pendiente del usuario porque requiere usar la interfaz; sí se verificaron con tests la persistencia y la carga de un `data.json` sin el campo.
+- 2026-12-10: El usuario dio por buena la prueba real en la app y pidió cerrar la tarea tras el merge a `main`.

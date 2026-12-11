@@ -17,6 +17,7 @@ import Icon from "../Icon";
 import WindowControls from "../window/WindowControls";
 import AccentPicker from "./AccentPicker";
 import CourseCard from "./CourseCard";
+import DailyGoal from "./DailyGoal";
 import RecentList from "./RecentList";
 
 const VIEW_LABELS: Record<LibraryView, string> = {
@@ -114,6 +115,7 @@ export default function Library({ onOpen, opening, error, onDismissError, accent
           <span data-tauri-drag-region>Pirate Course Tracker</span>
         </div>
         <div className="appbar__actions">
+          <DailyGoal courses={items ?? []} />
           <AccentPicker accent={accent} onChange={onAccentChange} />
           <button className="button button--small" onClick={pickFolder} disabled={opening}>
             <Icon name="plus" size={16} /> Agregar curso

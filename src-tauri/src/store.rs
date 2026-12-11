@@ -7,6 +7,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::history::{push_recent, RecentLecture};
 use crate::scanner::Course;
+use crate::study_log::{add_study, forget_course, StudyBatch, StudyDay};
 
 #[derive(Serialize, Deserialize, Default, Clone)]
 #[serde(rename_all = "camelCase", default)]
@@ -66,6 +67,7 @@ struct Data {
     library: Vec<LibraryEntry>,
     progress: HashMap<String, Progress>,
     recent: Vec<RecentLecture>,
+    study: Vec<StudyDay>,
 }
 
 pub struct Store {
@@ -188,6 +190,7 @@ impl Store {
         data.library.retain(|e| e.id != id);
         data.progress.remove(id);
         data.recent.retain(|r| r.course_id != id);
+        forget_course(&mut data.study, id);
         self.persist(&data)
     }
 
@@ -220,6 +223,18 @@ impl Store {
                 })
             })
             .collect()
+    }
+
+    /// Adds a batch of real study time (and lectures completed) to its course and local day.
+    pub fn record_study(&self, batch: StudyBatch) -> Result<(), String> {
+        let mut data = self.data.lock().unwrap();
+        add_study(&mut data.study, batch)?;
+        self.persist(&data)
+    }
+
+    /// Every studied day, oldest first.
+    pub fn study_log(&self) -> Vec<StudyDay> {
+        self.data.lock().unwrap().study.clone()
     }
 
     pub fn progress(&self, id: &str) -> Progress {
@@ -277,6 +292,23 @@ mod tests {
         let (store, path) = store_with("known");
         assert!(store.set_favorite("missing", true).is_err());
         let _ = fs::remove_file(path);
+    }
+
+    #[test]
+    fn study_batches_persist_across_loads() {
+        let (store, path) = store_with("study");
+        let batch = |lectures_completed| StudyBatch { date: "2026-12-10", course_id: "study", seconds: 30, lectures_completed };
+        store.record_study(batch(0)).unwrap();
+        store.record_study(batch(1)).unwrap();
+        let log = Store::load(path.clone()).study_log();
+        assert_eq!((log.len(), log[0].seconds, log[0].lectures_completed), (1, 60, 1));
+        let _ = fs::remove_file(path);
+    }
+
+    #[test]
+    fn data_saved_before_the_study_log_loads_with_an_empty_log() {
+        let data: Data = serde_json::from_str(r#"{"library":[],"progress":{},"recent":[]}"#).unwrap();
+        assert!(data.study.is_empty());
     }
 
     #[test]

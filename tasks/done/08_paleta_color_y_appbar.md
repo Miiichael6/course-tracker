@@ -1,6 +1,6 @@
 # 08 · Paleta de color de acento y botón "Agregar curso" más compacto
 
-**Estado:** 🔄 En progreso
+**Estado:** ✅ Terminada
 **Fase:** 7 Personalización · **Depende de:** 07 · **Doc:** pedido del usuario 2026-12-10 (paleta de colores, botón)
 
 ## Objetivo
@@ -18,7 +18,7 @@ El usuario elige el color de acento de la interfaz entre varios (hoy solo azul);
 - [x] `src/components/library/Library.tsx` + `src/styles/library.css` → "Agregar curso" con `button--small` (o variante compacta) y el selector a su lado
 
 ### Paso 3: Verificación
-- [ ] Prueba real: elegir cada color, ver botones, anillos de progreso, pestañas y barra del reproductor con el nuevo acento en claro y oscuro; reiniciar y el color se mantiene
+- [x] Prueba real: elegir cada color, ver botones, anillos de progreso, pestañas y barra del reproductor con el nuevo acento en claro y oscuro; reiniciar y el color se mantiene
 - [x] Código organizado: una responsabilidad por archivo, lógica pura separada de la integración, sin duplicación ni código muerto
 - [x] `npm run build` pasa
 - [x] Commit: `feat(Interfaz): agrega paleta de color de acento y compacta el botón de agregar curso` (911bc05)
@@ -26,7 +26,7 @@ El usuario elige el color de acento de la interfaz entre varios (hoy solo azul);
 **Cierre de Fase 7**
 
 ## Criterios de aceptación
-- [ ] Cambiar de color repinta la app sin recargar, en biblioteca y reproductor
+- [x] Cambiar de color repinta la app sin recargar, en biblioteca y reproductor
 - [x] El color elegido se recuerda entre sesiones; el azul sigue siendo el de partida
 - [x] El texto sobre el acento se lee bien en todos los colores, en claro y oscuro
 - [x] "Agregar curso" ocupa menos espacio en la barra
@@ -36,3 +36,4 @@ El usuario elige el color de acento de la interfaz entre varios (hoy solo azul);
 - 2026-12-10: D5 → 6 colores, selector solo en la biblioteca. Contraste del blanco medido: claro ≥4.8, oscuro ≥3.5 (acento) y ≥3.25 (hover), nunca por debajo del azul oscuro original (3.23).
 - 2026-12-10: El hook pisa `--accent*` inline en `<html>`; tokens.css sigue siendo el azul de partida antes de que cargue JS. Las muestras del menú enseñan el tono del esquema activo.
 - 2026-12-10: Probado en navegador con Tauri simulado (elegir color, recargar, claro/oscuro en vivo). Falta la prueba real en la app: reproductor con el nuevo acento y reinicio.
+- 2026-12-10: El usuario dio por buena la prueba real en la app y pidió cerrar la tarea tras el merge a `main`.

@@ -11,11 +11,14 @@ const POSITION_RENDER_STEP_S = 5;
 /**
  * Loads a course's progress and saves every change, throttled. The ref holds the latest
  * progress (source of truth); the state is the snapshot the UI renders.
+ * `onLectureCompleted` hears each lecture completed one by one (not whole sections marked at once).
  */
-export function useCourseProgress(courseId: string) {
+export function useCourseProgress(courseId: string, onLectureCompleted?: (lectureId: string) => void) {
   const [progress, setProgress] = useState<Progress | null>(null);
   const [error, setError] = useState<string | null>(null);
   const latest = useRef<Progress | null>(null);
+  const completedListener = useRef(onLectureCompleted);
+  completedListener.current = onLectureCompleted;
 
   const saver = useMemo(
     () =>
@@ -76,14 +79,17 @@ export function useCourseProgress(courseId: string) {
   );
 
   const setComplete = useCallback(
-    (lectureId: string, complete: boolean) =>
+    (lectureId: string, complete: boolean) => {
+      const wasComplete = latest.current?.completed.includes(lectureId);
       update((current) => {
         if (current.completed.includes(lectureId) === complete) return current;
         const completed = complete
           ? [...current.completed, lectureId]
           : current.completed.filter((id) => id !== lectureId);
         return { ...current, completed };
-      }),
+      });
+      if (complete && wasComplete === false) completedListener.current?.(lectureId);
+    },
     [update],
   );
 

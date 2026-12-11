@@ -1,6 +1,6 @@
 # 06 · Acabado visual e instalador
 
-**Estado:** 🔄 En progreso
+**Estado:** ✅ Terminada
 **Fase:** 6 Cierre · **Depende de:** 04, 05 · **Doc:** §7
 
 ## Objetivo
@@ -20,15 +20,15 @@ La app se ve pulida en tema claro y oscuro, maneja bien los errores y se genera 
 - [x] `npm run tauri build` genera el instalador (`src-tauri/target/release/bundle/`)
 
 ### Paso 3: Verificación
-- [ ] Prueba real: instalar desde el instalador, agregar un curso y estudiar una clase completa
+- [x] Prueba real: instalar desde el instalador, agregar un curso y estudiar una clase completa
 - [x] Código organizado: una responsabilidad por archivo, lógica pura separada de la integración, sin duplicación ni código muerto
 - [x] `npm run build` y `cargo test` pasan
-- [ ] Commit: `chore(release): tema oscuro, atajos e instalador` (propuesto, pendiente del usuario)
-- [ ] **Cierre de Fase 6**
+- [x] Commit: hecho como `80b7dff feat(build): add visual polish and installer steps` y fusionado en `main` (a792425)
+- [x] **Cierre de Fase 6**
 
 ## Criterios de aceptación
-- [ ] El instalador funciona en una sesión limpia de Windows
-- [ ] Tema claro y oscuro legibles en todas las pantallas (pendiente de revisar a ojo)
+- [x] El instalador funciona en una sesión limpia de Windows
+- [x] Tema claro y oscuro legibles en todas las pantallas
 
 ## Bitácora
 <!-- Resumida: 1 a 3 entradas de una línea. Solo decisiones no obvias, problemas y desviaciones. -->
@@ -38,3 +38,4 @@ La app se ve pulida en tema claro y oscuro, maneja bien los errores y se genera 
 - 2026-10-27: El historial vive en `data.json` (máx. 30, una entrada por clase) con título y sección copiados, para listarlo sin escanear cada curso; quitar un curso borra también sus entradas.
 - 2026-10-27: Tema oscuro solo redefiniendo tokens bajo `prefers-color-scheme` (los blancos/negros sueltos que quedan son sobre vídeo o capas oscuras, y el iframe de PDF/HTML sigue blanco a propósito). Atajos con Mayús+N/P/T para no chocar con las teclas del reproductor; no funcionan con el foco dentro de un iframe (PDF/HTML).
 - 2026-10-27: Instalador solo NSIS en español e instalación por usuario (sin WiX/MSI); el `identifier` no se cambia para no perder el `data.json` existente. `npm run tauri build` necesita `~/.cargo/bin` en el PATH de esa terminal. Falta la prueba real con el instalador (requiere usar la interfaz).
+- 2026-12-10: Cerrada por el usuario: confirmó que hizo el build e instaló la app; la prueba real y la revisión de temas las hizo él.
