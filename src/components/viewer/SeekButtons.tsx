@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { usePlayerSlot } from "../../hooks/usePlayerSlot";
 
 /**
  * The packaged video skin has no seek buttons, so this looks up its left-hand control group (an
@@ -35,36 +35,18 @@ function seek(button: HTMLElement, key: string, seconds: number, media: HTMLMedi
   media.currentTime = Math.min(Math.max(0, media.currentTime + seconds), end);
 }
 
+function placeAfterPlay(slot: HTMLElement, stage: HTMLElement) {
+  const group = stage.querySelector(CONTROL_GROUP);
+  if (!group) return;
+  const play = group.firstElementChild === slot ? null : group.firstElementChild;
+  if (slot.parentElement !== group || (play && slot.previousElementSibling !== play)) {
+    group.insertBefore(slot, play ? play.nextSibling : group.firstChild);
+  }
+}
+
 /** −10 s and +10 s buttons beside play/pause, with the curved arrow of the skin. */
 export default function SeekButtons({ stage, media }: Props) {
-  const [slot, setSlot] = useState<HTMLElement | null>(null);
-
-  useEffect(() => {
-    if (!stage) return;
-    const holder = document.createElement("span");
-    holder.className = "seek-slot";
-
-    const place = () => {
-      const group = stage.querySelector(CONTROL_GROUP);
-      if (!group) return;
-      const play = group.firstElementChild === holder ? null : group.firstElementChild;
-      if (holder.parentElement !== group || (play && holder.previousElementSibling !== play)) {
-        group.insertBefore(holder, play ? play.nextSibling : group.firstChild);
-      }
-    };
-
-    // The controls may render after the player mounts.
-    const observer = new MutationObserver(place);
-    observer.observe(stage, { childList: true, subtree: true });
-    place();
-    setSlot(holder);
-
-    return () => {
-      observer.disconnect();
-      holder.remove();
-      setSlot(null);
-    };
-  }, [stage]);
+  const slot = usePlayerSlot(stage, "seek-slot", placeAfterPlay);
 
   if (!slot || !media) return null;
 

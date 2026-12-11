@@ -6,6 +6,8 @@ import { fileUrl } from "../../api";
 import { clearActiveMedia, setActiveMedia } from "../../hooks/useActiveMedia";
 import { useFullscreenMotion } from "../../hooks/useFullscreenMotion";
 import { useSubtitleTracks } from "../../hooks/useSubtitleTracks";
+import { useVoiceBoost } from "../../hooks/useVoiceBoost";
+import { useVoiceChain } from "../../hooks/useVoiceChain";
 import type { Lecture } from "../../types";
 import { reachedCompletion, resumePosition } from "../../utils/playback";
 import { loadVolume, saveVolume } from "../../utils/preferences";
@@ -15,6 +17,7 @@ import SeekButtons from "./SeekButtons";
 import SubtitleOverlay from "./SubtitleOverlay";
 import TheaterButton from "./TheaterButton";
 import UnsupportedMedia from "./UnsupportedMedia";
+import VoiceBoostSwitch from "./VoiceBoostSwitch";
 import "@videojs/react/audio/skin.css";
 import "@videojs/react/video/skin.css";
 
@@ -61,6 +64,7 @@ export default function MediaPlayer({
   const [videoElement, setVideoElement] = useState<HTMLVideoElement | null>(null);
   const [audioElement, setAudioElement] = useState<HTMLAudioElement | null>(null);
   const [stage, setStage] = useState<HTMLDivElement | null>(null);
+  const [audioStage, setAudioStage] = useState<HTMLDivElement | null>(null);
   const tracks = useSubtitleTracks(lecture.subtitles);
   useFullscreenMotion(stage);
 
@@ -72,8 +76,13 @@ export default function MediaPlayer({
     return () => clearActiveMedia(media);
   }, [media]);
 
+  const voiceBoost = useVoiceBoost();
+  useVoiceChain(media, voiceBoost.enabled);
+
   const mediaProps = {
     src: fileUrl(lecture.path),
+    // Web Audio ("Voz clara") only hears media loaded with CORS; without it the audio goes silent.
+    crossOrigin: "anonymous" as const,
     preload: "metadata" as const,
     autoPlay,
     onLoadedMetadata: (event: MediaEvent) => {
@@ -120,12 +129,13 @@ export default function MediaPlayer({
   return (
     <I18nProvider locale={PLAYER_LOCALE}>
       {lecture.kind === "audio" ? (
-        <div className="media-stage media-stage--audio">
+        <div className="media-stage media-stage--audio" ref={setAudioStage}>
           <AudioPlayer>
             <AudioSkin className="media-skin">
               <Audio {...mediaProps} ref={setAudioElement} />
             </AudioSkin>
           </AudioPlayer>
+          <VoiceBoostSwitch stage={audioStage} />
         </div>
       ) : (
         <div className="media-stage" ref={setStage}>
@@ -138,6 +148,7 @@ export default function MediaPlayer({
             </VideoSkin>
           </VideoPlayer>
           {note && <NoteMarkers stage={stage} media={videoElement} note={note.text} />}
+          <VoiceBoostSwitch stage={stage} />
           {theater && <TheaterButton stage={stage} active={theater.active} onToggle={theater.onToggle} />}
           {failed && <UnsupportedMedia lecture={lecture} />}
         </div>

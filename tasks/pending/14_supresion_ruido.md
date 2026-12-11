@@ -1,6 +1,6 @@
 # 14 · Supresión de ruido con RNNoise (opcional)
 
-**Estado:** ⛔ Bloqueada (espera D10)
+**Estado:** ⬜ Pendiente
 **Fase:** 9 Reproductor avanzado · **Depende de:** 13 · **Doc:** pedido del usuario 2026-12-11 (mejora de voces, fase 2)
 
 ## Objetivo
@@ -21,7 +21,7 @@ Una opción "Quitar ruido" que elimina el ruido de fondo constante (aire acondic
 ### Paso 2: Conectar a la cadena de Voz clara
 - [ ] `src/audio/voiceChain.ts` → nodo opcional de supresión antes del paso alto, que se activa y desactiva sin recrear la cadena; contexto a 48 kHz
 - [ ] `src/utils/preferences.ts` → `loadNoiseSuppression()` / `saveNoiseSuppression()` (por defecto `false`)
-- [ ] `src/components/viewer/VoiceBoostButton.tsx` → la segunda opción se muestra donde decida **D9** (p. ej. menú corto al pulsar el botón: "Voz clara" y "Quitar ruido")
+- [ ] `src/components/viewer/VoiceBoostSwitch.tsx` → segundo interruptor "Quitar ruido" debajo de "Voz clara" en el menú de configuración (**D9**); extraer la fila con interruptor a un componente común para no duplicarla
 
 ### Paso 3: Verificación
 - [ ] Prueba real: una clase con ruido de fondo constante suena limpia con "Quitar ruido"; la voz no queda robótica a 1× ni a 2×; uso de CPU razonable en el Administrador de tareas
