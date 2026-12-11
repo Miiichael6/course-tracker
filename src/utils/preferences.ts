@@ -358,3 +358,22 @@ export function saveNoteView(view: NoteView): void {
     // Storage unavailable: the view only lasts this session.
   }
 }
+
+const VOICE_BOOST_KEY = "pirate-course-tracker:voice-boost";
+
+/** Whether "Voz clara" (utils/voiceEnhancer.ts) processes the lecture's audio; off when nothing valid is stored. */
+export function loadVoiceBoost(): boolean {
+  try {
+    return localStorage.getItem(VOICE_BOOST_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+export function saveVoiceBoost(enabled: boolean): void {
+  try {
+    localStorage.setItem(VOICE_BOOST_KEY, String(enabled));
+  } catch {
+    // Storage unavailable: the choice only lasts this session.
+  }
+}

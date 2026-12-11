@@ -38,8 +38,8 @@ Documento fuente: [../docs/concepto.md](../docs/concepto.md)
 - [x] **D6** ¿La meta diaria se mide en **minutos** de estudio o en **número de clases**? → **Número de clases** (2026-12-10); el tiempo real se sigue registrando para el mapa y el resumen de la 10
 - [x] **D7** ¿La app debe vivir en la **bandeja del sistema** (cerrar la ventana la oculta) e **iniciar con Windows**? → **Bandeja sí, activada por defecto; autoarranque opcional y desactivado por defecto** (2026-12-10)
 - [x] **D8** ¿A qué hora por defecto llega el recordatorio diario? → **19:00, editable** (2026-12-10)
-- [ ] **D9** ¿Dónde va el interruptor "Voz clara"? (a) **botón propio en la barra de controles**, junto a subtítulos/ajustes, como el de modo cine (recomendado: un clic y estable) o (b) dentro del menú de ajustes (engranaje) de Video.js, que es interno del paquete y más frágil. Afecta a 13 y 14
-- [ ] **D10** Tras usar "Voz clara" (13), ¿hace falta además quitar el ruido de fondo con RNNoise (14)? Se responde después de probar la 13. Bloquea 14
+- [x] **D9** ¿Dónde va el interruptor "Voz clara"? (a) **botón propio en la barra de controles**, junto a subtítulos/ajustes, como el de modo cine (recomendado: un clic y estable) o (b) dentro del menú de ajustes (engranaje) de Video.js, que es interno del paquete y más frágil. Afecta a 13 y 14 → **(b) dentro del menú de configuración, como interruptor** (el usuario lo pide así, 2026-12-11); en la 14, "Quitar ruido" va como otro interruptor en el mismo menú
+- [x] **D10** Tras usar "Voz clara" (13), ¿hace falta además quitar el ruido de fondo con RNNoise (14)? Se responde después de probar la 13. Bloquea 14 → **Sí**, tras probar la 13 (2026-12-11)
 
 ## Tablero
 
@@ -57,8 +57,8 @@ Documento fuente: [../docs/concepto.md](../docs/concepto.md)
 | 10 | [Continuar en un clic, celebraciones y mapa de estudio](done/10_continuar_y_celebraciones.md) | 8 Motivación | 09 | ✅ Terminada |
 | 11 | [Bandeja del sistema y recordatorios](done/11_bandeja_y_recordatorios.md) | 8 Motivación | 09 | ✅ Terminada |
 | 12 | [Widget de escritorio](done/12_widget_escritorio.md) | 8 Motivación | 11 | ✅ Terminada |
-| 13 | [Voz clara: realce de voz en el reproductor](pending/13_voz_clara.md) | 9 Reproductor avanzado | 12 | ⬜ Pendiente |
-| 14 | [Supresión de ruido con RNNoise (opcional)](pending/14_supresion_ruido.md) | 9 Reproductor avanzado | 13 | ⛔ Bloqueada (D10) |
+| 13 | [Voz clara: realce de voz en el reproductor](done/13_voz_clara.md) | 9 Reproductor avanzado | 12 | ✅ Terminada |
+| 14 | [Supresión de ruido con RNNoise (opcional)](pending/14_supresion_ruido.md) | 9 Reproductor avanzado | 13 | ⬜ Pendiente |
 
 ## Cobertura del documento fuente
 

@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { usePlayerSlot } from "../../hooks/usePlayerSlot";
 import { SHORTCUT_HINTS } from "../../utils/shortcuts";
 import Icon from "../Icon";
 
@@ -9,6 +9,11 @@ import Icon from "../Icon";
  */
 const CONTROL_GROUP = ".video-controls-secondary";
 
+function placeBeforeFullscreen(slot: HTMLElement, stage: HTMLElement) {
+  const group = stage.querySelector(CONTROL_GROUP);
+  if (group && slot.parentElement !== group) group.insertBefore(slot, group.lastElementChild);
+}
+
 interface Props {
   /** Element that contains the player. */
   stage: HTMLElement | null;
@@ -17,32 +22,7 @@ interface Props {
 }
 
 export default function TheaterButton({ stage, active, onToggle }: Props) {
-  const [slot, setSlot] = useState<HTMLElement | null>(null);
-
-  useEffect(() => {
-    if (!stage) return;
-    const holder = document.createElement("span");
-    holder.className = "theater-slot";
-
-    const place = () => {
-      const group = stage.querySelector(CONTROL_GROUP);
-      if (!group) return false;
-      if (holder.parentElement !== group) group.insertBefore(holder, group.lastElementChild);
-      return true;
-    };
-
-    // The controls may render after the player mounts.
-    const observer = new MutationObserver(() => place());
-    observer.observe(stage, { childList: true, subtree: true });
-    place();
-    setSlot(holder);
-
-    return () => {
-      observer.disconnect();
-      holder.remove();
-      setSlot(null);
-    };
-  }, [stage]);
+  const slot = usePlayerSlot(stage, "theater-slot", placeBeforeFullscreen);
 
   if (!slot) return null;
 

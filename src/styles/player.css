@@ -566,6 +566,60 @@
   font-weight: 600;
 }
 
+/* "Voz clara" switch portaled at the end of the settings menu (VoiceBoostSwitch). The skin's
+   .media-menu-trigger-item gives it the menu's look; the highlight that follows the menu's own
+   items can't follow it, so hover and focus paint it directly. */
+/* A real box, not display: contents: Video.js sizes the menu by measuring each child of the page,
+   and a contents box measures zero, which would clip the row out of the menu. */
+.voice-boost-slot {
+  display: flex;
+  flex-direction: column;
+}
+
+.voice-boost-item:is(:hover, :focus-visible) {
+  background-color: var(--media-accent-color);
+  color: var(--media-accent-text-color);
+}
+
+.voice-boost-item:is(:hover, :focus-visible) .media-menu-trigger-item-icon,
+.voice-boost-item[aria-checked="true"] .media-menu-trigger-item-icon {
+  color: inherit;
+}
+
+.voice-boost-switch {
+  position: relative;
+  width: 28px;
+  height: 16px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.25);
+  transition: background-color 150ms ease;
+}
+
+.voice-boost-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  transition: translate 150ms ease;
+}
+
+.voice-boost-item[aria-checked="true"] .voice-boost-switch {
+  background: var(--media-accent-color);
+}
+
+.voice-boost-item[aria-checked="true"] .voice-boost-switch::after {
+  translate: 12px 0;
+}
+
+/* Over the accent-coloured hover the "on" track would vanish, so it turns white there. */
+.voice-boost-item[aria-checked="true"]:is(:hover, :focus-visible) .voice-boost-switch {
+  background: rgb(255 255 255 / 0.45);
+}
+
 /* Theater mode means nothing in fullscreen. */
 .media-skin:fullscreen .theater-slot {
   display: none;
