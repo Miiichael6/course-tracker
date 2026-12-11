@@ -93,13 +93,15 @@
 
 .daily-goal__panel {
   position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
+  top: calc(100% + 8px);
+  /* Centered under its button; `translate` leaves `transform` free for the pop-in animation. */
+  left: 50%;
+  translate: -50% 0;
   z-index: 20;
   display: grid;
-  gap: 16px;
-  width: 340px;
-  padding: 16px;
+  gap: 22px;
+  width: 480px;
+  padding: 24px;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--surface);
@@ -113,20 +115,20 @@
 }
 
 .daily-goal__title {
-  font-size: 16px;
+  font-size: 21px;
   font-weight: 700;
 }
 
 .daily-goal__summary {
   margin: 0;
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.45;
 }
 
 .daily-goal__note {
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .daily-goal__settings {
@@ -145,7 +147,7 @@
 
 .daily-goal__label {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 15px;
 }
 
 /* Two or three mutually exclusive options in one pill */
@@ -176,12 +178,12 @@
 
 .segmented__option {
   position: relative;
-  padding: 4px 14px;
+  padding: 8px 20px;
   border: 0;
   border-radius: calc(var(--radius) - 2px);
   background: transparent;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
   cursor: pointer;
   transition: color var(--duration-fast), background var(--duration-fast);
@@ -207,8 +209,8 @@
 .stepper__button {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 38px;
+  height: 38px;
   padding: 0;
   border: 0;
   border-radius: calc(var(--radius) - 1px);
@@ -229,8 +231,8 @@
 }
 
 .stepper__value {
-  min-width: 84px;
-  font-size: 13px;
+  min-width: 110px;
+  font-size: 16px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   text-align: center;
@@ -250,7 +252,7 @@
 
 .daily-goal__course-list {
   display: grid;
-  max-height: 220px;
+  max-height: 340px;
   margin: 0 -6px;
   overflow-y: auto;
 }
@@ -260,9 +262,9 @@
   align-items: center;
   gap: 10px;
   min-width: 0;
-  padding: 6px;
+  padding: 9px 8px;
   border-radius: 6px;
-  font-size: 13px;
+  font-size: 15px;
   cursor: pointer;
 }
 
@@ -272,8 +274,8 @@
 
 .daily-goal__course input {
   flex: none;
-  width: 15px;
-  height: 15px;
+  width: 17px;
+  height: 17px;
   margin: 0;
   accent-color: var(--accent);
   cursor: pointer;
@@ -296,8 +298,8 @@
 .accent-picker__toggle {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 38px;
+  height: 38px;
   padding: 0;
   border: 1px solid var(--border);
   border-radius: 50%;
@@ -544,8 +546,8 @@
 .cover-menu__toggle {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 38px;
+  height: 38px;
   border: none;
   border-radius: 50%;
   background: rgb(0 0 0 / 0.55);
@@ -565,8 +567,8 @@
   left: 8px;
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 38px;
+  height: 38px;
   border: none;
   border-radius: 50%;
   background: rgb(0 0 0 / 0.55);

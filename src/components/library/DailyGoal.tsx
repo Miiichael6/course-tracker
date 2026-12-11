@@ -1,4 +1,5 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useMemo, useRef } from "react";
+import { useAnimatedOpen } from "../../hooks/useAnimatedOpen";
 import { useDailyGoal } from "../../hooks/useDailyGoal";
 import { useDismiss } from "../../hooks/useDismiss";
 import { useStudyLog } from "../../hooks/useStudyLog";
@@ -21,10 +22,9 @@ const streakLabel = (days: number) => `${days} ${days === 1 ? "día" : "días"}`
 export default function DailyGoal({ courses }: Props) {
   const [goal, setGoal] = useDailyGoal();
   const log = useStudyLog();
-  const [open, setOpen] = useState(false);
+  const panel = useAnimatedOpen();
   const rootRef = useRef<HTMLDivElement>(null);
-  const close = useCallback(() => setOpen(false), []);
-  useDismiss(open, rootRef, close);
+  useDismiss(panel.open, rootRef, panel.close);
 
   // Only courses still in the library count; a removed one just drops out.
   const tracked = useMemo(() => {
@@ -40,8 +40,8 @@ export default function DailyGoal({ courses }: Props) {
     <div className="daily-goal" ref={rootRef}>
       <button
         className={`daily-goal__toggle ${hasCourses && progress.met ? "is-met" : ""}`}
-        onClick={() => setOpen(!open)}
-        aria-expanded={open}
+        onClick={panel.toggle}
+        aria-expanded={panel.open}
         aria-haspopup="dialog"
         title={hasCourses ? `Meta de hoy: ${progress.done} de ${progress.goal}` : "Elige qué cursos seguir"}
       >
@@ -59,8 +59,13 @@ export default function DailyGoal({ courses }: Props) {
           <span className="daily-goal__hint">Meta diaria</span>
         )}
       </button>
-      {open && (
-        <div className="daily-goal__panel" role="dialog" aria-label="Meta diaria">
+      {panel.mounted && (
+        <div
+          className={`daily-goal__panel ${panel.closing ? "is-closing" : ""}`}
+          role="dialog"
+          aria-label="Meta diaria"
+          onAnimationEnd={panel.onAnimationEnd}
+        >
           <header className="daily-goal__header">
             <h2 className="daily-goal__title">Meta diaria</h2>
             {hasCourses ? (

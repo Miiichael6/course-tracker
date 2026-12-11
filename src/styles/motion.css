@@ -55,6 +55,13 @@
   }
 }
 
+@keyframes pop-out {
+  to {
+    opacity: 0;
+    transform: scale(0.94) translateY(-6px);
+  }
+}
+
 @keyframes value-bump {
   from {
     opacity: 0.3;
@@ -273,6 +280,20 @@
 .daily-goal__panel {
   transform-origin: top right;
   animation: pop-in var(--duration-fast) var(--ease-out);
+}
+
+.daily-goal__panel {
+  transform-origin: top center;
+}
+
+/* Shrinks back toward its button; the panel unmounts when this ends (useAnimatedOpen). */
+.daily-goal__panel.is-closing {
+  pointer-events: none;
+  animation: pop-out var(--duration-base) var(--ease-out) forwards;
+}
+
+.daily-goal__panel.is-closing * {
+  animation: none;
 }
 
 /* Daily goal: the panel's parts rise in one after another */
