@@ -1,8 +1,13 @@
+mod background;
 mod cover;
+mod daily_goal;
 mod history;
+mod reminder;
+mod reminder_service;
 mod scanner;
 mod store;
 mod study_log;
+mod tray;
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -205,7 +210,7 @@ fn create_main_window(app: &tauri::App) -> tauri::Result<WebviewWindow> {
         .app
         .windows
         .iter()
-        .find(|window| window.label == "main")
+        .find(|window| window.label == tray::MAIN_WINDOW)
         .cloned()
         .expect("tauri.conf.json declares the main window");
     WebviewWindowBuilder::from_config(app.handle(), &config)?
@@ -216,11 +221,21 @@ fn create_main_window(app: &tauri::App) -> tauri::Result<WebviewWindow> {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        // First, so a second launch (Start menu, a click on the reminder) shows the running app instead.
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| tray::show_main_window(app)))
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_autostart::init(
+            tauri_plugin_autostart::MacosLauncher::LaunchAgent,
+            Some(vec![background::MINIMIZED_ARG]),
+        ))
+        .on_window_event(tray::hide_on_close)
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
             app.manage(Store::load(dir.join("data.json")));
+            tray::create(app)?;
+            reminder_service::start(app.handle().clone());
             // The text lectures' background image is shown before any command runs.
             allow_files(app.handle(), backgrounds_dir(app.handle())?)?;
             let window = create_main_window(app)?;
@@ -244,6 +259,10 @@ pub fn run() {
             get_recent,
             record_study,
             get_study_log,
+            background::set_daily_goal,
+            background::get_background_settings,
+            background::set_background_settings,
+            background::launched_minimized,
             read_text_file,
             read_subtitle,
             open_external,

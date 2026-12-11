@@ -1,5 +1,11 @@
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
-import type { Course, LibraryItem, Progress, RecentItem, RecentLecture, StudyDay } from "./types";
+import type { BackgroundSettings, Course, LibraryItem, Progress, RecentItem, RecentLecture, StudyDay } from "./types";
+import type { DailyGoal } from "./utils/dailyGoal";
+
+/** Sent by the tray's "Continuar estudiando" (src-tauri/src/tray.rs). */
+export const TRAY_CONTINUE_EVENT = "tray://continue-studying";
+/** Sent when closing the window hides it in the tray. */
+export const TRAY_HIDDEN_EVENT = "tray://hidden";
 
 export const api = {
   openCourse: (path: string) => invoke<Course>("open_course", { path }),
@@ -15,6 +21,10 @@ export const api = {
   getRecent: () => invoke<RecentItem[]>("get_recent"),
   recordStudy: (batch: StudyDay) => invoke<void>("record_study", { ...batch }),
   getStudyLog: () => invoke<StudyDay[]>("get_study_log"),
+  setDailyGoal: (goal: DailyGoal) => invoke<void>("set_daily_goal", { goal }),
+  getBackgroundSettings: () => invoke<BackgroundSettings>("get_background_settings"),
+  setBackgroundSettings: (settings: BackgroundSettings) => invoke<void>("set_background_settings", { settings }),
+  launchedMinimized: () => invoke<boolean>("launched_minimized"),
   readTextFile: (path: string) => invoke<string>("read_text_file", { path }),
   readSubtitle: (path: string) => invoke<string>("read_subtitle", { path }),
   openExternal: (path: string) => invoke<void>("open_external", { path }),

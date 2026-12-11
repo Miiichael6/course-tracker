@@ -36,8 +36,8 @@ Documento fuente: [../docs/concepto.md](../docs/concepto.md)
 - [x] **D4** ¿Cómo se ven los favoritos en la biblioteca? (a) primero en la grilla, (b) chip/pestaña "Favoritos" que filtra, (c) ambos (recomendado) → **(c) ambos** (2026-12-10)
 - [x] **D5** ¿Qué colores lleva la paleta? Propuesta: azul (actual), violeta, verde, naranja, rosa y rojo. ¿El selector va solo en la barra de la biblioteca (recomendado) o también en el reproductor? → **Azul (actual), violeta, verde, naranja, rosa y rojo; selector solo en la barra de la biblioteca** (2026-12-10)
 - [x] **D6** ¿La meta diaria se mide en **minutos** de estudio o en **número de clases**? → **Número de clases** (2026-12-10); el tiempo real se sigue registrando para el mapa y el resumen de la 10
-- [ ] **D7** ¿La app debe vivir en la **bandeja del sistema** (cerrar la ventana la oculta) e **iniciar con Windows**? Sin bandeja no hay recordatorios con la app cerrada. Recomendado: bandeja sí, activada por defecto; autoarranque opcional y desactivado por defecto → bloquea 11
-- [ ] **D8** ¿A qué hora por defecto llega el recordatorio diario? (recomendado: 19:00, editable) → bloquea 11
+- [x] **D7** ¿La app debe vivir en la **bandeja del sistema** (cerrar la ventana la oculta) e **iniciar con Windows**? → **Bandeja sí, activada por defecto; autoarranque opcional y desactivado por defecto** (2026-12-10)
+- [x] **D8** ¿A qué hora por defecto llega el recordatorio diario? → **19:00, editable** (2026-12-10)
 
 ## Tablero
 
@@ -53,7 +53,7 @@ Documento fuente: [../docs/concepto.md](../docs/concepto.md)
 | 08 | [Paleta de color de acento y botón "Agregar curso" más compacto](done/08_paleta_color_y_appbar.md) | 7 Personalización | 07 | ✅ Terminada |
 | 09 | [Registro de estudio, meta diaria y racha](done/09_meta_diaria_y_racha.md) | 8 Motivación | 08 | ✅ Terminada |
 | 10 | [Continuar en un clic, celebraciones y mapa de estudio](done/10_continuar_y_celebraciones.md) | 8 Motivación | 09 | ✅ Terminada |
-| 11 | [Bandeja del sistema y recordatorios](pending/11_bandeja_y_recordatorios.md) | 8 Motivación | 09 | ⛔ Bloqueada (D7, D8) |
+| 11 | [Bandeja del sistema y recordatorios](done/11_bandeja_y_recordatorios.md) | 8 Motivación | 09 | ✅ Terminada |
 
 ## Cobertura del documento fuente
 
