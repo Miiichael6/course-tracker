@@ -33,6 +33,8 @@ pub struct LibraryEntry {
     /// The user's own cover, copied into the app data folder.
     #[serde(default)]
     pub cover_image: Option<String>,
+    #[serde(default)]
+    pub favorite: bool,
 }
 
 #[derive(Serialize)]
@@ -130,6 +132,7 @@ impl Store {
                 last_opened: ts,
                 cover_video,
                 cover_image: None,
+                favorite: false,
             }),
         }
         forget_reclassified(&mut data, course);
@@ -167,6 +170,10 @@ impl Store {
 
     pub fn set_cover_image(&self, id: &str, image: Option<String>) -> Result<(), String> {
         self.update_entry(id, |e| e.cover_image = image)
+    }
+
+    pub fn set_favorite(&self, id: &str, favorite: bool) -> Result<(), String> {
+        self.update_entry(id, |e| e.favorite = favorite)
     }
 
     fn update_entry(&self, id: &str, change: impl FnOnce(&mut LibraryEntry)) -> Result<(), String> {
@@ -223,5 +230,59 @@ impl Store {
         let mut data = self.data.lock().unwrap();
         data.progress.insert(id.to_string(), progress);
         self.persist(&data)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn entry(id: &str) -> LibraryEntry {
+        LibraryEntry {
+            id: id.into(),
+            title: "Curso".into(),
+            root: "C:/no/existe".into(),
+            total_lectures: 1,
+            added_at: 0,
+            last_opened: 0,
+            cover_video: None,
+            cover_image: None,
+            favorite: false,
+        }
+    }
+
+    fn store_with(id: &str) -> (Store, PathBuf) {
+        let path = std::env::temp_dir().join(format!("pct-store-test-{id}-{}.json", std::process::id()));
+        let store = Store { path: path.clone(), data: Mutex::new(Data { library: vec![entry(id)], ..Default::default() }) };
+        (store, path)
+    }
+
+    fn is_favorite(store: &Store, id: &str) -> bool {
+        store.data.lock().unwrap().library.iter().find(|e| e.id == id).unwrap().favorite
+    }
+
+    #[test]
+    fn marks_and_unmarks_a_favorite_and_persists_it() {
+        let (store, path) = store_with("fav");
+        store.set_favorite("fav", true).unwrap();
+        assert!(is_favorite(&store, "fav"));
+        assert!(is_favorite(&Store::load(path.clone()), "fav"));
+        store.set_favorite("fav", false).unwrap();
+        assert!(!is_favorite(&store, "fav"));
+        let _ = fs::remove_file(path);
+    }
+
+    #[test]
+    fn favorite_of_an_unknown_course_is_an_error() {
+        let (store, path) = store_with("known");
+        assert!(store.set_favorite("missing", true).is_err());
+        let _ = fs::remove_file(path);
+    }
+
+    #[test]
+    fn entries_saved_before_favorites_load_as_not_favorite() {
+        let json = r#"{"id":"a","title":"T","root":"r","totalLectures":1,"addedAt":0,"lastOpened":0}"#;
+        let entry: LibraryEntry = serde_json::from_str(json).unwrap();
+        assert!(!entry.favorite);
     }
 }

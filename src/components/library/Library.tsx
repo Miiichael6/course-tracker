@@ -2,7 +2,15 @@ import { ask, open } from "@tauri-apps/plugin-dialog";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../../api";
 import type { LibraryItem, RecentItem } from "../../types";
-import { LIBRARY_VIEWS, loadLibraryView, saveLibraryView, type LibraryView } from "../../utils/preferences";
+import { arrangeLibrary, countFavorites, withFavorite } from "../../utils/library";
+import {
+  LIBRARY_VIEWS,
+  loadFavoritesOnly,
+  loadLibraryView,
+  saveFavoritesOnly,
+  saveLibraryView,
+  type LibraryView,
+} from "../../utils/preferences";
 import Icon from "../Icon";
 import WindowControls from "../window/WindowControls";
 import CourseCard from "./CourseCard";
@@ -27,6 +35,7 @@ export default function Library({ onOpen, opening, error, onDismissError }: Prop
   const [items, setItems] = useState<LibraryItem[] | null>(null);
   const [recent, setRecent] = useState<RecentItem[]>([]);
   const [view, setView] = useState(loadLibraryView);
+  const [favoritesOnly, setFavoritesOnly] = useState(loadFavoritesOnly);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const reload = useCallback(() => {
@@ -43,6 +52,7 @@ export default function Library({ onOpen, opening, error, onDismissError }: Prop
 
   useEffect(reload, [reload]);
   useEffect(() => saveLibraryView(view), [view]);
+  useEffect(() => saveFavoritesOnly(favoritesOnly), [favoritesOnly]);
 
   const pickFolder = async () => {
     const dir = await open({ directory: true, title: "Elige la carpeta del curso" });
@@ -72,6 +82,15 @@ export default function Library({ onOpen, opening, error, onDismissError }: Prop
     }
   };
 
+  const toggleFavorite = async (item: LibraryItem) => {
+    try {
+      await api.setCourseFavorite(item.id, !item.favorite);
+      setItems((current) => current && withFavorite(current, item.id, !item.favorite));
+    } catch (e) {
+      setLoadError(String(e));
+    }
+  };
+
   const pickCover = async (item: LibraryItem) => {
     const image = await open({
       title: `Portada de "${item.title}"`,
@@ -81,6 +100,8 @@ export default function Library({ onOpen, opening, error, onDismissError }: Prop
   };
 
   const shownError = error ?? loadError;
+  const shownCourses = items ? arrangeLibrary(items, favoritesOnly) : [];
+  const favoriteCount = items ? countFavorites(items) : 0;
 
   return (
     <div className="library">
@@ -152,8 +173,27 @@ export default function Library({ onOpen, opening, error, onDismissError }: Prop
         )}
 
         {items && items.length > 0 && view === "courses" && (
+          <div className="library__filters">
+            <button
+              className={`chip ${favoritesOnly ? "is-selected" : ""}`}
+              aria-pressed={favoritesOnly}
+              onClick={() => setFavoritesOnly(!favoritesOnly)}
+            >
+              <Icon name="star" size={14} /> Favoritos
+              <span className="chip__count">{favoriteCount}</span>
+            </button>
+          </div>
+        )}
+
+        {items && items.length > 0 && view === "courses" && shownCourses.length === 0 && (
+          <p className="library__empty-filter muted">
+            Aún no tienes favoritos. Marca la estrella de un curso para encontrarlo aquí.
+          </p>
+        )}
+
+        {items && items.length > 0 && view === "courses" && shownCourses.length > 0 && (
           <section className="course-grid" id="library-tab-panel" role="tabpanel" aria-labelledby="library-tab-courses">
-            {items.map((item, order) => (
+            {shownCourses.map((item, order) => (
               <CourseCard
                 key={item.id}
                 item={item}
@@ -162,6 +202,7 @@ export default function Library({ onOpen, opening, error, onDismissError }: Prop
                 onRemove={removeCourse}
                 onPickCover={pickCover}
                 onResetCover={(i) => changeCover(i, null)}
+                onToggleFavorite={toggleFavorite}
               />
             ))}
           </section>

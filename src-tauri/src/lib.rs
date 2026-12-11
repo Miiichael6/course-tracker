@@ -63,6 +63,11 @@ fn set_course_cover(app: AppHandle, store: State<Store>, id: String, image: Opti
 }
 
 #[tauri::command]
+fn set_course_favorite(store: State<Store>, id: String, favorite: bool) -> Result<(), String> {
+    store.set_favorite(&id, favorite)
+}
+
+#[tauri::command]
 fn get_progress(store: State<Store>, id: String) -> Progress {
     store.progress(&id)
 }
@@ -157,6 +162,7 @@ pub fn run() {
             get_library,
             remove_course,
             set_course_cover,
+            set_course_favorite,
             get_progress,
             save_progress,
             record_watched,

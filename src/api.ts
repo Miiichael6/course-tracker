@@ -6,6 +6,7 @@ export const api = {
   getLibrary: () => invoke<LibraryItem[]>("get_library"),
   removeCourse: (id: string) => invoke<void>("remove_course", { id }),
   setCourseCover: (id: string, image: string | null) => invoke<void>("set_course_cover", { id, image }),
+  setCourseFavorite: (id: string, favorite: boolean) => invoke<void>("set_course_favorite", { id, favorite }),
   getProgress: (id: string) => invoke<Progress>("get_progress", { id }),
   saveProgress: (id: string, progress: Progress) => invoke<void>("save_progress", { id, progress }),
   recordWatched: (lecture: RecentLecture) => invoke<void>("record_watched", { lecture }),

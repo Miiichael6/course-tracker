@@ -245,6 +245,94 @@
   background: rgb(0 0 0 / 0.75);
 }
 
+/* Favorite star on the cover */
+
+.favorite-toggle {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--duration-base), color var(--duration-fast);
+}
+
+.favorite-toggle:hover {
+  background: rgb(0 0 0 / 0.75);
+}
+
+.course-card:hover .favorite-toggle,
+.favorite-toggle:focus-visible,
+.favorite-toggle.is-active {
+  opacity: 1;
+}
+
+.favorite-toggle.is-active {
+  color: var(--favorite);
+}
+
+.favorite-toggle.is-active svg {
+  fill: currentColor;
+}
+
+/* Favorites filter */
+
+.library__filters {
+  display: flex;
+  gap: 8px;
+  margin: -8px 0 20px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: color var(--duration-fast), border-color var(--duration-fast), background var(--duration-fast);
+}
+
+.chip:hover {
+  color: var(--text);
+}
+
+.chip.is-selected {
+  border-color: var(--favorite);
+  background: var(--surface-alt);
+  color: var(--text);
+}
+
+.chip.is-selected svg {
+  color: var(--favorite);
+  fill: currentColor;
+}
+
+.chip__count {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--surface-alt);
+  font-size: 12px;
+  text-align: center;
+}
+
+.library__empty-filter {
+  margin: 24px 0;
+}
+
 /* Tabs: courses / recent lectures */
 
 .library__tabs {

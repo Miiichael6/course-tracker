@@ -32,6 +32,10 @@ Documento fuente: [../docs/concepto.md](../docs/concepto.md)
 - [x] **D1** El proyecto no es un repositorio git. ¿Lo inicializo para trabajar cada tarea en su rama? → **Sí**: `git init`, la tarea 01 queda como commit inicial en `main` (2026-10-26)
 - [x] **D2** ¿Qué reproductor se usa? → **Video.js 10** (`@videojs/react`), personalizable y profesional (2026-10-26; al instalar Vidstack resultó deprecado, sustituido por su sucesor). Los formatos que WebView2 no decodifica (avi, algunos mkv) siguen ofreciendo "Abrir con el reproductor del sistema"; convertir con ffmpeg queda fuera del alcance por ahora
 
+- [x] **D3** El skill de tareas pide arquitectura hexagonal (domain/application/infrastructure/ui), pero este proyecto usa `components/`, `hooks/`, `utils/` y en Rust `store.rs`/`scanner.rs`. ¿Las tareas 07 y 08 siguen la estructura actual (recomendado: son cambios pequeños) o se reestructura? → **Estructura actual** (2026-12-10)
+- [x] **D4** ¿Cómo se ven los favoritos en la biblioteca? (a) primero en la grilla, (b) chip/pestaña "Favoritos" que filtra, (c) ambos (recomendado) → **(c) ambos** (2026-12-10)
+- [ ] **D5** ¿Qué colores lleva la paleta? Propuesta: azul (actual), violeta, verde, naranja, rosa y rojo. ¿El selector va solo en la barra de la biblioteca (recomendado) o también en el reproductor? → bloquea 08
+
 ## Tablero
 
 | # | Tarea | Fase | Depende de | Estado |
@@ -42,6 +46,8 @@ Documento fuente: [../docs/concepto.md](../docs/concepto.md)
 | 04 | [Autoplay, velocidad, subtítulos y duraciones](done/04_experiencia_estudio.md) | 4 Experiencia | 03 | ✅ Terminada |
 | 05 | [Pestañas: resumen, recursos y notas](done/05_pestanas_recursos_notas.md) | 5 Pestañas | 03 | ✅ Terminada |
 | 06 | [Acabado visual e instalador](in_progress/06_acabado_build.md) | 6 Cierre | 04, 05 | 🔄 En progreso |
+| 07 | [Cursos favoritos](in_progress/07_cursos_favoritos.md) | 7 Personalización | 02 | 🔄 En progreso |
+| 08 | [Paleta de color de acento y botón "Agregar curso" más compacto](pending/08_paleta_color_y_appbar.md) | 7 Personalización | 07 | ⛔ Bloqueada (D5) |
 
 ## Cobertura del documento fuente
 
@@ -64,10 +70,16 @@ Documento fuente: [../docs/concepto.md](../docs/concepto.md)
 | §6.1 Persistencia | 01, 03 |
 | §7.1 Tema y estados | 06 |
 | §7.2 Icono e instalador | 06 |
+| Pedido 2026-12-10: cursos favoritos | 07 |
+| Pedido 2026-12-10: paleta de color de acento | 08 |
+| Pedido 2026-12-10: botón "Agregar curso" más pequeño | 08 |
 
 ## Diagrama de dependencias
 
 ```
 01 → 02 → 03 ─┬→ 04 ─┬→ 06
               └→ 05 ─┘
+02 → 07 → 08
 ```
+
+08 depende de 07 solo porque las dos tocan `Library.tsx` y la barra de la biblioteca; así no chocan.

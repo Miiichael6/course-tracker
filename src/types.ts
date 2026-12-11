@@ -62,6 +62,7 @@ export interface LibraryItem {
   coverVideo: string | null;
   /** The user's own cover, copied into the app data folder. */
   coverImage: string | null;
+  favorite: boolean;
   completed: number;
   exists: boolean;
 }

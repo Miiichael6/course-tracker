@@ -83,6 +83,25 @@ export function saveLibraryView(view: LibraryView): void {
   }
 }
 
+const FAVORITES_ONLY_KEY = "pirate-course-tracker:library-favorites-only";
+
+/** Whether the library was left showing only favorite courses. */
+export function loadFavoritesOnly(): boolean {
+  try {
+    return localStorage.getItem(FAVORITES_ONLY_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+export function saveFavoritesOnly(favoritesOnly: boolean): void {
+  try {
+    localStorage.setItem(FAVORITES_ONLY_KEY, String(favoritesOnly));
+  } catch {
+    // Storage unavailable: the filter only lasts this session.
+  }
+}
+
 const SIDEBAR_WIDTH_KEY = "pirate-course-tracker:sidebar-width";
 
 /** Width the user gave "Contenido del curso"; the default when none (or garbage) is stored. */

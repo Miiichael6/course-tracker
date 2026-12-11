@@ -4,6 +4,7 @@ import type { LibraryItem } from "../../types";
 import { formatRelative, percent } from "../../utils/format";
 import Icon from "../Icon";
 import CoverMenu from "./CoverMenu";
+import FavoriteToggle from "./FavoriteToggle";
 
 interface Props {
   item: LibraryItem;
@@ -13,6 +14,7 @@ interface Props {
   onRemove: (item: LibraryItem) => void;
   onPickCover: (item: LibraryItem) => void;
   onResetCover: (item: LibraryItem) => void;
+  onToggleFavorite: (item: LibraryItem) => void;
 }
 
 const HUE_STEPS = 360;
@@ -31,7 +33,7 @@ function initials(title: string): string {
     .join("");
 }
 
-export default function CourseCard({ item, order, onOpen, onRemove, onPickCover, onResetCover }: Props) {
+export default function CourseCard({ item, order, onOpen, onRemove, onPickCover, onResetCover, onToggleFavorite }: Props) {
   const done = percent(item.completed, item.totalLectures);
   const hue = coverHue(item.id);
   const started = item.completed > 0;
@@ -61,6 +63,7 @@ export default function CourseCard({ item, order, onOpen, onRemove, onPickCover,
             </span>
           )}
         </button>
+        <FavoriteToggle favorite={item.favorite} onToggle={() => onToggleFavorite(item)} />
         {item.exists && (
           <CoverMenu
             hasCustom={item.coverImage !== null}
