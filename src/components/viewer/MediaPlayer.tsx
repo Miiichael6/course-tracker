@@ -7,6 +7,7 @@ import { useFullscreenMotion } from "../../hooks/useFullscreenMotion";
 import { useSubtitleTracks } from "../../hooks/useSubtitleTracks";
 import type { Lecture } from "../../types";
 import { reachedCompletion, resumePosition } from "../../utils/playback";
+import { loadVolume, saveVolume } from "../../utils/preferences";
 import SubtitleOverlay from "./SubtitleOverlay";
 import TheaterButton from "./TheaterButton";
 import UnsupportedMedia from "./UnsupportedMedia";
@@ -26,6 +27,8 @@ interface Props {
   onComplete: () => void;
   onEnded: () => void;
   onRateChange: (rate: number) => void;
+  /** Whether the media is really advancing (not paused, ended or buffering). */
+  onPlayingChange: (playing: boolean) => void;
   /** Theater mode state and toggle; videos only. */
   theater?: { active: boolean; onToggle: () => void };
 }
@@ -43,6 +46,7 @@ export default function MediaPlayer({
   onComplete,
   onEnded,
   onRateChange,
+  onPlayingChange,
   theater,
 }: Props) {
   const completionReported = useRef(false);
@@ -63,6 +67,10 @@ export default function MediaPlayer({
       // A new source resets the speed, so the remembered one is applied on every load.
       media.defaultPlaybackRate = playbackRate;
       media.playbackRate = playbackRate;
+      // Same for the volume: every lecture starts where the user last left it.
+      const { volume, muted } = loadVolume();
+      media.volume = volume;
+      media.muted = muted;
     },
     onTimeUpdate: (event: MediaEvent) => {
       const { currentTime, duration } = event.currentTarget;
@@ -73,8 +81,21 @@ export default function MediaPlayer({
       }
     },
     onRateChange: (event: MediaEvent) => onRateChange(event.currentTarget.playbackRate),
-    onEnded,
-    onError: () => setFailed(true),
+    onVolumeChange: (event: MediaEvent) => {
+      const { volume, muted } = event.currentTarget;
+      saveVolume({ volume, muted });
+    },
+    onPlaying: () => onPlayingChange(true),
+    onPause: () => onPlayingChange(false),
+    onWaiting: () => onPlayingChange(false),
+    onEnded: () => {
+      onPlayingChange(false);
+      onEnded();
+    },
+    onError: () => {
+      onPlayingChange(false);
+      setFailed(true);
+    },
     children: tracks.map((track) => (
       <track key={track.src} kind="subtitles" src={track.src} label={track.label} srcLang={track.language} />
     )),

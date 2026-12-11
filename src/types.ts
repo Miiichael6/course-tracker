@@ -87,3 +87,13 @@ export interface RecentItem extends RecentLecture {
   duration: number;
   completed: boolean;
 }
+
+/** What was studied of one course on one local day. */
+export interface StudyDay {
+  /** Local day, "AAAA-MM-DD". */
+  date: string;
+  courseId: string;
+  /** Real study time: playing media or a document on screen, with the window focused. */
+  seconds: number;
+  lecturesCompleted: number;
+}

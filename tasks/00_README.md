@@ -35,6 +35,9 @@ Documento fuente: [../docs/concepto.md](../docs/concepto.md)
 - [x] **D3** El skill de tareas pide arquitectura hexagonal (domain/application/infrastructure/ui), pero este proyecto usa `components/`, `hooks/`, `utils/` y en Rust `store.rs`/`scanner.rs`. ¿Las tareas 07 y 08 siguen la estructura actual (recomendado: son cambios pequeños) o se reestructura? → **Estructura actual** (2026-12-10)
 - [x] **D4** ¿Cómo se ven los favoritos en la biblioteca? (a) primero en la grilla, (b) chip/pestaña "Favoritos" que filtra, (c) ambos (recomendado) → **(c) ambos** (2026-12-10)
 - [x] **D5** ¿Qué colores lleva la paleta? Propuesta: azul (actual), violeta, verde, naranja, rosa y rojo. ¿El selector va solo en la barra de la biblioteca (recomendado) o también en el reproductor? → **Azul (actual), violeta, verde, naranja, rosa y rojo; selector solo en la barra de la biblioteca** (2026-12-10)
+- [x] **D6** ¿La meta diaria se mide en **minutos** de estudio o en **número de clases**? → **Número de clases** (2026-12-10); el tiempo real se sigue registrando para el mapa y el resumen de la 10
+- [ ] **D7** ¿La app debe vivir en la **bandeja del sistema** (cerrar la ventana la oculta) e **iniciar con Windows**? Sin bandeja no hay recordatorios con la app cerrada. Recomendado: bandeja sí, activada por defecto; autoarranque opcional y desactivado por defecto → bloquea 11
+- [ ] **D8** ¿A qué hora por defecto llega el recordatorio diario? (recomendado: 19:00, editable) → bloquea 11
 
 ## Tablero
 
@@ -45,9 +48,12 @@ Documento fuente: [../docs/concepto.md](../docs/concepto.md)
 | 03 | [Reproductor: temario, visor y progreso](done/03_reproductor.md) | 3 Reproductor | 02 | ✅ Terminada |
 | 04 | [Autoplay, velocidad, subtítulos y duraciones](done/04_experiencia_estudio.md) | 4 Experiencia | 03 | ✅ Terminada |
 | 05 | [Pestañas: resumen, recursos y notas](done/05_pestanas_recursos_notas.md) | 5 Pestañas | 03 | ✅ Terminada |
-| 06 | [Acabado visual e instalador](in_progress/06_acabado_build.md) | 6 Cierre | 04, 05 | 🔄 En progreso |
-| 07 | [Cursos favoritos](in_progress/07_cursos_favoritos.md) | 7 Personalización | 02 | 🔄 En progreso |
-| 08 | [Paleta de color de acento y botón "Agregar curso" más compacto](in_progress/08_paleta_color_y_appbar.md) | 7 Personalización | 07 | 🔄 En progreso |
+| 06 | [Acabado visual e instalador](done/06_acabado_build.md) | 6 Cierre | 04, 05 | ✅ Terminada |
+| 07 | [Cursos favoritos](done/07_cursos_favoritos.md) | 7 Personalización | 02 | ✅ Terminada |
+| 08 | [Paleta de color de acento y botón "Agregar curso" más compacto](done/08_paleta_color_y_appbar.md) | 7 Personalización | 07 | ✅ Terminada |
+| 09 | [Registro de estudio, meta diaria y racha](done/09_meta_diaria_y_racha.md) | 8 Motivación | 08 | ✅ Terminada |
+| 10 | [Continuar en un clic, celebraciones y mapa de estudio](pending/10_continuar_y_celebraciones.md) | 8 Motivación | 09 | ⬜ Pendiente |
+| 11 | [Bandeja del sistema y recordatorios](pending/11_bandeja_y_recordatorios.md) | 8 Motivación | 09 | ⛔ Bloqueada (D7, D8) |
 
 ## Cobertura del documento fuente
 
@@ -73,13 +79,20 @@ Documento fuente: [../docs/concepto.md](../docs/concepto.md)
 | Pedido 2026-12-10: cursos favoritos | 07 |
 | Pedido 2026-12-10: paleta de color de acento | 08 |
 | Pedido 2026-12-10: botón "Agregar curso" más pequeño | 08 |
+| Pedido 2026-12-10 (procrastinación): meta diaria y racha | 09 |
+| Pedido 2026-12-10 (procrastinación): continuar en un clic y "solo 5 minutos" | 10 |
+| Pedido 2026-12-10 (procrastinación): celebraciones, mapa anual y resumen semanal | 10 |
+| Pedido 2026-12-10 (procrastinación): recordatorios, bandeja y cursos abandonados | 11 |
 
 ## Diagrama de dependencias
 
 ```
 01 → 02 → 03 ─┬→ 04 ─┬→ 06
               └→ 05 ─┘
-02 → 07 → 08
+02 → 07 → 08 → 09 ─┬→ 10
+                   └→ 11
 ```
 
 08 depende de 07 solo porque las dos tocan `Library.tsx` y la barra de la biblioteca; así no chocan.
+
+09 depende de 08 solo para partir de su rama (también toca la `.appbar`). 10 y 11 dependen de 09 porque usan su registro de estudio; entre ellas son independientes.

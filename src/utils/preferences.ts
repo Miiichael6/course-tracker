@@ -6,6 +6,7 @@ import {
 } from "./subtitlePosition";
 import { DEFAULT_SIDEBAR_WIDTH } from "./sidebarWidth";
 import { findAccent, type AccentId } from "./accentPalette";
+import { sanitizeDailyGoal, type DailyGoal } from "./dailyGoal";
 import { findReadingFont, TEXT_THEMES, type ReadingFontId, type TextTheme } from "./readingStyle";
 
 export interface PlayerPreferences {
@@ -218,5 +219,55 @@ export function saveReadingBackground(path: string): void {
     localStorage.setItem(READING_BACKGROUND_KEY, path);
   } catch {
     // Storage unavailable: the image only lasts this session.
+  }
+}
+
+export interface VolumeSetting {
+  /** 0 to 1, as HTMLMediaElement.volume. */
+  volume: number;
+  muted: boolean;
+}
+
+const VOLUME_KEY = "pirate-course-tracker:volume";
+const DEFAULT_VOLUME: VolumeSetting = { volume: 1, muted: false };
+
+/** Volume the user last left the player at, for every video and audio; full volume otherwise. */
+export function loadVolume(): VolumeSetting {
+  try {
+    const stored = JSON.parse(localStorage.getItem(VOLUME_KEY) ?? "null");
+    const volume = Number(stored?.volume);
+    return {
+      volume: Number.isFinite(volume) ? Math.min(1, Math.max(0, volume)) : DEFAULT_VOLUME.volume,
+      muted: typeof stored?.muted === "boolean" ? stored.muted : DEFAULT_VOLUME.muted,
+    };
+  } catch {
+    return DEFAULT_VOLUME;
+  }
+}
+
+export function saveVolume(setting: VolumeSetting): void {
+  try {
+    localStorage.setItem(VOLUME_KEY, JSON.stringify(setting));
+  } catch {
+    // Storage unavailable: the volume only lasts this session.
+  }
+}
+
+const DAILY_GOAL_KEY = "pirate-course-tracker:daily-goal";
+
+/** The daily study goal and the courses it tracks; 3 lectures and no course when none is stored. */
+export function loadDailyGoal(): DailyGoal {
+  try {
+    return sanitizeDailyGoal(JSON.parse(localStorage.getItem(DAILY_GOAL_KEY) ?? "null"));
+  } catch {
+    return sanitizeDailyGoal(null);
+  }
+}
+
+export function saveDailyGoal(goal: DailyGoal): void {
+  try {
+    localStorage.setItem(DAILY_GOAL_KEY, JSON.stringify(goal));
+  } catch {
+    // Storage unavailable: the goal only lasts this session.
   }
 }

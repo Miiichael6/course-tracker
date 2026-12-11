@@ -2,6 +2,7 @@ mod cover;
 mod history;
 mod scanner;
 mod store;
+mod study_log;
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -9,6 +10,7 @@ use std::path::{Path, PathBuf};
 use scanner::Course;
 use history::RecentLecture;
 use store::{LibraryItem, Progress, RecentItem, Store};
+use study_log::{StudyBatch, StudyDay};
 use tauri::webview::NewWindowResponse;
 use tauri::{AppHandle, Manager, State, WebviewWindow, WebviewWindowBuilder};
 use tauri_plugin_opener::OpenerExt;
@@ -103,6 +105,23 @@ fn record_watched(store: State<Store>, lecture: RecentLecture) -> Result<(), Str
 #[tauri::command]
 fn get_recent(store: State<Store>) -> Vec<RecentItem> {
     store.recent()
+}
+
+/// `date` is the frontend's local day ("AAAA-MM-DD"), so days split at the user's midnight.
+#[tauri::command]
+fn record_study(
+    store: State<Store>,
+    date: String,
+    course_id: String,
+    seconds: u64,
+    lectures_completed: u32,
+) -> Result<(), String> {
+    store.record_study(StudyBatch { date: &date, course_id: &course_id, seconds, lectures_completed })
+}
+
+#[tauri::command]
+fn get_study_log(store: State<Store>) -> Vec<StudyDay> {
+    store.study_log()
 }
 
 #[tauri::command]
@@ -216,6 +235,8 @@ pub fn run() {
             save_progress,
             record_watched,
             get_recent,
+            record_study,
+            get_study_log,
             read_text_file,
             read_subtitle,
             open_external,

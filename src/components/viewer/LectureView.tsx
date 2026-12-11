@@ -16,6 +16,7 @@ interface Props {
   onComplete: () => void;
   onEnded: () => void;
   onRateChange: (rate: number) => void;
+  onPlayingChange: (playing: boolean) => void;
   theater?: { active: boolean; onToggle: () => void };
 }
 

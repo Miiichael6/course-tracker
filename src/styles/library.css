@@ -32,6 +32,261 @@
   gap: 8px;
 }
 
+/* Daily goal and streak */
+
+.daily-goal {
+  position: relative;
+}
+
+.daily-goal__toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 10px 0 3px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.daily-goal__toggle:hover,
+.daily-goal__toggle[aria-expanded="true"] {
+  background: var(--surface-alt);
+}
+
+.daily-goal__streak {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.daily-goal__streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.daily-goal__toggle.is-met {
+  border-color: var(--accent);
+}
+
+.daily-goal__flame {
+  display: inline-block;
+}
+
+.daily-goal__streak:not(.is-active) .daily-goal__flame {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
+.daily-goal__streak.is-active {
+  color: var(--text);
+}
+
+.daily-goal__hint {
+  color: var(--muted);
+}
+
+.daily-goal__panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  display: grid;
+  gap: 16px;
+  width: 340px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-hover);
+  user-select: text;
+}
+
+.daily-goal__header {
+  display: grid;
+  gap: 4px;
+}
+
+.daily-goal__title {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.daily-goal__summary {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.daily-goal__note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.daily-goal__settings {
+  display: grid;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.daily-goal__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.daily-goal__label {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Two or three mutually exclusive options in one pill */
+
+.segmented {
+  position: relative;
+  display: inline-grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  padding: 2px;
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+}
+
+/* Highlight under the chosen option; --options and --selected come from the component. */
+.segmented::before {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc((100% - 4px) / var(--options, 2));
+  border-radius: calc(var(--radius) - 2px);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+  content: "";
+  transform: translateX(calc(100% * var(--selected, 0)));
+}
+
+.segmented__option {
+  position: relative;
+  padding: 4px 14px;
+  border: 0;
+  border-radius: calc(var(--radius) - 2px);
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color var(--duration-fast), background var(--duration-fast);
+}
+
+.segmented__option:hover {
+  color: var(--text);
+}
+
+.segmented__option.is-selected {
+  color: var(--accent);
+}
+
+/* − value + */
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.stepper__button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--radius) - 1px);
+  background: transparent;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.stepper__button:hover:not(:disabled) {
+  background: var(--surface-alt);
+}
+
+.stepper__button:disabled {
+  color: var(--muted);
+  opacity: 0.5;
+  cursor: default;
+}
+
+.stepper__value {
+  min-width: 84px;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.daily-goal__courses {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.daily-goal__courses legend {
+  margin-bottom: 6px;
+  padding: 0;
+}
+
+.daily-goal__course-list {
+  display: grid;
+  max-height: 220px;
+  margin: 0 -6px;
+  overflow-y: auto;
+}
+
+.daily-goal__course {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 6px;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.daily-goal__course:hover {
+  background: var(--surface-alt);
+}
+
+.daily-goal__course input {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.daily-goal__course span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 /* Accent color picker */
 
 .accent-picker {
