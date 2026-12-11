@@ -1,12 +1,17 @@
 import { useCallback, useState } from "react";
-import { api } from "./api";
+import { api, TRAY_HIDDEN_EVENT } from "./api";
 import DropOverlay from "./components/DropOverlay";
 import Library from "./components/library/Library";
 import CoursePlayer from "./components/player/CoursePlayer";
 import { useAccentColor } from "./hooks/useAccentColor";
 import { useFolderDrop } from "./hooks/useFolderDrop";
+import { useTrayEvent } from "./hooks/useTrayEvent";
 import { useWallpaper } from "./hooks/useWallpaper";
 import type { Course, OpenOptions } from "./types";
+
+function pauseAllMedia() {
+  document.querySelectorAll("video, audio").forEach((media) => (media as HTMLMediaElement).pause());
+}
 
 export default function App() {
   const [course, setCourse] = useState<Course | null>(null);
@@ -31,6 +36,8 @@ export default function App() {
   }, []);
 
   const dragging = useFolderDrop((path) => openCourse(path));
+  // Gone to the tray: nothing keeps playing where the user can't see it.
+  useTrayEvent(TRAY_HIDDEN_EVENT, pauseAllMedia);
 
   return (
     <>

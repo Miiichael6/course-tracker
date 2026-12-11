@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import { api } from "./api";
 import App from "./App";
 import "./styles/tokens.css";
 import "./styles/base.css";
@@ -15,10 +16,15 @@ ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
 );
 
 // La ventana arranca oculta (tauri.conf.json → "visible": false) para evitar el
-// destello blanco del WebView. La mostramos tras el primer frame pintado.
+// destello blanco del WebView. La mostramos tras el primer frame pintado, salvo
+// cuando Windows la abre al iniciar sesión: entonces se queda en la bandeja.
 requestAnimationFrame(() => {
   requestAnimationFrame(() => {
     const win = getCurrentWindow();
-    win.show().then(() => win.setFocus()).catch(() => {});
+    api
+      .launchedMinimized()
+      .catch(() => false)
+      .then((minimized) => (minimized ? undefined : win.show().then(() => win.setFocus())))
+      .catch(() => {});
   });
 });

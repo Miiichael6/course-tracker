@@ -107,3 +107,13 @@ export interface OpenOptions {
   /** "Solo 5 minutos": after this many minutes of study the player asks, without pausing, whether to go on. */
   checkInMinutes?: number;
 }
+
+/** Reminder, tray and startup settings (src-tauri/src/background.rs). */
+export interface BackgroundSettings {
+  enabled: boolean;
+  /** Local time of the daily reminder, "HH:MM". */
+  time: string;
+  /** Closing the window hides it in the tray instead of quitting. */
+  closeToTray: boolean;
+  startWithWindows: boolean;
+}

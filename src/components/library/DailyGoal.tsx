@@ -9,6 +9,7 @@ import { localDateKey } from "../../utils/localDate";
 import { currentStreak, dayProgress } from "../../utils/streak";
 import ProgressRing from "../ProgressRing";
 import DailyGoalSettings from "./DailyGoalSettings";
+import ReminderSettings from "./ReminderSettings";
 import StudyMapDialog from "./StudyMapDialog";
 
 const RING_SIZE = 22;
@@ -90,6 +91,7 @@ export default function DailyGoal({ courses }: Props) {
             </button>
           </header>
           <DailyGoalSettings goal={goal} courses={courses} onChange={setGoal} />
+          <ReminderSettings />
         </div>
       )}
       {mapOpen && <StudyMapDialog log={log} goal={goal} today={today} onClose={() => setMapOpen(false)} />}

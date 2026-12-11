@@ -5,7 +5,11 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use chrono::NaiveDateTime;
+
+use crate::daily_goal::{date_key, DailyGoal};
 use crate::history::{push_recent, RecentLecture};
+use crate::reminder::{due_reminder, is_valid_time, ReminderInputs, ReminderMessage, ReminderSettings};
 use crate::scanner::Course;
 use crate::study_log::{add_study, forget_course, StudyBatch, StudyDay};
 
@@ -68,6 +72,11 @@ struct Data {
     progress: HashMap<String, Progress>,
     recent: Vec<RecentLecture>,
     study: Vec<StudyDay>,
+    /// The library's daily goal, kept here so the reminder can check it with the window closed.
+    daily_goal: Option<DailyGoal>,
+    reminder: ReminderSettings,
+    /// Local day ("AAAA-MM-DD") the last reminder went out.
+    reminder_sent_on: Option<String>,
 }
 
 pub struct Store {
@@ -237,6 +246,47 @@ impl Store {
         self.data.lock().unwrap().study.clone()
     }
 
+    pub fn set_daily_goal(&self, goal: DailyGoal) -> Result<(), String> {
+        let mut data = self.data.lock().unwrap();
+        data.daily_goal = Some(goal);
+        self.persist(&data)
+    }
+
+    pub fn reminder_settings(&self) -> ReminderSettings {
+        self.data.lock().unwrap().reminder.clone()
+    }
+
+    pub fn set_reminder_settings(&self, settings: ReminderSettings) -> Result<(), String> {
+        if !is_valid_time(&settings.time) {
+            return Err(format!("Hora de recordatorio no válida: {}", settings.time));
+        }
+        let mut data = self.data.lock().unwrap();
+        data.reminder = settings;
+        self.persist(&data)
+    }
+
+    /// The reminder due at `now` (local time), counting only the goal's courses still in the library.
+    pub fn due_reminder(&self, now: NaiveDateTime) -> Option<ReminderMessage> {
+        let data = self.data.lock().unwrap();
+        let goal = data.daily_goal.as_ref().map(|goal| DailyGoal {
+            course_ids: goal.course_ids.iter().filter(|id| data.library.iter().any(|e| &e.id == *id)).cloned().collect(),
+            ..goal.clone()
+        });
+        let inputs = ReminderInputs {
+            settings: &data.reminder,
+            last_sent: data.reminder_sent_on.as_deref(),
+            goal: goal.as_ref(),
+            log: &data.study,
+        };
+        due_reminder(now, &inputs)
+    }
+
+    pub fn mark_reminder_sent(&self, now: NaiveDateTime) -> Result<(), String> {
+        let mut data = self.data.lock().unwrap();
+        data.reminder_sent_on = Some(date_key(now.date()));
+        self.persist(&data)
+    }
+
     pub fn progress(&self, id: &str) -> Progress {
         self.data.lock().unwrap().progress.get(id).cloned().unwrap_or_default()
     }
@@ -309,6 +359,32 @@ mod tests {
     fn data_saved_before_the_study_log_loads_with_an_empty_log() {
         let data: Data = serde_json::from_str(r#"{"library":[],"progress":{},"recent":[]}"#).unwrap();
         assert!(data.study.is_empty());
+    }
+
+    #[test]
+    fn data_saved_before_reminders_loads_with_the_defaults() {
+        let data: Data = serde_json::from_str(r#"{"library":[],"progress":{},"recent":[],"study":[]}"#).unwrap();
+        assert_eq!(data.reminder, ReminderSettings::default());
+        assert!(data.daily_goal.is_none() && data.reminder_sent_on.is_none());
+    }
+
+    #[test]
+    fn a_sent_reminder_is_not_due_again_that_day_nor_for_removed_courses() {
+        let (store, path) = store_with("goal");
+        store.set_daily_goal(DailyGoal { unit: crate::daily_goal::GoalUnit::Lectures, amount: 1, course_ids: vec!["goal".into(), "gone".into()] }).unwrap();
+        let evening = NaiveDateTime::parse_from_str("2026-12-10 20:00", "%Y-%m-%d %H:%M").unwrap();
+        assert!(store.due_reminder(evening).is_some());
+        store.mark_reminder_sent(evening).unwrap();
+        assert!(Store::load(path.clone()).due_reminder(evening).is_none());
+        let _ = fs::remove_file(path);
+    }
+
+    #[test]
+    fn rejects_an_invalid_reminder_time() {
+        let (store, path) = store_with("time");
+        let settings = ReminderSettings { time: "19h".into(), ..Default::default() };
+        assert!(store.set_reminder_settings(settings).is_err());
+        let _ = fs::remove_file(path);
     }
 
     #[test]

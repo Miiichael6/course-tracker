@@ -2,6 +2,7 @@ import { useCourseCover } from "../../hooks/useCourseCover";
 import type { CSSProperties } from "react";
 import type { LibraryItem } from "../../types";
 import { formatRelative, percent } from "../../utils/format";
+import { staleDays } from "../../utils/stale";
 import Icon from "../Icon";
 import CoverMenu from "./CoverMenu";
 import FavoriteToggle from "./FavoriteToggle";
@@ -38,6 +39,7 @@ export default function CourseCard({ item, order, onOpen, onRemove, onPickCover,
   const hue = coverHue(item.id);
   const started = item.completed > 0;
   const cover = useCourseCover(item);
+  const idleDays = staleDays(item, Date.now() / 1000);
 
   return (
     <article
@@ -89,6 +91,11 @@ export default function CourseCard({ item, order, onOpen, onRemove, onPickCover,
             <p className="course-card__meta">
               {item.completed} de {item.totalLectures} clases · {done}%
             </p>
+            {idleDays !== null && (
+              <button className="course-card__stale" onClick={() => onOpen(item)} title="Retomar este curso">
+                Hace {idleDays} días · ¿lo retomas?
+              </button>
+            )}
           </>
         ) : (
           <p className="course-card__warning">

@@ -161,6 +161,40 @@
   font-size: 15px;
 }
 
+/* Reminder, tray and startup, under the goal settings */
+
+.reminder-settings {
+  display: grid;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.reminder-settings__row {
+  cursor: pointer;
+}
+
+.reminder-settings__time {
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.reminder-settings__time:disabled {
+  opacity: 0.5;
+}
+
+.reminder-settings__error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 14px;
+}
+
 /* Two or three mutually exclusive options in one pill */
 
 .segmented {
@@ -550,6 +584,25 @@
   color: var(--warning);
   font-size: 13px;
   font-weight: 600;
+}
+
+/* A soft nudge on started courses left for a while; never louder than the card itself. */
+.course-card__stale {
+  align-self: flex-start;
+  margin: 2px 0 0;
+  padding: 2px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+  transition: color var(--duration-fast), background var(--duration-fast);
+}
+
+.course-card__stale:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
 .course-card__footer {
@@ -1036,7 +1089,7 @@
 /* Study map: the year of study as a grid of days, opened from the daily goal panel */
 
 .daily-goal__map-button {
-  justify-self: start;
+  align-self: flex-start;
   margin-top: 6px;
 }
 
