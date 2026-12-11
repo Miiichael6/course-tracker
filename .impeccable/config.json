@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/styles/player.css"
+        ],
+        "createdAt": "2026-12-11T05:09:36.614Z",
+        "reason": "Claude: L1142 is the neutral-gray left bar of a rendered markdown blockquote in notes (standard quote convention), not a colored card accent"
+      }
+    ]
+  }
+}

@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { createPortal } from "react-dom";
 import { useDismiss } from "../../hooks/useDismiss";
 import type { StudyDay } from "../../types";
 import type { DailyGoal } from "../../utils/dailyGoal";
@@ -18,7 +19,9 @@ export default function StudyMapDialog({ log, goal, today, onClose }: Props) {
   const boxRef = useRef<HTMLDivElement>(null);
   useDismiss(true, boxRef, onClose);
 
-  return (
+  // Portaled to <body>: the app bar's backdrop-filter (with a wallpaper) would
+  // otherwise become the containing block of this fixed backdrop and clip it.
+  return createPortal(
     <div className="modal-backdrop">
       <div className="study-map-dialog" role="dialog" aria-modal="true" aria-labelledby="study-map-title" ref={boxRef}>
         <header className="study-map-dialog__header">
@@ -29,6 +32,7 @@ export default function StudyMapDialog({ log, goal, today, onClose }: Props) {
         </header>
         <StudyHeatmap log={log} goal={goal} today={today} />
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
