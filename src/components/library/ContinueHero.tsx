@@ -24,6 +24,8 @@ export default function ContinueHero({ target, onContinue, onShortSession }: Pro
   const thumbnail = frame ?? thumbnails[recentKey({ courseId, lectureId: entry.lecture.id })];
   const watched = Math.round(target.lectureFraction * 100);
   const { section, lecture } = entry;
+  // lecture.index counts across the whole course; the badge counts within the section.
+  const lectureInSection = section.lectures.findIndex((item) => item.id === lecture.id) + 1;
   const time = target.duration
     ? target.position > 0
       ? `${formatClock(target.position)} / ${formatClock(target.duration)}`
@@ -43,7 +45,7 @@ export default function ContinueHero({ target, onContinue, onShortSession }: Pro
             Sección {section.index} de {target.sectionCount}
           </span>
           <span>
-            Clase {lecture.index} de {section.lectures.length}
+            Clase {lectureInSection} de {section.lectures.length}
           </span>
         </span>
         {time && <span className="continue-hero__time">{time}</span>}

@@ -2,7 +2,7 @@ import { ask, open } from "@tauri-apps/plugin-dialog";
 import { useCallback, useEffect, useState } from "react";
 import { api, TRAY_CONTINUE_EVENT } from "../../api";
 import { useContinueTarget, type ContinueTarget } from "../../hooks/useContinueTarget";
-import { useTrayEvent } from "../../hooks/useTrayEvent";
+import { useAppEvent } from "../../hooks/useAppEvent";
 import type { LibraryItem, OpenOptions, RecentItem } from "../../types";
 import type { AccentId } from "../../utils/accentPalette";
 import type { WallpaperId } from "../../utils/wallpapers";
@@ -113,7 +113,7 @@ export default function Library({ onOpen, opening, error, onDismissError, accent
   const continueWith = (target: ContinueTarget, options: OpenOptions = {}) =>
     onOpen(target.root, { lectureId: target.entry.lecture.id, autoPlay: true, ...options });
   // The tray's "Continuar estudiando" does what the "Continuar" card does, when there is one.
-  useTrayEvent(TRAY_CONTINUE_EVENT, () => continueTarget && continueWith(continueTarget));
+  useAppEvent(TRAY_CONTINUE_EVENT, () => continueTarget && continueWith(continueTarget));
 
   const shownError = error ?? loadError;
   const shownCourses = items ? arrangeLibrary(items, favoritesOnly) : [];

@@ -1,8 +1,8 @@
 import { listen } from "@tauri-apps/api/event";
 import { useEffect, useRef } from "react";
 
-/** Runs `handler` each time the tray sends `event` (src-tauri/src/tray.rs) while this is mounted. */
-export function useTrayEvent(event: string, handler: () => void) {
+/** Runs `handler` each time the Rust side sends `event` (tray, widget) while this is mounted. */
+export function useAppEvent(event: string, handler: () => void) {
   const latest = useRef(handler);
   latest.current = handler;
 
@@ -11,7 +11,7 @@ export function useTrayEvent(event: string, handler: () => void) {
     let unlisten: (() => void) | undefined;
     listen(event, () => latest.current())
       .then((stop) => (active ? (unlisten = stop) : stop()))
-      // Without the listener the tray still shows and hides the window.
+      // Without the listener the event is just missed; the window keeps working.
       .catch(() => {});
     return () => {
       active = false;

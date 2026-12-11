@@ -46,6 +46,35 @@ impl DayProgress {
     }
 }
 
+/// Today's goal at a glance, as the desktop widget shows it.
+#[derive(Serialize, Clone, PartialEq, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct GoalSummary {
+    pub unit: GoalUnit,
+    pub done: u32,
+    pub goal: u32,
+    pub streak: u32,
+    /// Whether any course counts toward the goal; without one there is nothing to show yet.
+    pub has_courses: bool,
+}
+
+/// What the widget shows for `today`; without a goal (never set) it is an empty default goal.
+pub fn goal_summary(log: &[StudyDay], goal: Option<&DailyGoal>, today: NaiveDate) -> GoalSummary {
+    let Some(goal) = goal.filter(|goal| !goal.course_ids.is_empty()) else {
+        let unit = goal.map_or(GoalUnit::Lectures, |goal| goal.unit);
+        let amount = goal.map_or(0, |goal| goal.amount);
+        return GoalSummary { unit, done: 0, goal: amount, streak: 0, has_courses: false };
+    };
+    let progress = day_progress(log, goal, today);
+    GoalSummary {
+        unit: goal.unit,
+        done: progress.done,
+        goal: progress.goal,
+        streak: current_streak(log, goal, today),
+        has_courses: true,
+    }
+}
+
 pub fn parse_date(key: &str) -> Option<NaiveDate> {
     NaiveDate::parse_from_str(key, DATE_FORMAT).ok()
 }
@@ -155,6 +184,20 @@ mod tests {
     fn a_second_unmet_day_in_the_week_ends_the_streak() {
         let log = [day("2026-12-07", "a", 3), day("2026-12-10", "a", 3)];
         assert_eq!(current_streak(&log, &goal(3), date("2026-12-10")), 1);
+    }
+
+    #[test]
+    fn the_summary_tells_today_and_the_streak() {
+        let log = [day("2026-12-09", "a", 3), day("2026-12-10", "a", 1)];
+        let summary = goal_summary(&log, Some(&goal(3)), date("2026-12-10"));
+        assert_eq!(summary, GoalSummary { unit: GoalUnit::Lectures, done: 1, goal: 3, streak: 1, has_courses: true });
+    }
+
+    #[test]
+    fn the_summary_without_tracked_courses_is_empty() {
+        let empty = DailyGoal { course_ids: vec![], ..goal(3) };
+        assert!(!goal_summary(&[day("2026-12-10", "a", 3)], Some(&empty), date("2026-12-10")).has_courses);
+        assert!(!goal_summary(&[], None, date("2026-12-10")).has_courses);
     }
 
     #[test]

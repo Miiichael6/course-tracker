@@ -220,6 +220,171 @@
   animation: none;
 }
 
+/*
+ * Note button and panel over the video (components/viewer/NoteOverlay). They sit inside the
+ * Video.js skin, so they stay in fullscreen. In theater mode they make room for the course button.
+ */
+/* Spans from the top to just above the control bar, so the panel gets a definite height to fill. */
+.note-overlay {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  bottom: 64px;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  /* The empty strip under the button lets clicks through to the video. */
+  pointer-events: none;
+}
+
+.course-player__viewer--theater .note-overlay {
+  right: 60px;
+}
+
+/* The course button isn't in fullscreen (it lives outside the player), so the note takes the corner. */
+.media-skin:fullscreen .note-overlay {
+  top: 16px;
+  right: 16px;
+  bottom: 80px;
+}
+
+.note-overlay__toggle {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 50%;
+  background: rgb(28 29 31 / 0.72);
+  backdrop-filter: blur(8px);
+  color: var(--chrome-text);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    background var(--duration-fast);
+}
+
+.media-skin[data-controls-visible] .note-overlay__toggle,
+.note-overlay:hover .note-overlay__toggle,
+.note-overlay:focus-within .note-overlay__toggle,
+.note-overlay--open .note-overlay__toggle {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.note-overlay__toggle:hover,
+.note-overlay--open .note-overlay__toggle {
+  background: rgb(28 29 31 / 0.92);
+}
+
+.note-overlay__toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* This lecture already has a note. */
+.note-overlay__dot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 8px;
+  height: 8px;
+  border: 2px solid rgb(28 29 31);
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.note-overlay__window {
+  display: flex;
+  flex: 0 1 620px;
+  flex-direction: column;
+  width: min(480px, calc(100vw - 24px));
+  min-height: 0;
+  padding: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  text-align: left;
+  box-shadow: 0 16px 48px rgb(0 0 0 / 0.5);
+  pointer-events: auto;
+  transform-origin: top right;
+  animation: note-panel-in var(--duration-base) var(--ease-out);
+}
+
+/* Closing plays this first; NoteOverlay unmounts the panel when it ends. */
+.note-overlay__window--closing {
+  animation: note-panel-out var(--duration-fast) ease-in forwards;
+  pointer-events: none;
+}
+
+@keyframes note-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+}
+
+@keyframes note-panel-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+}
+
+.note-overlay__title {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.note-overlay__title svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.note-overlay__title span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* In the panel the editor fills all the height left under its header. */
+.note-editor--compact {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.note-editor--compact .note-editor__header {
+  flex: none;
+}
+
+.note-editor--compact .note-editor__field {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 120px;
+  resize: none;
+}
+
+.note-editor--compact .note-editor__preview {
+  flex: 1 1 auto;
+  min-height: 120px;
+  overflow: auto;
+}
+
 .course-player__viewer--html,
 .course-player__viewer--pdf,
 .course-player__viewer--text {
@@ -332,9 +497,176 @@
   display: contents;
 }
 
+/* −10 s / +10 s portaled after play/pause (SeekButtons). The video skin has no seek buttons, so
+   their look is the audio skin's, copied here. */
+.seek-slot {
+  display: contents;
+}
+
+.media-seek-button-content {
+  position: relative;
+  display: grid;
+}
+
+.media-seek-button-backward-icon {
+  scale: -1 1;
+}
+
+.media-seek-button-label {
+  position: absolute;
+  bottom: -3px;
+  font-size: 0.7em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.05em;
+}
+
+.media-seek-button-backward-label {
+  left: -1px;
+}
+
+.media-seek-button-forward-label {
+  right: -1px;
+}
+
+/* The indicators over the middle of the video (play/pause, and ±10 s on the sides): larger than
+   the skin's, and the seek one gets the same dark round backdrop so it reads over light slides. */
+.media-skin--video .media-playback-status-indicator {
+  padding: 22px;
+}
+
+.media-skin--video .media-playback-status-indicator-play-icon,
+.media-skin--video .media-playback-status-indicator-pause-icon,
+.media-skin--video .media-seek-indicator-icon {
+  width: 44px;
+  height: 44px;
+}
+
+.media-skin--video .media-seek-indicator {
+  gap: 4px;
+  min-width: 104px;
+  margin-inline: 32px;
+  padding: 18px 22px;
+  border-radius: 9999px;
+  background-color: color-mix(in oklab, var(--media-backdrop) 35%, transparent);
+  backdrop-filter: var(--media-backdrop-filter-indicator);
+  justify-items: center;
+}
+
+.media-skin--video .media-seek-indicator {
+  transition: opacity var(--media-duration-slow, 150ms) cubic-bezier(0, 0, 0.2, 1);
+}
+
+.media-skin--video .media-seek-indicator:is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+}
+
+.media-skin--video .media-seek-indicator-value {
+  font-size: 16px;
+  font-weight: 600;
+}
+
 /* Theater mode means nothing in fullscreen. */
 .media-skin:fullscreen .theater-slot {
   display: none;
+}
+
+/* Note marks portaled into the Video.js seek bar (NoteMarkers): ticks with what was written. */
+.note-markers {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.note-marker {
+  position: absolute;
+  top: 50%;
+  width: 3px;
+  height: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.55);
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  cursor: pointer;
+  transition: height 150ms ease, width 150ms ease;
+}
+
+/* A hit area larger than the tick, still thin enough to leave the bar draggable around it. */
+.note-marker::before {
+  content: "";
+  position: absolute;
+  inset: -8px -5px;
+}
+
+.note-marker:hover {
+  width: 4px;
+  height: 14px;
+}
+
+.note-marker__tip {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  left: 50%;
+  display: grid;
+  gap: 2px;
+  width: max-content;
+  max-width: 260px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgb(18 18 22 / 0.92);
+  color: #fff;
+  font-size: 12.5px;
+  line-height: 1.4;
+  text-align: left;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 4px);
+  transition: opacity 120ms ease, transform 120ms ease, visibility 120ms;
+  pointer-events: none;
+}
+
+.note-marker[data-side="start"] .note-marker__tip {
+  left: -4px;
+  transform: translate(0, 4px);
+}
+
+.note-marker[data-side="end"] .note-marker__tip {
+  right: -4px;
+  left: auto;
+  transform: translate(0, 4px);
+}
+
+.note-marker:hover .note-marker__tip {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+.note-marker[data-side="start"]:hover .note-marker__tip,
+.note-marker[data-side="end"]:hover .note-marker__tip {
+  transform: translate(0, 0);
+}
+
+.note-marker__time {
+  color: color-mix(in srgb, var(--accent) 55%, #fff);
+  font: 600 11.5px/1.4 ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.note-marker__text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+/* The marker's tooltip already says the time: the bar's own time preview would overlap it. */
+.media-time-slider:has(.note-marker:hover) .media-slider-preview {
+  visibility: hidden;
 }
 
 .media-stage--audio {
@@ -994,23 +1326,534 @@
 
 /* Notes */
 
-.notes-tab__editor {
-  display: block;
-  width: 100%;
-  min-height: 140px;
-  padding: 12px 14px;
+/* The box; resizable by its corner. In markdown a colored copy sits behind a transparent textarea. */
+.note-editor__field {
+  position: relative;
+  height: 340px;
+  min-height: 160px;
+  overflow: hidden;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  line-height: 1.5;
   resize: vertical;
+  transition: border-color var(--duration-fast);
 }
 
-.notes-tab__editor:focus {
+.note-editor__field:focus-within {
   border-color: var(--accent);
+}
+
+.note-editor__input,
+.note-editor__highlight {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 12px 14px;
+  border: 0;
+  /* Same gutter on both layers, so a scrollbar doesn't change where lines wrap. */
+  scrollbar-gutter: stable;
+  font: inherit;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  tab-size: 2;
+}
+
+.note-editor__input {
+  overflow: auto;
+  background: transparent;
+  color: var(--text);
+  resize: none;
+}
+
+.note-editor__input:focus {
   outline: none;
+}
+
+.note-editor__highlight {
+  overflow: hidden;
+  color: var(--text);
+  pointer-events: none;
+}
+
+.note-editor__field--md .note-editor__input,
+.note-editor__field--md .note-editor__highlight {
+  font-family: Consolas, "Cascadia Mono", monospace;
+  font-size: 14px;
+}
+
+.note-editor__field--md .note-editor__input {
+  color: transparent;
+  caret-color: var(--text);
+}
+
+.note-editor__field--md .note-editor__input::placeholder {
+  color: var(--muted);
+}
+
+.note-editor__field--md .note-editor__input::selection {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+/* Markdown colors, shared by the editor and the preview. */
+.note-editor,
+.note-card {
+  --md-heading: var(--accent);
+  --md-bold: var(--warning);
+  --md-code: var(--success);
+  --md-link: #7c3aed;
+  --md-list: #db2777;
+  --md-mark: color-mix(in srgb, var(--muted) 75%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+  .note-editor,
+  .note-card {
+    --md-link: #b794f6;
+    --md-list: #f472b6;
+  }
+}
+
+.md-mark,
+.md-fence { color: var(--md-mark); }
+.md-heading { color: var(--md-heading); font-weight: 700; }
+.md-bold { color: var(--md-bold); font-weight: 700; }
+.md-em { font-style: italic; }
+.md-strike { color: var(--muted); text-decoration: line-through; }
+.md-code { color: var(--md-code); }
+.md-link { color: var(--md-link); }
+.md-url { color: var(--md-link); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--md-link) 40%, transparent); }
+.md-list,
+.md-task { color: var(--md-list); font-weight: 700; }
+.md-quote { color: var(--muted); font-style: italic; }
+.md-codeblock { color: var(--text); }
+/* No padding: the highlight layer must keep the textarea's exact character widths. */
+.md-time {
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* A [mm:ss] mark that moves the player: in the preview, the Momentos list and the course's notes. */
+.note-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent);
+  font: 600 11.5px/1.5 ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  vertical-align: 0.1em;
+  white-space: nowrap;
+}
+
+button.note-time {
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+button.note-time:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+button.note-time:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Syntax colors of code (highlight.js classes), in the editor and the preview. */
+.note-editor,
+.note-card {
+  --code-keyword: #cf222e;
+  --code-string: #0a3069;
+  --code-number: #0550ae;
+  --code-comment: #6e7781;
+  --code-function: #8250df;
+  --code-type: #953800;
+  --code-tag: #116329;
+}
+
+@media (prefers-color-scheme: dark) {
+  .note-editor,
+  .note-card {
+    --code-keyword: #ff7b72;
+    --code-string: #a5d6ff;
+    --code-number: #79c0ff;
+    --code-comment: #8b949e;
+    --code-function: #d2a8ff;
+    --code-type: #ffa657;
+    --code-tag: #7ee787;
+  }
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-doctag,
+.hljs-template-tag { color: var(--code-keyword); }
+.hljs-string,
+.hljs-regexp,
+.hljs-template-variable,
+.hljs-addition { color: var(--code-string); }
+.hljs-number,
+.hljs-literal,
+.hljs-attr,
+.hljs-attribute,
+.hljs-property,
+.hljs-symbol,
+.hljs-meta,
+.hljs-selector-attr,
+.hljs-selector-class,
+.hljs-selector-id { color: var(--code-number); }
+.hljs-comment,
+.hljs-quote { color: var(--code-comment); font-style: italic; }
+.hljs-title,
+.hljs-title.function_,
+.hljs-section { color: var(--code-function); }
+.hljs-built_in,
+.hljs-type,
+.hljs-title.class_,
+.hljs-variable,
+.hljs-params { color: var(--code-type); }
+.hljs-name,
+.hljs-tag,
+.hljs-selector-pseudo,
+.hljs-bullet { color: var(--code-tag); }
+.hljs-deletion { color: var(--code-keyword); }
+.hljs-emphasis { font-style: italic; }
+.hljs-strong { font-weight: 700; }
+
+.note-editor__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+
+.notes-tab__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 0;
+}
+
+.notes-tab__title svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.note-editor__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.segmented--small .segmented__option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 3px 8px;
+  font-size: 11.5px;
+}
+
+.note-editor__preview {
+  min-height: 340px;
+  max-height: 70vh;
+  overflow: auto;
+  padding: 12px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.note-editor__mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.note-editor__mark:hover {
+  border-color: var(--accent);
+}
+
+/* Momentos: the note's marks as a timeline. */
+.note-moments {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-height: 340px;
+  max-height: 70vh;
+  margin: 0;
+  padding: 8px 4px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  list-style: none;
+}
+
+.note-editor--compact .note-moments,
+.note-editor--compact .note-moments__empty {
+  flex: 1 1 auto;
+  min-height: 120px;
+}
+
+.note-moments__item {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: calc(var(--radius) - 2px);
+}
+
+.note-moments__item:hover {
+  background: var(--surface-alt);
+}
+
+.note-moments__item .note-time {
+  flex: none;
+}
+
+.note-moments__text {
+  min-width: 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.note-moments__empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 200px;
+  margin: 0;
+  padding: 16px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--muted);
+  text-align: center;
+}
+
+.note-editor__preview--empty {
+  display: grid;
+  place-items: center;
+  margin: 0;
+}
+
+/* Markdown rendered from a note (utils/noteMarkdown). */
+.note-markdown {
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+.note-markdown > :first-child {
+  margin-top: 0;
+}
+
+.note-markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.note-markdown h1,
+.note-markdown h2,
+.note-markdown h3,
+.note-markdown h4 {
+  margin: 1em 0 0.4em;
+  color: var(--md-heading);
+  line-height: 1.25;
+}
+
+.note-markdown h1 {
+  padding-bottom: 0.25em;
+  border-bottom: 1px solid var(--border);
+}
+
+.note-markdown h1 { font-size: 1.5em; }
+.note-markdown h2 { font-size: 1.3em; }
+.note-markdown h3 { font-size: 1.12em; }
+
+.note-markdown p,
+.note-markdown ul,
+.note-markdown ol,
+.note-markdown pre,
+.note-markdown blockquote,
+.note-markdown table {
+  margin: 0 0 0.75em;
+}
+
+.note-markdown ul,
+.note-markdown ol {
+  padding-left: 1.5em;
+}
+
+.note-markdown li::marker {
+  color: var(--md-list);
+  font-weight: 700;
+}
+
+.note-markdown li > input[type="checkbox"] {
+  margin: 0 6px 0 0;
+  accent-color: var(--md-list);
+  vertical-align: middle;
+}
+
+.note-markdown strong {
+  color: var(--md-bold);
+}
+
+.note-markdown del {
+  color: var(--muted);
+}
+
+.note-markdown a {
+  color: var(--md-link);
+  text-underline-offset: 2px;
+}
+
+.note-markdown code {
+  color: var(--md-code);
+}
+
+.note-markdown pre code {
+  color: var(--text);
+}
+
+.note-markdown code,
+.note-markdown pre {
+  font-family: Consolas, "Cascadia Mono", monospace;
+  font-size: 0.9em;
+}
+
+.note-markdown :not(pre) > code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--surface-alt);
+}
+
+.note-markdown pre {
+  padding: 10px 14px;
+  overflow: auto;
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+}
+
+/* Code block: language and copy button on a bar above the code. */
+.note-code {
+  margin: 0 0 0.75em;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+}
+
+.note-code pre {
+  margin: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.note-code__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 6px 4px 12px;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface-alt) 60%, var(--surface));
+}
+
+.note-code__lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.note-code__copy {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    color var(--duration-fast),
+    border-color var(--duration-fast),
+    background var(--duration-fast);
+}
+
+.note-code__copy:hover {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.note-code__copy:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.note-code__copy.is-copied {
+  color: var(--success);
+}
+
+.note-code__copy.is-failed {
+  color: var(--danger);
+}
+
+.note-markdown blockquote {
+  padding-left: 14px;
+  border-left: 3px solid var(--border);
+  color: var(--muted);
+  font-style: italic;
+}
+
+.note-markdown hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+.note-markdown table {
+  border-collapse: collapse;
+}
+
+.note-markdown th,
+.note-markdown td {
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+}
+
+.note-markdown th {
+  background: var(--surface-alt);
+  color: var(--md-heading);
+}
+
+.note-markdown img {
+  max-width: 100%;
 }
 
 .notes-tab__list {
@@ -1042,7 +1885,46 @@
 }
 
 .note-card__where {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 13px;
+}
+
+/* Rendered markdown in a card: clamped by height, and links don't steal the card's click. */
+.note-card__text--md {
+  display: block;
+  max-height: 4.8em;
+  white-space: normal;
+  mask-image: linear-gradient(to bottom, #000 60%, transparent);
+}
+
+.note-card__text--md a {
+  pointer-events: none;
+}
+
+.note-card__text--md h1,
+.note-card__text--md h2,
+.note-card__text--md h3 {
+  margin: 0 0 0.2em;
+  font-size: 1em;
+}
+
+.notes-tab__item {
+  display: grid;
+  gap: 6px;
+}
+
+.note-card__moments {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 0 16px;
+}
+
+.note-card__more {
+  font-size: 12px;
 }
 
 .note-card__text {

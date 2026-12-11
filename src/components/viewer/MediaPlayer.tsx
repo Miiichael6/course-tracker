@@ -1,13 +1,17 @@
 import { Audio, AudioPlayer, AudioSkin } from "@videojs/react/audio";
 import { I18nProvider } from "@videojs/react/i18n";
 import { Video, VideoPlayer, VideoSkin } from "@videojs/react/video";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { fileUrl } from "../../api";
+import { clearActiveMedia, setActiveMedia } from "../../hooks/useActiveMedia";
 import { useFullscreenMotion } from "../../hooks/useFullscreenMotion";
 import { useSubtitleTracks } from "../../hooks/useSubtitleTracks";
 import type { Lecture } from "../../types";
 import { reachedCompletion, resumePosition } from "../../utils/playback";
 import { loadVolume, saveVolume } from "../../utils/preferences";
+import NoteMarkers from "./NoteMarkers";
+import NoteOverlay, { type NoteOverlayProps } from "./NoteOverlay";
+import SeekButtons from "./SeekButtons";
 import SubtitleOverlay from "./SubtitleOverlay";
 import TheaterButton from "./TheaterButton";
 import UnsupportedMedia from "./UnsupportedMedia";
@@ -31,6 +35,8 @@ interface Props {
   onPlayingChange: (playing: boolean) => void;
   /** Theater mode state and toggle; videos only. */
   theater?: { active: boolean; onToggle: () => void };
+  /** The lecture's note, editable from a panel over the video, fullscreen included; videos only. */
+  note?: NoteOverlayProps;
 }
 
 type MediaEvent = React.SyntheticEvent<HTMLMediaElement>;
@@ -48,13 +54,23 @@ export default function MediaPlayer({
   onRateChange,
   onPlayingChange,
   theater,
+  note,
 }: Props) {
   const completionReported = useRef(false);
   const [failed, setFailed] = useState(false);
   const [videoElement, setVideoElement] = useState<HTMLVideoElement | null>(null);
+  const [audioElement, setAudioElement] = useState<HTMLAudioElement | null>(null);
   const [stage, setStage] = useState<HTMLDivElement | null>(null);
   const tracks = useSubtitleTracks(lecture.subtitles);
   useFullscreenMotion(stage);
+
+  // Note marks read this player's time and jump it (hooks/useActiveMedia).
+  const media = videoElement ?? audioElement;
+  useEffect(() => {
+    if (!media) return;
+    setActiveMedia(media);
+    return () => clearActiveMedia(media);
+  }, [media]);
 
   const mediaProps = {
     src: fileUrl(lecture.path),
@@ -107,7 +123,7 @@ export default function MediaPlayer({
         <div className="media-stage media-stage--audio">
           <AudioPlayer>
             <AudioSkin className="media-skin">
-              <Audio {...mediaProps} />
+              <Audio {...mediaProps} ref={setAudioElement} />
             </AudioSkin>
           </AudioPlayer>
         </div>
@@ -117,8 +133,11 @@ export default function MediaPlayer({
             <VideoSkin className="media-skin media-skin--video">
               <Video {...mediaProps} ref={setVideoElement} playsInline />
               <SubtitleOverlay video={videoElement} />
+              {note && <NoteOverlay {...note} />}
+              <SeekButtons stage={stage} media={videoElement} />
             </VideoSkin>
           </VideoPlayer>
+          {note && <NoteMarkers stage={stage} media={videoElement} note={note.text} />}
           {theater && <TheaterButton stage={stage} active={theater.active} onToggle={theater.onToggle} />}
           {failed && <UnsupportedMedia lecture={lecture} />}
         </div>

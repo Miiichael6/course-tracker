@@ -312,3 +312,49 @@ export function saveCelebrated(keys: string[]): void {
     // Storage unavailable: a milestone may be celebrated again in another session.
   }
 }
+
+export const NOTE_FORMATS = ["txt", "md"] as const;
+export type NoteFormat = (typeof NOTE_FORMATS)[number];
+
+const NOTE_FORMAT_KEY = "pirate-course-tracker:note-format";
+
+/** Whether notes are written as plain text or markdown; plain text when none (or an unknown one) is stored. */
+export function loadNoteFormat(): NoteFormat {
+  try {
+    const stored = localStorage.getItem(NOTE_FORMAT_KEY);
+    return NOTE_FORMATS.find((format) => format === stored) ?? "txt";
+  } catch {
+    return "txt";
+  }
+}
+
+export function saveNoteFormat(format: NoteFormat): void {
+  try {
+    localStorage.setItem(NOTE_FORMAT_KEY, format);
+  } catch {
+    // Storage unavailable: the format only lasts this session.
+  }
+}
+
+export const NOTE_VIEWS = ["edit", "preview", "moments"] as const;
+export type NoteView = (typeof NOTE_VIEWS)[number];
+
+const NOTE_VIEW_KEY = "pirate-course-tracker:note-view";
+
+/** Whether the note was left being written, previewed (markdown) or as its list of time marks; writing when none is stored. */
+export function loadNoteView(): NoteView {
+  try {
+    const stored = localStorage.getItem(NOTE_VIEW_KEY);
+    return NOTE_VIEWS.find((view) => view === stored) ?? "edit";
+  } catch {
+    return "edit";
+  }
+}
+
+export function saveNoteView(view: NoteView): void {
+  try {
+    localStorage.setItem(NOTE_VIEW_KEY, view);
+  } catch {
+    // Storage unavailable: the view only lasts this session.
+  }
+}

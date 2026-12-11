@@ -25,15 +25,20 @@ export interface ContinueTarget {
 /**
  * The lecture to continue from the latest one opened (or the next, if that one is done). Reads the
  * course's folder and progress; while loading, or if the folder is gone, there is no target.
+ * A new `refreshKey` reads them again, for views that stay mounted while the user studies.
  */
-export function useContinueTarget(latest: RecentItem | undefined): ContinueTarget | null {
+export function useContinueTarget(latest: RecentItem | undefined, refreshKey = 0): ContinueTarget | null {
   const [target, setTarget] = useState<ContinueTarget | null>(null);
   const root = latest?.exists ? latest.root : undefined;
   const lectureId = latest?.lectureId;
 
   useEffect(() => {
-    setTarget(null);
-    if (!latest || !root || !lectureId) return;
+    if (!latest || !root || !lectureId) {
+      setTarget(null);
+      return;
+    }
+    // A refresh keeps the card shown while reading again, so it doesn't flicker.
+    if (refreshKey === 0) setTarget(null);
     let active = true;
     Promise.all([api.scanCourse(root), api.getProgress(latest.courseId)])
       .then(([course, progress]) => {
@@ -59,7 +64,7 @@ export function useContinueTarget(latest: RecentItem | undefined): ContinueTarge
       active = false;
     };
     // Keyed on the lecture, not on the item instance.
-  }, [root, lectureId]);
+  }, [root, lectureId, refreshKey]);
 
   return target;
 }

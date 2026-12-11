@@ -1,3 +1,4 @@
+import type { GoalUnit } from "./utils/dailyGoal";
 // Mirrors the serde structs in src-tauri/src/scanner.rs and store.rs.
 
 export type LectureKind = "video" | "audio" | "html" | "pdf" | "text";
@@ -108,7 +109,7 @@ export interface OpenOptions {
   checkInMinutes?: number;
 }
 
-/** Reminder, tray and startup settings (src-tauri/src/background.rs). */
+/** Reminder, tray, widget and startup settings (src-tauri/src/background.rs). */
 export interface BackgroundSettings {
   enabled: boolean;
   /** Local time of the daily reminder, "HH:MM". */
@@ -116,4 +117,17 @@ export interface BackgroundSettings {
   /** Closing the window hides it in the tray instead of quitting. */
   closeToTray: boolean;
   startWithWindows: boolean;
+  /** The desktop widget is shown. */
+  showWidget: boolean;
+}
+
+/** Today's goal at a glance, as the desktop widget shows it (src-tauri/src/daily_goal.rs). */
+export interface GoalSummary {
+  unit: GoalUnit;
+  /** In the goal's unit: lectures, or whole minutes. */
+  done: number;
+  goal: number;
+  streak: number;
+  /** Whether any course counts toward the goal. */
+  hasCourses: boolean;
 }

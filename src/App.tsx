@@ -5,7 +5,7 @@ import Library from "./components/library/Library";
 import CoursePlayer from "./components/player/CoursePlayer";
 import { useAccentColor } from "./hooks/useAccentColor";
 import { useFolderDrop } from "./hooks/useFolderDrop";
-import { useTrayEvent } from "./hooks/useTrayEvent";
+import { useAppEvent } from "./hooks/useAppEvent";
 import { useWallpaper } from "./hooks/useWallpaper";
 import type { Course, OpenOptions } from "./types";
 
@@ -37,7 +37,7 @@ export default function App() {
 
   const dragging = useFolderDrop((path) => openCourse(path));
   // Gone to the tray: nothing keeps playing where the user can't see it.
-  useTrayEvent(TRAY_HIDDEN_EVENT, pauseAllMedia);
+  useAppEvent(TRAY_HIDDEN_EVENT, pauseAllMedia);
 
   return (
     <>
