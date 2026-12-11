@@ -21,7 +21,7 @@ El usuario elige el color de acento de la interfaz entre varios (hoy solo azul);
 - [ ] Prueba real: elegir cada color, ver botones, anillos de progreso, pestañas y barra del reproductor con el nuevo acento en claro y oscuro; reiniciar y el color se mantiene
 - [x] Código organizado: una responsabilidad por archivo, lógica pura separada de la integración, sin duplicación ni código muerto
 - [x] `npm run build` pasa
-- [ ] Commit: `feat(Interfaz): agrega paleta de color de acento y compacta el botón de agregar curso` (propuesto, pendiente del usuario)
+- [x] Commit: `feat(Interfaz): agrega paleta de color de acento y compacta el botón de agregar curso` (911bc05)
 
 **Cierre de Fase 7**
 
