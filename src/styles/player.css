@@ -431,6 +431,149 @@
   background: #fff;
 }
 
+/* Font and background bar over text lectures (right offset clears the page's scrollbar) */
+
+.reading-toolbar {
+  position: absolute;
+  top: 12px;
+  right: 24px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(8px);
+  box-shadow: var(--shadow);
+  opacity: 0.8;
+  transition: opacity var(--duration-base), box-shadow var(--duration-base);
+}
+
+.reading-toolbar:hover,
+.reading-toolbar:focus-within {
+  opacity: 1;
+  box-shadow: var(--shadow-hover);
+}
+
+.reading-toolbar__error {
+  position: absolute;
+  top: 60px;
+  right: 24px;
+  max-width: 320px;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 13px;
+}
+
+/* Font menu */
+
+.reading-font {
+  position: relative;
+}
+
+.reading-font__toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px 0 12px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background var(--duration-fast);
+}
+
+.reading-font__toggle:hover,
+.reading-font__toggle[aria-expanded="true"] {
+  background: var(--surface-alt);
+}
+
+.reading-font__chevron {
+  color: var(--muted);
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.reading-font__toggle[aria-expanded="true"] .reading-font__chevron {
+  transform: rotate(180deg);
+}
+
+.reading-font__menu {
+  min-width: 180px;
+}
+
+.reading-font__menu button {
+  font-size: 14px;
+}
+
+.reading-font__menu button[aria-checked="true"] {
+  color: var(--accent);
+}
+
+.reading-font__menu svg {
+  flex: none;
+  margin-left: auto;
+}
+
+/* Sun / moon / picture switch: the thumb slides to the active option */
+
+.reading-theme {
+  --option-size: 30px;
+  --option-gap: 2px;
+  position: relative;
+  display: flex;
+  gap: var(--option-gap);
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+}
+
+.reading-theme__thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: var(--option-size);
+  height: var(--option-size);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+  transform: translateX(calc(var(--active-index) * (var(--option-size) + var(--option-gap))));
+  transition: transform var(--duration-slow) var(--ease-spring);
+}
+
+.reading-theme__option {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--option-size);
+  height: var(--option-size);
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color var(--duration-base);
+}
+
+.reading-theme__option:hover {
+  color: var(--text);
+}
+
+.reading-theme__option.is-active {
+  color: #fff;
+}
+
+.reading-theme__option.is-active svg {
+  animation: icon-turn var(--duration-slow) var(--ease-spring);
+}
+
 /* Sidebar */
 
 .sidebar {
@@ -958,6 +1101,7 @@
 }
 
 .resource-preview__body {
+  position: relative;
   flex: 1;
   min-height: 0;
 }

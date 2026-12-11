@@ -6,6 +6,7 @@ import {
 } from "./subtitlePosition";
 import { DEFAULT_SIDEBAR_WIDTH } from "./sidebarWidth";
 import { findAccent, type AccentId } from "./accentPalette";
+import { findReadingFont, TEXT_THEMES, type ReadingFontId, type TextTheme } from "./readingStyle";
 
 export interface PlayerPreferences {
   autoplay: boolean;
@@ -159,5 +160,63 @@ export function saveAccent(accent: AccentId): void {
     localStorage.setItem(ACCENT_KEY, accent);
   } catch {
     // Storage unavailable: the color only lasts this session.
+  }
+}
+
+const TEXT_THEME_KEY = "pirate-course-tracker:text-theme";
+
+/** Light or dark the reader chose for text lectures, or null if they never chose (follow the system). */
+export function loadTextTheme(): TextTheme | null {
+  try {
+    const stored = localStorage.getItem(TEXT_THEME_KEY);
+    return TEXT_THEMES.find((theme) => theme === stored) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveTextTheme(theme: TextTheme): void {
+  try {
+    localStorage.setItem(TEXT_THEME_KEY, theme);
+  } catch {
+    // Storage unavailable: the theme only lasts this session.
+  }
+}
+
+const READING_FONT_KEY = "pirate-course-tracker:reading-font";
+
+/** Font the reader chose for text lectures; Segoe UI when none (or an unknown one) is stored. */
+export function loadReadingFont(): ReadingFontId {
+  try {
+    return findReadingFont(localStorage.getItem(READING_FONT_KEY)).id;
+  } catch {
+    return findReadingFont(null).id;
+  }
+}
+
+export function saveReadingFont(font: ReadingFontId): void {
+  try {
+    localStorage.setItem(READING_FONT_KEY, font);
+  } catch {
+    // Storage unavailable: the font only lasts this session.
+  }
+}
+
+const READING_BACKGROUND_KEY = "pirate-course-tracker:reading-background";
+
+/** Path of the image the reader chose as background for text lectures, if any. */
+export function loadReadingBackground(): string | null {
+  try {
+    return localStorage.getItem(READING_BACKGROUND_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function saveReadingBackground(path: string): void {
+  try {
+    localStorage.setItem(READING_BACKGROUND_KEY, path);
+  } catch {
+    // Storage unavailable: the image only lasts this session.
   }
 }

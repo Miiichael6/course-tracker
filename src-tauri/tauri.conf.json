@@ -12,6 +12,8 @@
   "app": {
     "windows": [
       {
+        "label": "main",
+        "create": false,
         "title": "Pirate Course Tracker",
         "width": 1400,
         "height": 860,

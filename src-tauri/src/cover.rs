@@ -1,5 +1,6 @@
 //! Course covers: the video the automatic cover frame comes from, and the user's own images,
 //! copied into the app data folder so they survive the original file being moved or deleted.
+//! The reading background of text lectures is copied the same way.
 
 use std::fs;
 use std::path::{Path, PathBuf};

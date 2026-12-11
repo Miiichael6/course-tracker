@@ -1,9 +1,7 @@
-import { useTextDocument } from "../../hooks/useTextDocument";
 import type { Lecture } from "../../types";
-import TextFrame from "./TextFrame";
+import ReadableText from "./ReadableText";
 
 /** Txt and markdown lectures. */
 export default function TextViewer({ lecture }: { lecture: Lecture }) {
-  const { page, error } = useTextDocument(lecture.path, lecture.ext);
-  return <TextFrame page={page} error={error} title={lecture.title} />;
+  return <ReadableText path={lecture.path} ext={lecture.ext} title={lecture.title} />;
 }

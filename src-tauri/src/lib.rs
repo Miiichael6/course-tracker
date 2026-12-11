@@ -9,7 +9,8 @@ use std::path::{Path, PathBuf};
 use scanner::Course;
 use history::RecentLecture;
 use store::{LibraryItem, Progress, RecentItem, Store};
-use tauri::{AppHandle, Manager, State};
+use tauri::webview::NewWindowResponse;
+use tauri::{AppHandle, Manager, State, WebviewWindow, WebviewWindowBuilder};
 use tauri_plugin_opener::OpenerExt;
 
 const MAX_TEXT_BYTES: u64 = 5 * 1024 * 1024;
@@ -29,6 +30,23 @@ fn allow_files(app: &AppHandle, dir: impl AsRef<Path>) -> Result<(), String> {
 
 fn covers_dir(app: &AppHandle) -> Result<PathBuf, String> {
     Ok(app.path().app_data_dir().map_err(|e| e.to_string())?.join("covers"))
+}
+
+fn backgrounds_dir(app: &AppHandle) -> Result<PathBuf, String> {
+    Ok(app.path().app_data_dir().map_err(|e| e.to_string())?.join("backgrounds"))
+}
+
+/// Name the reading background is copied under (one at a time, like a course's own cover).
+const READING_BACKGROUND: &str = "reading";
+
+/// Copies the user's image as the background of text lectures and returns where it was saved.
+#[tauri::command]
+fn set_reading_background(app: AppHandle, source: String) -> Result<String, String> {
+    let dir = backgrounds_dir(&app)?;
+    let saved = cover::save_custom(&dir, READING_BACKGROUND, Path::new(&source))?;
+    cover::remove_custom(&dir, READING_BACKGROUND, Some(&saved));
+    allow_files(&app, &dir)?;
+    Ok(saved.to_string_lossy().into_owned())
 }
 
 #[tauri::command]
@@ -143,6 +161,33 @@ fn round_corners(window: &tauri::WebviewWindow) {
     };
 }
 
+/// Links that ask for a new window (target="_blank" in lessons, markdown and html) open in the
+/// system browser instead of a bare webview window.
+fn open_in_browser(app: AppHandle) -> impl Fn(tauri::Url, tauri::webview::NewWindowFeatures) -> NewWindowResponse<tauri::Wry> {
+    move |url, _| {
+        if matches!(url.scheme(), "http" | "https" | "mailto") {
+            // Best effort: if no browser opens, the click just does nothing.
+            let _ = app.opener().open_url(url.as_str(), None::<&str>);
+        }
+        NewWindowResponse::Deny
+    }
+}
+
+/// The main window comes from tauri.conf.json (`create: false`) so it can get the link handler.
+fn create_main_window(app: &tauri::App) -> tauri::Result<WebviewWindow> {
+    let config = app
+        .config()
+        .app
+        .windows
+        .iter()
+        .find(|window| window.label == "main")
+        .cloned()
+        .expect("tauri.conf.json declares the main window");
+    WebviewWindowBuilder::from_config(app.handle(), &config)?
+        .on_new_window(open_in_browser(app.handle().clone()))
+        .build()
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -151,10 +196,13 @@ pub fn run() {
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
             app.manage(Store::load(dir.join("data.json")));
+            // The text lectures' background image is shown before any command runs.
+            allow_files(app.handle(), backgrounds_dir(app.handle())?)?;
+            let window = create_main_window(app)?;
             #[cfg(windows)]
-            if let Some(window) = app.get_webview_window("main") {
-                round_corners(&window);
-            }
+            round_corners(&window);
+            #[cfg(not(windows))]
+            let _ = window;
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -162,6 +210,7 @@ pub fn run() {
             get_library,
             remove_course,
             set_course_cover,
+            set_reading_background,
             set_course_favorite,
             get_progress,
             save_progress,

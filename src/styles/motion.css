@@ -21,6 +21,12 @@
   }
 }
 
+@keyframes icon-turn {
+  from {
+    transform: rotate(-90deg) scale(0.6);
+  }
+}
+
 @keyframes slide-in-right {
   from {
     opacity: 0;
@@ -227,6 +233,10 @@
 
 .resource-preview {
   animation: pop-in var(--duration-base) var(--ease-out);
+}
+
+.reading-toolbar {
+  animation: rise-in var(--duration-base) var(--ease-out);
 }
 
 .menu-list {

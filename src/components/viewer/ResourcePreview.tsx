@@ -1,11 +1,10 @@
 import { useEffect } from "react";
 import { fileUrl } from "../../api";
-import { useTextDocument } from "../../hooks/useTextDocument";
 import type { Resource } from "../../types";
 import type { PreviewKind } from "../../utils/fileKinds";
 import { formatBytes } from "../../utils/format";
 import Icon from "../Icon";
-import TextFrame from "./TextFrame";
+import ReadableText from "./ReadableText";
 
 interface Props {
   resource: Resource;
@@ -15,15 +14,10 @@ interface Props {
   onClose: () => void;
 }
 
-function TextPreview({ resource }: { resource: Resource }) {
-  const { page, error } = useTextDocument(resource.path, resource.ext);
-  return <TextFrame page={page} error={error} title={resource.name} />;
-}
-
 function PreviewBody({ resource, kind }: { resource: Resource; kind: PreviewKind }) {
   if (kind === "image") return <img className="resource-preview__image" src={fileUrl(resource.path)} alt={resource.name} />;
   if (kind === "pdf") return <iframe className="frame-viewer" src={fileUrl(resource.path)} title={resource.name} />;
-  return <TextPreview resource={resource} />;
+  return <ReadableText path={resource.path} ext={resource.ext} title={resource.name} />;
 }
 
 /** Modal with an image, text/code or pdf resource; Escape or the backdrop closes it. */
