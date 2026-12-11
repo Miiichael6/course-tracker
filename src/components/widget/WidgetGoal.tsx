@@ -1,0 +1,33 @@
+import type { GoalSummary } from "../../types";
+import { formatGoalAmount } from "../../utils/dailyGoal";
+import ProgressRing from "../ProgressRing";
+
+const RING_SIZE = 40;
+
+const streakLabel = (days: number) => (days === 1 ? "día" : "días");
+
+/** The streak and today's goal ring, the widget's top row. */
+export default function WidgetGoal({ summary }: { summary: GoalSummary }) {
+  if (!summary.hasCourses) {
+    return <p className="widget__hint">Elige en la app los cursos de tu meta diaria para empezar la racha.</p>;
+  }
+  const met = summary.done >= summary.goal;
+  const fraction = summary.goal > 0 ? summary.done / summary.goal : 0;
+
+  return (
+    <div className="widget__goal">
+      <span className={`widget__streak ${summary.streak > 0 ? "is-active" : ""}`}>
+        <span aria-hidden="true">🔥</span>
+        <strong>{summary.streak}</strong>
+        <span>{streakLabel(summary.streak)}</span>
+      </span>
+      <span className={`widget__today ${met ? "is-met" : ""}`}>
+        <span className="widget__today-text">
+          <strong>{met ? "¡Meta cumplida!" : `${summary.done} de ${formatGoalAmount(summary.unit, summary.goal)}`}</strong>
+          <span>hoy</span>
+        </span>
+        <ProgressRing value={fraction} size={RING_SIZE} done={met} />
+      </span>
+    </div>
+  );
+}

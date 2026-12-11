@@ -38,6 +38,8 @@ Documento fuente: [../docs/concepto.md](../docs/concepto.md)
 - [x] **D6** ¿La meta diaria se mide en **minutos** de estudio o en **número de clases**? → **Número de clases** (2026-12-10); el tiempo real se sigue registrando para el mapa y el resumen de la 10
 - [x] **D7** ¿La app debe vivir en la **bandeja del sistema** (cerrar la ventana la oculta) e **iniciar con Windows**? → **Bandeja sí, activada por defecto; autoarranque opcional y desactivado por defecto** (2026-12-10)
 - [x] **D8** ¿A qué hora por defecto llega el recordatorio diario? → **19:00, editable** (2026-12-10)
+- [ ] **D9** ¿Dónde va el interruptor "Voz clara"? (a) **botón propio en la barra de controles**, junto a subtítulos/ajustes, como el de modo cine (recomendado: un clic y estable) o (b) dentro del menú de ajustes (engranaje) de Video.js, que es interno del paquete y más frágil. Afecta a 13 y 14
+- [ ] **D10** Tras usar "Voz clara" (13), ¿hace falta además quitar el ruido de fondo con RNNoise (14)? Se responde después de probar la 13. Bloquea 14
 
 ## Tablero
 
@@ -54,6 +56,9 @@ Documento fuente: [../docs/concepto.md](../docs/concepto.md)
 | 09 | [Registro de estudio, meta diaria y racha](done/09_meta_diaria_y_racha.md) | 8 Motivación | 08 | ✅ Terminada |
 | 10 | [Continuar en un clic, celebraciones y mapa de estudio](done/10_continuar_y_celebraciones.md) | 8 Motivación | 09 | ✅ Terminada |
 | 11 | [Bandeja del sistema y recordatorios](done/11_bandeja_y_recordatorios.md) | 8 Motivación | 09 | ✅ Terminada |
+| 12 | [Widget de escritorio](done/12_widget_escritorio.md) | 8 Motivación | 11 | ✅ Terminada |
+| 13 | [Voz clara: realce de voz en el reproductor](pending/13_voz_clara.md) | 9 Reproductor avanzado | 12 | ⬜ Pendiente |
+| 14 | [Supresión de ruido con RNNoise (opcional)](pending/14_supresion_ruido.md) | 9 Reproductor avanzado | 13 | ⛔ Bloqueada (D10) |
 
 ## Cobertura del documento fuente
 
@@ -83,6 +88,9 @@ Documento fuente: [../docs/concepto.md](../docs/concepto.md)
 | Pedido 2026-12-10 (procrastinación): continuar en un clic y "solo 5 minutos" | 10 |
 | Pedido 2026-12-10 (procrastinación): celebraciones, mapa anual y resumen semanal | 10 |
 | Pedido 2026-12-10 (procrastinación): recordatorios, bandeja y cursos abandonados | 11 |
+| Pedido 2026-12-10: widget en el escritorio (racha, meta, continuar) | 12 |
+| Pedido 2026-12-11: mejora de voces (paso alto, realce, compresor) | 13 |
+| Pedido 2026-12-11: mejora de voces, fase 2 (supresión de ruido) | 14 |
 
 ## Diagrama de dependencias
 
@@ -90,9 +98,11 @@ Documento fuente: [../docs/concepto.md](../docs/concepto.md)
 01 → 02 → 03 ─┬→ 04 ─┬→ 06
               └→ 05 ─┘
 02 → 07 → 08 → 09 ─┬→ 10
-                   └→ 11
+                   └→ 11 → 12 → 13 → 14
 ```
 
 08 depende de 07 solo porque las dos tocan `Library.tsx` y la barra de la biblioteca; así no chocan.
 
-09 depende de 08 solo para partir de su rama (también toca la `.appbar`). 10 y 11 dependen de 09 porque usan su registro de estudio; entre ellas son independientes.
+09 depende de 08 solo para partir de su rama (también toca la `.appbar`). 10 y 11 dependen de 09 porque usan su registro de estudio; entre ellas son independientes. 12 depende de 11 porque usa su bandeja y sus ajustes en segundo plano.
+
+13 depende de 12 solo para partir de su rama, que además lleva sin commitear las notas MD, las marcas de tiempo y los botones ±10 s del reproductor, que la 13 toca. 14 amplía la cadena de audio de la 13.

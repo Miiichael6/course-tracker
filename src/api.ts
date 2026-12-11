@@ -1,11 +1,22 @@
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
-import type { BackgroundSettings, Course, LibraryItem, Progress, RecentItem, RecentLecture, StudyDay } from "./types";
+import type {
+  BackgroundSettings,
+  Course,
+  GoalSummary,
+  LibraryItem,
+  Progress,
+  RecentItem,
+  RecentLecture,
+  StudyDay,
+} from "./types";
 import type { DailyGoal } from "./utils/dailyGoal";
 
 /** Sent by the tray's "Continuar estudiando" (src-tauri/src/tray.rs). */
 export const TRAY_CONTINUE_EVENT = "tray://continue-studying";
 /** Sent when closing the window hides it in the tray. */
 export const TRAY_HIDDEN_EVENT = "tray://hidden";
+/** Sent to the desktop widget when study, progress or the goal change (src-tauri/src/widget.rs). */
+export const WIDGET_REFRESH_EVENT = "widget://refresh";
 
 export const api = {
   openCourse: (path: string) => invoke<Course>("open_course", { path }),
@@ -25,6 +36,10 @@ export const api = {
   getBackgroundSettings: () => invoke<BackgroundSettings>("get_background_settings"),
   setBackgroundSettings: (settings: BackgroundSettings) => invoke<void>("set_background_settings", { settings }),
   launchedMinimized: () => invoke<boolean>("launched_minimized"),
+  getGoalSummary: () => invoke<GoalSummary>("get_goal_summary"),
+  saveWidgetPosition: (x: number, y: number) => invoke<void>("save_widget_position", { x, y }),
+  continueStudying: () => invoke<void>("continue_studying"),
+  hideWidget: () => invoke<void>("hide_widget"),
   readTextFile: (path: string) => invoke<string>("read_text_file", { path }),
   readSubtitle: (path: string) => invoke<string>("read_subtitle", { path }),
   openExternal: (path: string) => invoke<void>("open_external", { path }),

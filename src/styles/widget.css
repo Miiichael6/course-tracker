@@ -1,0 +1,145 @@
+/* The desktop widget's window (src-tauri/src/widget.rs) is transparent: only the card shows. */
+html.is-widget,
+html.is-widget body {
+  background: transparent;
+  overflow: hidden;
+}
+
+/* Room around the card for its shadow, inside the window. */
+.widget {
+  --widget-gap: 6px;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  height: calc(100% - 2 * var(--widget-gap));
+  margin: var(--widget-gap);
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 0 0, color-mix(in srgb, var(--accent) 18%, transparent), transparent 60%),
+    color-mix(in srgb, var(--surface) 90%, transparent);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.18);
+  color: var(--text);
+  user-select: none;
+  cursor: default;
+}
+
+.widget__close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 22px;
+  height: 22px;
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.widget:hover .widget__close,
+.widget__close:focus-visible {
+  opacity: 1;
+}
+
+.widget__goal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-right: 18px;
+}
+
+.widget__streak {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.widget__streak strong {
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1;
+  color: var(--text);
+}
+
+.widget__streak:not(.is-active) > span:first-child {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
+.widget__today {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.widget__today-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 12px;
+  line-height: 1.25;
+  color: var(--muted);
+}
+
+.widget__today-text strong {
+  font-size: 13px;
+  color: var(--text);
+}
+
+.widget__today.is-met .widget__today-text strong {
+  color: var(--success);
+}
+
+.widget__hint {
+  margin: 0;
+  padding-right: 18px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.widget__continue {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.widget__lecture {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.widget__eyebrow,
+.widget__title,
+.widget__meta {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.widget__eyebrow {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+}
+
+.widget__title {
+  font-size: 14px;
+}
+
+.widget__meta {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.widget__button {
+  flex: none;
+}

@@ -8,6 +8,8 @@ mod scanner;
 mod store;
 mod study_log;
 mod tray;
+mod widget;
+mod widget_position;
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -81,7 +83,9 @@ fn get_library(app: AppHandle, store: State<Store>) -> Result<Vec<LibraryItem>, 
 #[tauri::command]
 fn remove_course(app: AppHandle, store: State<Store>, id: String) -> Result<(), String> {
     cover::remove_custom(&covers_dir(&app)?, &id, None);
-    store.remove(&id)
+    store.remove(&id)?;
+    widget::notify_changed(&app);
+    Ok(())
 }
 
 /// Sets the user's own cover image, or goes back to the automatic one with None.
@@ -103,14 +107,18 @@ fn get_progress(store: State<Store>, id: String) -> Progress {
     store.progress(&id)
 }
 
+/// Doesn't refresh the widget: the player saves every few seconds, and finished lectures already
+/// reach it through `record_study`.
 #[tauri::command]
 fn save_progress(store: State<Store>, id: String, progress: Progress) -> Result<(), String> {
     store.save_progress(&id, progress)
 }
 
 #[tauri::command]
-fn record_watched(store: State<Store>, lecture: RecentLecture) -> Result<(), String> {
-    store.record_watched(lecture)
+fn record_watched(app: AppHandle, store: State<Store>, lecture: RecentLecture) -> Result<(), String> {
+    store.record_watched(lecture)?;
+    widget::notify_changed(&app);
+    Ok(())
 }
 
 #[tauri::command]
@@ -121,13 +129,16 @@ fn get_recent(store: State<Store>) -> Vec<RecentItem> {
 /// `date` is the frontend's local day ("AAAA-MM-DD"), so days split at the user's midnight.
 #[tauri::command]
 fn record_study(
+    app: AppHandle,
     store: State<Store>,
     date: String,
     course_id: String,
     seconds: u64,
     lectures_completed: u32,
 ) -> Result<(), String> {
-    store.record_study(StudyBatch { date: &date, course_id: &course_id, seconds, lectures_completed })
+    store.record_study(StudyBatch { date: &date, course_id: &course_id, seconds, lectures_completed })?;
+    widget::notify_changed(&app);
+    Ok(())
 }
 
 #[tauri::command]
@@ -230,12 +241,16 @@ pub fn run() {
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
             Some(vec![background::MINIMIZED_ARG]),
         ))
-        .on_window_event(tray::hide_on_close)
+        .on_window_event(|window, event| {
+            tray::hide_on_close(window, event);
+            widget::on_window_event(window, event);
+        })
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
             app.manage(Store::load(dir.join("data.json")));
             tray::create(app)?;
             reminder_service::start(app.handle().clone());
+            widget::restore(app.handle())?;
             // The text lectures' background image is shown before any command runs.
             allow_files(app.handle(), backgrounds_dir(app.handle())?)?;
             let window = create_main_window(app)?;
@@ -263,6 +278,10 @@ pub fn run() {
             background::get_background_settings,
             background::set_background_settings,
             background::launched_minimized,
+            widget::get_goal_summary,
+            widget::save_widget_position,
+            widget::continue_studying,
+            widget::hide_widget,
             read_text_file,
             read_subtitle,
             open_external,

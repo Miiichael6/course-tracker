@@ -4,6 +4,7 @@ import { isMediaLecture } from "../../utils/course";
 import FrameViewer from "./FrameViewer";
 import HtmlViewer from "./HtmlViewer";
 import MediaPlayer from "./MediaPlayer";
+import type { NoteOverlayProps } from "./NoteOverlay";
 import TextViewer from "./TextViewer";
 
 interface Props {
@@ -18,6 +19,8 @@ interface Props {
   onRateChange: (rate: number) => void;
   onPlayingChange: (playing: boolean) => void;
   theater?: { active: boolean; onToggle: () => void };
+  /** The lecture's note, editable from a panel over the video (videos only). */
+  note?: NoteOverlayProps;
 }
 
 /** Picks the viewer for the lecture's kind. Documents count as completed once opened. */

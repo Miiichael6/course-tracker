@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Lecture, Progress, Resource } from "../../types";
 import { courseStats, lecturesWithNotes, type LectureEntry } from "../../utils/course";
 import { loadLectureTab, saveLectureTab, LECTURE_TABS, type LectureTab } from "../../utils/preferences";
+import Icon from "../Icon";
 import NotesTab from "./NotesTab";
 import OverviewTab from "./OverviewTab";
 import ResourcesTab from "./ResourcesTab";
@@ -22,6 +23,7 @@ interface Props {
   onReveal: (path: string) => void;
   onNoteChange: (text: string) => void;
   onSelectLecture: (lecture: Lecture) => void;
+  onSelectLectureAt: (lecture: Lecture, seconds: number) => void;
 }
 
 /** Overview, transcript, resources and notes under the viewer; the chosen tab is remembered across lectures and restarts. */
@@ -33,6 +35,7 @@ export default function LectureTabs({
   onReveal,
   onNoteChange,
   onSelectLecture,
+  onSelectLectureAt,
 }: Props) {
   const [selected, setSelected] = useState(loadLectureTab);
   const stats = useMemo(() => courseStats(entries, progress), [entries, progress]);
@@ -72,6 +75,7 @@ export default function LectureTabs({
         allNotes={allNotes}
         onChange={onNoteChange}
         onSelect={onSelectLecture}
+        onSelectAt={onSelectLectureAt}
       />
     ),
   };
@@ -89,6 +93,7 @@ export default function LectureTabs({
             className={`tab-strip__tab ${tab === active ? "is-selected" : ""}`}
             onClick={() => setSelected(tab)}
           >
+            {tab === "notes" && <Icon name="note" size={16} />}
             {TAB_LABELS[tab]}
             {counts[tab] > 0 && <span className="tab-strip__count">{counts[tab]}</span>}
           </button>

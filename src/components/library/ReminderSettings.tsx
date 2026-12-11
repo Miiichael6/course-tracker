@@ -1,7 +1,7 @@
 import { useBackgroundSettings } from "../../hooks/useBackgroundSettings";
 import type { BackgroundSettings } from "../../types";
 
-type Toggle = keyof Pick<BackgroundSettings, "enabled" | "closeToTray" | "startWithWindows">;
+type Toggle = keyof Pick<BackgroundSettings, "enabled" | "closeToTray" | "startWithWindows" | "showWidget">;
 
 interface SwitchRowProps {
   label: string;
@@ -22,14 +22,14 @@ function SwitchRow({ label, hint, checked, onChange }: SwitchRowProps) {
   );
 }
 
-/** Daily reminder, tray and startup options, under the goal settings. */
+/** Daily reminder, tray, desktop widget and startup options, under the goal settings. */
 export default function ReminderSettings() {
   const { settings, error, update } = useBackgroundSettings();
   if (!settings) return error ? <p className="reminder-settings__error">{error}</p> : null;
   const toggle = (key: Toggle) => (checked: boolean) => update({ [key]: checked });
 
   return (
-    <section className="reminder-settings" aria-label="Recordatorio y bandeja">
+    <section className="reminder-settings" aria-label="Recordatorio, bandeja y widget">
       <SwitchRow
         label="Recordatorio diario"
         hint="Un aviso al día si aún no cumpliste la meta"
@@ -53,6 +53,12 @@ export default function ReminderSettings() {
         hint="La app sigue en la bandeja para poder recordarte; «Salir» en su menú la cierra"
         checked={settings.closeToTray}
         onChange={toggle("closeToTray")}
+      />
+      <SwitchRow
+        label="Widget en el escritorio"
+        hint="Racha, meta de hoy y la clase para continuar, sobre tu fondo de pantalla"
+        checked={settings.showWidget}
+        onChange={toggle("showWidget")}
       />
       <SwitchRow label="Iniciar con Windows" checked={settings.startWithWindows} onChange={toggle("startWithWindows")} />
       {error && <p className="reminder-settings__error">{error}</p>}

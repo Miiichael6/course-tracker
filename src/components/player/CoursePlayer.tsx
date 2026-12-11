@@ -104,6 +104,15 @@ export default function CoursePlayer({ course, options, onBack }: Props) {
     setCurrentId(lecture.id);
   }, []);
 
+  /** Opens a lecture at a moment of its note: the saved position is where its player resumes. */
+  const goToAt = useCallback(
+    (lecture: Lecture, seconds: number) => {
+      setPosition(lecture.id, seconds);
+      goTo(lecture);
+    },
+    [setPosition, goTo],
+  );
+
   const playNextUp = useCallback(() => nextUp && goTo(nextUp), [nextUp, goTo]);
 
   /** Previews what the app can show; anything else opens with the system. */
@@ -168,6 +177,15 @@ export default function CoursePlayer({ course, options, onBack }: Props) {
                 onRateChange={(playbackRate) => updatePreferences({ playbackRate })}
                 onPlayingChange={(playing) => setPlayingId(playing ? current.lecture.id : null)}
                 theater={canTheater ? { active: inTheater, onToggle: toggleTheater } : undefined}
+                note={
+                  current.lecture.kind === "video"
+                    ? {
+                        title: `Clase ${current.lecture.index}. ${current.lecture.title}`,
+                        text: progress.notes[current.lecture.id] ?? "",
+                        onChange: (text) => setNote(current.lecture.id, text),
+                      }
+                    : undefined
+                }
               />
               {nextUp && (
                 <NextUpOverlay
@@ -213,6 +231,7 @@ export default function CoursePlayer({ course, options, onBack }: Props) {
               onReveal={revealInFolder}
               onNoteChange={(text) => setNote(current.lecture.id, text)}
               onSelectLecture={goTo}
+              onSelectLectureAt={goToAt}
             />
           </>
         ) : (

@@ -1,5 +1,11 @@
+import { seekActiveMedia } from "../../hooks/useActiveMedia";
+import { useNoteFormat } from "../../hooks/useNoteFormat";
 import type { Lecture } from "../../types";
 import type { NoteEntry } from "../../utils/course";
+import { renderNoteMarkdown } from "../../utils/noteMarkdown";
+import { noteMoments } from "../../utils/timestamps";
+import Icon from "../Icon";
+import NoteEditor from "../notes/NoteEditor";
 
 interface Props {
   lecture: Lecture;
@@ -7,22 +13,35 @@ interface Props {
   allNotes: NoteEntry[];
   onChange: (text: string) => void;
   onSelect: (lecture: Lecture) => void;
+  /** Opens a lecture at a moment of its note. */
+  onSelectAt: (lecture: Lecture, seconds: number) => void;
 }
 
+/** How many marks a card shows before "+N". */
+const CARD_MOMENTS = 8;
+
 /** The current lecture's note, saved as it's typed, and every note of the course. */
-export default function NotesTab({ lecture, note, allNotes, onChange, onSelect }: Props) {
+export default function NotesTab({ lecture, note, allNotes, onChange, onSelect, onSelectAt }: Props) {
+  const { format } = useNoteFormat();
+
+  const jumpTo = (target: Lecture, seconds: number) => {
+    // The open lecture just moves its player; another one opens there.
+    if (target.id === lecture.id && seekActiveMedia(seconds)) return;
+    onSelectAt(target, seconds);
+  };
+
   return (
     <div className="notes-tab">
       <section>
-        <h3 className="tab-heading">
-          Nota de la clase {lecture.index}. {lecture.title}
-        </h3>
-        <textarea
-          className="notes-tab__editor"
-          value={note}
-          onChange={(event) => onChange(event.target.value)}
-          placeholder="Escribe aquí tus apuntes de esta clase. Se guardan solos."
-          rows={6}
+        <NoteEditor
+          note={note}
+          onChange={onChange}
+          heading={
+            <h3 className="tab-heading notes-tab__title">
+              <Icon name="note" size={18} />
+              Nota de la clase {lecture.index}. {lecture.title}
+            </h3>
+          }
         />
       </section>
 
@@ -32,19 +51,49 @@ export default function NotesTab({ lecture, note, allNotes, onChange, onSelect }
           <p className="muted">Aún no has escrito ninguna nota.</p>
         ) : (
           <ul className="notes-tab__list">
-            {allNotes.map((entry) => (
-              <li key={entry.lecture.id}>
+            {allNotes.map((entry) => {
+              const moments = noteMoments(entry.note);
+              return (
+              <li key={entry.lecture.id} className="notes-tab__item">
                 <button
                   className={`note-card ${entry.lecture.id === lecture.id ? "note-card--current" : ""}`}
                   onClick={() => onSelect(entry.lecture)}
                 >
                   <span className="note-card__where muted">
+                    <Icon name="note" size={13} />
                     Sección {entry.section.index} · Clase {entry.lecture.index}. {entry.lecture.title}
                   </span>
-                  <span className="note-card__text">{entry.note}</span>
+                  {format === "md" ? (
+                    <span
+                      className="note-card__text note-card__text--md note-markdown"
+                      dangerouslySetInnerHTML={{ __html: renderNoteMarkdown(entry.note, { interactive: false }) }}
+                    />
+                  ) : (
+                    <span className="note-card__text">{entry.note}</span>
+                  )}
                 </button>
+                {moments.length > 0 && (
+                  <div className="note-card__moments" aria-label="Momentos de la nota">
+                    {moments.slice(0, CARD_MOMENTS).map((moment, index) => (
+                      <button
+                        key={`${moment.seconds}-${index}`}
+                        type="button"
+                        className="note-time"
+                        onClick={() => jumpTo(entry.lecture, moment.seconds)}
+                        title={moment.text ? `Ir a ${moment.label}: ${moment.text}` : `Ir a ${moment.label}`}
+                      >
+                        <Icon name="clock" size={11} />
+                        {moment.label}
+                      </button>
+                    ))}
+                    {moments.length > CARD_MOMENTS && (
+                      <span className="note-card__more muted">+{moments.length - CARD_MOMENTS}</span>
+                    )}
+                  </div>
+                )}
               </li>
-            ))}
+              );
+            })}
           </ul>
         )}
       </section>

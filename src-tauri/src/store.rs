@@ -5,13 +5,14 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use chrono::NaiveDateTime;
+use chrono::{NaiveDate, NaiveDateTime};
 
-use crate::daily_goal::{date_key, DailyGoal};
+use crate::daily_goal::{date_key, goal_summary, DailyGoal, GoalSummary};
 use crate::history::{push_recent, RecentLecture};
 use crate::reminder::{due_reminder, is_valid_time, ReminderInputs, ReminderMessage, ReminderSettings};
 use crate::scanner::Course;
 use crate::study_log::{add_study, forget_course, StudyBatch, StudyDay};
+use crate::widget_position::{Point, WidgetSettings};
 
 #[derive(Serialize, Deserialize, Default, Clone)]
 #[serde(rename_all = "camelCase", default)]
@@ -77,6 +78,7 @@ struct Data {
     reminder: ReminderSettings,
     /// Local day ("AAAA-MM-DD") the last reminder went out.
     reminder_sent_on: Option<String>,
+    widget: WidgetSettings,
 }
 
 pub struct Store {
@@ -103,6 +105,14 @@ fn forget_reclassified(data: &mut Data, course: &Course) {
         }
     }
     data.recent.retain(|r| r.course_id != course.id || !stale(&r.lecture_id));
+}
+
+/// The daily goal with only the courses still in the library; a removed one just drops out.
+fn tracked_goal(data: &Data) -> Option<DailyGoal> {
+    data.daily_goal.as_ref().map(|goal| DailyGoal {
+        course_ids: goal.course_ids.iter().filter(|id| data.library.iter().any(|e| &e.id == *id)).cloned().collect(),
+        ..goal.clone()
+    })
 }
 
 impl Store {
@@ -268,10 +278,7 @@ impl Store {
     /// The reminder due at `now` (local time), counting only the goal's courses still in the library.
     pub fn due_reminder(&self, now: NaiveDateTime) -> Option<ReminderMessage> {
         let data = self.data.lock().unwrap();
-        let goal = data.daily_goal.as_ref().map(|goal| DailyGoal {
-            course_ids: goal.course_ids.iter().filter(|id| data.library.iter().any(|e| &e.id == *id)).cloned().collect(),
-            ..goal.clone()
-        });
+        let goal = tracked_goal(&data);
         let inputs = ReminderInputs {
             settings: &data.reminder,
             last_sent: data.reminder_sent_on.as_deref(),
@@ -279,6 +286,28 @@ impl Store {
             log: &data.study,
         };
         due_reminder(now, &inputs)
+    }
+
+    /// Today's goal and streak, counting only the goal's courses still in the library.
+    pub fn goal_summary(&self, today: NaiveDate) -> GoalSummary {
+        let data = self.data.lock().unwrap();
+        goal_summary(&data.study, tracked_goal(&data).as_ref(), today)
+    }
+
+    pub fn widget_settings(&self) -> WidgetSettings {
+        self.data.lock().unwrap().widget
+    }
+
+    pub fn set_widget_visible(&self, visible: bool) -> Result<(), String> {
+        let mut data = self.data.lock().unwrap();
+        data.widget.visible = visible;
+        self.persist(&data)
+    }
+
+    pub fn set_widget_position(&self, position: Point) -> Result<(), String> {
+        let mut data = self.data.lock().unwrap();
+        data.widget.position = Some(position);
+        self.persist(&data)
     }
 
     pub fn mark_reminder_sent(&self, now: NaiveDateTime) -> Result<(), String> {
