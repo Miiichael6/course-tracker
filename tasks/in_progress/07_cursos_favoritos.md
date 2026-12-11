@@ -23,7 +23,7 @@ El usuario puede marcar y desmarcar cursos como favoritos desde su tarjeta, la m
 - [ ] Prueba real: marcar 2 cursos, reiniciar la app, siguen marcados y se ven donde dice D4; desmarcar uno y desaparece del filtro
 - [x] Código organizado: una responsabilidad por archivo, lógica pura separada de la integración, sin duplicación ni código muerto
 - [x] `cargo test`, `npm run build` pasan
-- [ ] Commit: `feat(Biblioteca): agrega cursos favoritos` (propuesto, pendiente del usuario)
+- [x] Commit: `feat(Biblioteca): agrega cursos favoritos` (774a383)
 
 ## Criterios de aceptación
 - [ ] La estrella de la tarjeta alterna favorito y se ve el estado sin recargar a mano
