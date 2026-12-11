@@ -87,6 +87,19 @@ export function useCourseProgress(courseId: string) {
     [update],
   );
 
+  /** Marks or unmarks several lectures at once (a whole section), in one change. */
+  const setManyComplete = useCallback(
+    (lectureIds: string[], complete: boolean) =>
+      update((current) => {
+        const targets = new Set(lectureIds);
+        const completed = complete
+          ? [...current.completed, ...lectureIds.filter((id) => !current.completed.includes(id))]
+          : current.completed.filter((id) => !targets.has(id));
+        return completed.length === current.completed.length ? current : { ...current, completed };
+      }),
+    [update],
+  );
+
   const toggleComplete = useCallback(
     (lectureId: string) => setComplete(lectureId, !latest.current?.completed.includes(lectureId)),
     [setComplete],
@@ -124,6 +137,7 @@ export function useCourseProgress(courseId: string) {
     progress,
     error,
     setComplete,
+    setManyComplete,
     toggleComplete,
     setLastLecture,
     setDuration,

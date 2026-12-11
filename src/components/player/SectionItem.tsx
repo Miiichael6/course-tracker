@@ -25,6 +25,8 @@ interface Props {
   onOpenResource: (resource: Resource) => void;
   /** Right-click on a lecture. */
   onLectureMenu: (lecture: Lecture, event: React.MouseEvent) => void;
+  /** Right-click on the section header. */
+  onSectionMenu: (section: Section, event: React.MouseEvent) => void;
 }
 
 export default function SectionItem({
@@ -38,6 +40,7 @@ export default function SectionItem({
   onToggleComplete,
   onOpenResource,
   onLectureMenu,
+  onSectionMenu,
 }: Props) {
   const containsCurrent = section.lectures.some((lecture) => lecture.id === currentId);
   const [open, setOpen] = useState(containsCurrent);
@@ -65,7 +68,12 @@ export default function SectionItem({
 
   return (
     <section className="section-item">
-      <button className="section-item__header" onClick={() => setOpen(!expanded)} aria-expanded={expanded}>
+      <button
+        className="section-item__header"
+        onClick={() => setOpen(!expanded)}
+        onContextMenu={(event) => onSectionMenu(section, event)}
+        aria-expanded={expanded}
+      >
         <ProgressRing
           value={stats.total > 0 ? stats.done / stats.total : 0}
           size={SECTION_RING_SIZE}

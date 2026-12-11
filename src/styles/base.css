@@ -267,6 +267,12 @@ button {
   transform-origin: top left;
 }
 
+.context-menu__separator {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--border);
+}
+
 .menu-list button:disabled {
   color: var(--muted);
   cursor: default;

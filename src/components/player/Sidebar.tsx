@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { Course, Lecture, Progress, Resource } from "../../types";
+import type { Course, Lecture, Progress, Resource, Section } from "../../types";
 import { filterSections, lectureExtensions, sectionStats } from "../../utils/course";
 import Icon from "../Icon";
 import LectureContextMenu, { type LectureMenuTarget } from "./LectureContextMenu";
+import SectionContextMenu, { type SectionMenuTarget } from "./SectionContextMenu";
 import SectionItem from "./SectionItem";
 
 interface Props {
@@ -12,6 +13,8 @@ interface Props {
   currentId: string | null;
   onSelect: (lecture: Lecture) => void;
   onToggleComplete: (lecture: Lecture) => void;
+  /** Marks or unmarks several lectures at once. */
+  onSetComplete: (lectureIds: string[], complete: boolean) => void;
   onOpenResource: (resource: Resource) => void;
   /** Shows a file in the system file explorer. */
   onReveal: (path: string) => void;
@@ -25,6 +28,7 @@ export default function Sidebar({
   currentId,
   onSelect,
   onToggleComplete,
+  onSetComplete,
   onOpenResource,
   onReveal,
   onClose,
@@ -32,13 +36,33 @@ export default function Sidebar({
   const [query, setQuery] = useState("");
   const [extension, setExtension] = useState<string | null>(null);
   const [menu, setMenu] = useState<LectureMenuTarget | null>(null);
+  const [sectionMenu, setSectionMenu] = useState<SectionMenuTarget | null>(null);
   const closeMenu = useCallback(() => setMenu(null), []);
-  const openMenu = useCallback(
-    (lecture: Lecture, event: React.MouseEvent) => {
-      event.preventDefault();
-      setMenu({ lecture, x: event.clientX, y: event.clientY });
+  const closeSectionMenu = useCallback(() => setSectionMenu(null), []);
+  const openMenu = useCallback((lecture: Lecture, event: React.MouseEvent) => {
+    event.preventDefault();
+    setSectionMenu(null);
+    setMenu({ lecture, x: event.clientX, y: event.clientY });
+  }, []);
+  const openSectionMenu = useCallback((section: Section, event: React.MouseEvent) => {
+    event.preventDefault();
+    setMenu(null);
+    setSectionMenu({ section, x: event.clientX, y: event.clientY });
+  }, []);
+
+  /** Ids of every lecture in study order, up to and including the one where `isLast` holds. */
+  const idsUpTo = useCallback(
+    (isLast: (lecture: Lecture, section: Section) => boolean) => {
+      const ids: string[] = [];
+      for (const section of course.sections) {
+        for (const lecture of section.lectures) {
+          ids.push(lecture.id);
+          if (isLast(lecture, section)) return ids;
+        }
+      }
+      return ids;
     },
-    [],
+    [course.sections],
   );
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -111,6 +135,7 @@ export default function Sidebar({
             onToggleComplete={onToggleComplete}
             onOpenResource={onOpenResource}
             onLectureMenu={openMenu}
+            onSectionMenu={openSectionMenu}
           />
         ))}
         {sections.length === 0 && <p className="sidebar__empty muted">
@@ -119,7 +144,38 @@ export default function Sidebar({
             {extension && <> en archivos .{extension}</>}.
           </p>}
       </div>
-      {menu && <LectureContextMenu target={menu} onReveal={onReveal} onClose={closeMenu} />}
+      {menu && (
+        <LectureContextMenu
+          target={menu}
+          completed={completed.has(menu.lecture.id)}
+          onToggleComplete={onToggleComplete}
+          onCompleteUpTo={(lecture) => onSetComplete(idsUpTo((l) => l.id === lecture.id), true)}
+          onReveal={onReveal}
+          onClose={closeMenu}
+        />
+      )}
+      {sectionMenu && (
+        <SectionContextMenu
+          target={sectionMenu}
+          completed={completed}
+          folder={sectionFolder(course, sectionMenu.section)}
+          onSelect={onSelect}
+          onSetComplete={(lectures, complete) => onSetComplete(lectures.map((l) => l.id), complete)}
+          onCompleteUpTo={(section) => {
+            const last = section.lectures[section.lectures.length - 1];
+            if (last) onSetComplete(idsUpTo((l) => l.id === last.id), true);
+          }}
+          onReveal={onReveal}
+          onClose={closeSectionMenu}
+        />
+      )}
     </aside>
   );
+}
+
+/** The section's folder on disk; the loose lectures at the top ("General") live in the course folder. */
+function sectionFolder(course: Course, section: Section): string {
+  if (section.id === "__root__") return course.root;
+  const separator = course.root.includes("\\") ? "\\" : "/";
+  return [course.root.replace(/[\\/]+$/, ""), ...section.id.split("/")].join(separator);
 }

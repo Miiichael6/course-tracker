@@ -30,7 +30,7 @@ interface Props {
 }
 
 export default function CoursePlayer({ course, startLectureId, onBack }: Props) {
-  const { progress, error, setComplete, toggleComplete, setLastLecture, setDuration, setPosition, setNote, positionOf } =
+  const { progress, error, setComplete, setManyComplete, toggleComplete, setLastLecture, setDuration, setPosition, setNote, positionOf } =
     useCourseProgress(course.id);
   const { error: fileError, openExternal, revealInFolder } = useFileActions();
   const { preferences, updatePreferences } = usePlayerPreferences();
@@ -163,6 +163,7 @@ export default function CoursePlayer({ course, startLectureId, onBack }: Props) 
                   currentId={currentId}
                   onSelect={goTo}
                   onToggleComplete={(lecture) => toggleComplete(lecture.id)}
+                  onSetComplete={setManyComplete}
                   onOpenResource={openResource}
                   onReveal={revealInFolder}
                 />
@@ -207,6 +208,7 @@ export default function CoursePlayer({ course, startLectureId, onBack }: Props) 
             currentId={currentId}
             onSelect={goTo}
             onToggleComplete={(lecture) => toggleComplete(lecture.id)}
+                  onSetComplete={setManyComplete}
             onOpenResource={openResource}
             onReveal={revealInFolder}
             onClose={closeSidebar}
