@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { api } from "../../api";
 import Icon from "../Icon";
-import { transcriptParagraphs } from "../../utils/transcript";
+import { subtitlePlainText, transcriptParagraphs } from "../../utils/transcript";
 
 type Status = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; text: string };
 
@@ -33,7 +33,8 @@ export default function TranscriptTab({ path }: { path: string }) {
     };
   }, [path]);
 
-  const text = status.kind === "ready" ? status.text : "";
+  // A subtitle file used as transcript reads without its numbers and timings.
+  const text = useMemo(() => (status.kind === "ready" ? subtitlePlainText(status.text) : ""), [status]);
   const paragraphs = useMemo(() => transcriptParagraphs(text), [text]);
   const words = useMemo(() => text.split(/\s+/).filter(Boolean).length, [text]);
   const needle = query.trim();

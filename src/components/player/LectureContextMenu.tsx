@@ -18,7 +18,9 @@ interface Props {
 /** Right-click menu of a lecture in the syllabus: its progress, and its files in the file explorer. */
 export default function LectureContextMenu({ target, completed, onToggleComplete, onCompleteUpTo, onReveal, onClose }: Props) {
   const { lecture } = target;
-  const several = lecture.subtitles.length > 1;
+  // A ".txt" can be both the transcript and a subtitle: it is listed once, as the transcript.
+  const subtitles = lecture.subtitles.filter((subtitle) => subtitle.path !== lecture.transcript);
+  const several = subtitles.length > 1;
 
   const items: ContextMenuItem[] = [
     {
@@ -32,7 +34,7 @@ export default function LectureContextMenu({ target, completed, onToggleComplete
     ...(lecture.transcript
       ? [{ icon: "file", label: "Mostrar la transcripción", title: lecture.transcript, onSelect: () => onReveal(lecture.transcript!) } as const]
       : []),
-    ...lecture.subtitles.map(
+    ...subtitles.map(
       (subtitle) =>
         ({
           icon: "file",

@@ -1,6 +1,7 @@
 use serde::Serialize;
 use std::cmp::Ordering;
 use std::fs;
+use std::io::Read;
 use std::path::{Path, PathBuf};
 
 #[derive(Serialize, Clone, Copy, PartialEq)]
@@ -164,6 +165,10 @@ fn build_section(
 
     for f in files {
         if ext_of(&f) == "txt" && media_owner(&media, &f).is_some() {
+            // A ".txt" with cue timings is shown over the video too, not only as its transcript.
+            if looks_like_subtitles(&f) {
+                subtitles.push(f.clone());
+            }
             transcripts.push(f);
             continue;
         }
@@ -236,6 +241,39 @@ fn build_section(
         lectures: lectures.into_iter().map(|(_, l)| l).collect(),
         resources: section_resources,
     })
+}
+
+/// How much of a ".txt" is read to tell subtitles from plain text.
+const SNIFF_BYTES: u64 = 4096;
+
+/// Whether a text file is SRT or WebVTT under another extension: it starts with "WEBVTT"
+/// or has a cue timing line such as "00:01:02,500 --> 00:01:05,000".
+fn looks_like_subtitles(path: &Path) -> bool {
+    let mut head = Vec::new();
+    let Ok(file) = fs::File::open(path) else { return false };
+    if file.take(SNIFF_BYTES).read_to_end(&mut head).is_err() {
+        return false;
+    }
+    let text = String::from_utf8_lossy(&head);
+    let text = text.trim_start_matches('\u{feff}').trim_start();
+    text.starts_with("WEBVTT") || text.lines().any(is_cue_timing)
+}
+
+/// "00:01:02,500 --> 00:01:05,000" (SRT) or "01:02.500 --> 01:05.000 align:start" (WebVTT).
+pub fn is_cue_timing(line: &str) -> bool {
+    let Some((start, end)) = line.split_once("-->") else { return false };
+    let end = end.trim_start().split_whitespace().next().unwrap_or("");
+    is_timestamp(start.trim()) && is_timestamp(end)
+}
+
+/// "00:01:02,500", "1:02:03.000" or "01:02.500".
+fn is_timestamp(text: &str) -> bool {
+    let Some((clock, millis)) = text.split_once([',', '.']) else { return false };
+    let parts: Vec<&str> = clock.split(':').collect();
+    millis.len() == 3
+        && millis.chars().all(|c| c.is_ascii_digit())
+        && (2..=3).contains(&parts.len())
+        && parts.iter().all(|p| !p.is_empty() && p.len() <= 2 && p.chars().all(|c| c.is_ascii_digit()))
 }
 
 /// The video or audio whose stem is the longest prefix of `file`'s stem
@@ -414,6 +452,38 @@ mod tests {
         assert_eq!(lectures.len(), 2);
         assert!(lectures[0].transcript.as_deref().unwrap().ends_with("001 Intro.txt"));
         assert!(lectures[1].transcript.as_deref().unwrap().ends_with("002 Lineal.txt"));
+    }
+
+    #[test]
+    fn subtitle_text_files_become_subtitles_and_transcripts() {
+        let dir = std::env::temp_dir().join(format!("pct-scan-srt-{}", std::process::id()));
+        let section = dir.join("01 Intro");
+        fs::create_dir_all(&section).unwrap();
+        fs::create_dir_all(dir.join("02 Otra")).unwrap();
+        fs::write(dir.join("02 Otra/001 Otra.mp4"), "x").unwrap();
+        fs::write(section.join("001 Hola.mp4"), "x").unwrap();
+        fs::write(section.join("001 Hola.txt"), "1\r\n00:00:01,000 --> 00:00:03,500\r\nHola a todos\r\n").unwrap();
+        fs::write(section.join("002 Video.mp4"), "x").unwrap();
+        fs::write(section.join("002 Video.txt"), "Hola a todos, hoy veremos --> flechas en el texto.").unwrap();
+        let course = scan(&dir).unwrap();
+        fs::remove_dir_all(&dir).ok();
+
+        let lectures = &course.sections[0].lectures;
+        assert_eq!(lectures.len(), 2);
+        assert_eq!(lectures[0].subtitles.len(), 1);
+        assert_eq!(lectures[0].subtitles[0].label, "Subtítulos");
+        assert!(lectures[0].transcript.is_some());
+        assert!(lectures[1].subtitles.is_empty());
+        assert!(lectures[1].transcript.is_some());
+    }
+
+    #[test]
+    fn cue_timings() {
+        assert!(is_cue_timing("00:01:02,500 --> 00:01:05,000"));
+        assert!(is_cue_timing("01:02.500 --> 01:05.000 align:start position:10%"));
+        assert!(is_cue_timing("1:02:03.000-->1:02:04.000"));
+        assert!(!is_cue_timing("a --> b"));
+        assert!(!is_cue_timing("00:01:02 --> 00:01:05"));
     }
 
     #[test]

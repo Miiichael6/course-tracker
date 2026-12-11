@@ -93,17 +93,18 @@ fn read_text_file(path: String) -> Result<String, String> {
     Ok(text.trim_start_matches('\u{feff}').to_string())
 }
 
-/// Returns the subtitle as WebVTT, converting from SRT when needed.
+/// Returns the subtitle as WebVTT, converting from SRT when needed. The format is told by the
+/// content, since subtitles also come as ".txt".
 #[tauri::command]
 fn read_subtitle(path: String) -> Result<String, String> {
-    let text = read_text_file(path.clone())?;
-    if path.to_lowercase().ends_with(".vtt") {
+    let text = read_text_file(path)?;
+    if text.trim_start().starts_with("WEBVTT") {
         return Ok(text);
     }
     let body: Vec<String> = text
         .replace("\r\n", "\n")
         .lines()
-        .map(|line| if line.contains("-->") { line.replace(',', ".") } else { line.to_string() })
+        .map(|line| if scanner::is_cue_timing(line) { line.replace(',', ".") } else { line.to_string() })
         .collect();
     Ok(format!("WEBVTT\n\n{}", body.join("\n")))
 }
