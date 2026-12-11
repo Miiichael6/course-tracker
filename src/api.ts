@@ -3,6 +3,7 @@ import type { Course, LibraryItem, Progress, RecentItem, RecentLecture, StudyDay
 
 export const api = {
   openCourse: (path: string) => invoke<Course>("open_course", { path }),
+  scanCourse: (path: string) => invoke<Course>("scan_course", { path }),
   getLibrary: () => invoke<LibraryItem[]>("get_library"),
   removeCourse: (id: string) => invoke<void>("remove_course", { id }),
   setCourseCover: (id: string, image: string | null) => invoke<void>("set_course_cover", { id, image }),

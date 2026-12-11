@@ -34,6 +34,18 @@ export function initialLectureId(entries: LectureEntry[], progress: Progress, re
   return ids.find((id) => !completed.has(id)) ?? ids[0] ?? null;
 }
 
+/**
+ * Where to pick up after `lectureId`: that lecture if it isn't completed, else the next one not
+ * completed after it, else that lecture again (the rest of the course is done).
+ */
+export function resumeEntry(entries: LectureEntry[], progress: Progress, lectureId: string): LectureEntry | null {
+  const at = entries.findIndex((entry) => entry.lecture.id === lectureId);
+  if (at < 0) return null;
+  const completed = new Set(progress.completed);
+  if (!completed.has(lectureId)) return entries[at];
+  return entries.slice(at + 1).find((entry) => !completed.has(entry.lecture.id)) ?? entries[at];
+}
+
 export function sectionStats(section: Section, completed: Set<string>, durations: Record<string, number>): SectionStats {
   return section.lectures.reduce<SectionStats>(
     (stats, lecture) => ({

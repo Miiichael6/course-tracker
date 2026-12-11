@@ -15,13 +15,15 @@ function drawFrame(video: HTMLVideoElement, width: number): Promise<Blob | null>
 }
 
 /**
- * Takes a jpeg frame of a video, `width` pixels wide, through a detached element; null if the file can't be
+ * Takes a jpeg frame of a video, `width` pixels wide, at second `at` (by default a frame past the intro),
+ * through a detached element; null if the file can't be
  * decoded (or has no picture) in time. CORS mode keeps the canvas readable: the asset
  * protocol answers with the app's origin.
  */
 export function captureThumbnail(
   path: string,
   width = THUMBNAIL_WIDTH,
+  at?: number,
 ): { result: Promise<Blob | null>; cancel: () => void } {
   const video = document.createElement("video");
   let timer: ReturnType<typeof setTimeout>;
@@ -36,7 +38,7 @@ export function captureThumbnail(
   const result = new Promise<Blob | null>((resolve) => {
     timer = setTimeout(() => resolve(null), CAPTURE_TIMEOUT_MS);
     video.onloadedmetadata = () => {
-      video.currentTime = thumbnailCaptureTime(video.duration);
+      video.currentTime = at && at < video.duration ? at : thumbnailCaptureTime(video.duration);
     };
     video.onseeked = () => drawFrame(video, width).then(resolve, () => resolve(null));
     video.onerror = () => resolve(null);

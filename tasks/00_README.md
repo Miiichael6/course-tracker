@@ -52,7 +52,7 @@ Documento fuente: [../docs/concepto.md](../docs/concepto.md)
 | 07 | [Cursos favoritos](done/07_cursos_favoritos.md) | 7 Personalización | 02 | ✅ Terminada |
 | 08 | [Paleta de color de acento y botón "Agregar curso" más compacto](done/08_paleta_color_y_appbar.md) | 7 Personalización | 07 | ✅ Terminada |
 | 09 | [Registro de estudio, meta diaria y racha](done/09_meta_diaria_y_racha.md) | 8 Motivación | 08 | ✅ Terminada |
-| 10 | [Continuar en un clic, celebraciones y mapa de estudio](pending/10_continuar_y_celebraciones.md) | 8 Motivación | 09 | ⬜ Pendiente |
+| 10 | [Continuar en un clic, celebraciones y mapa de estudio](done/10_continuar_y_celebraciones.md) | 8 Motivación | 09 | ✅ Terminada |
 | 11 | [Bandeja del sistema y recordatorios](pending/11_bandeja_y_recordatorios.md) | 8 Motivación | 09 | ⛔ Bloqueada (D7, D8) |
 
 ## Cobertura del documento fuente

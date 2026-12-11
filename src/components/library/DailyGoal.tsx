@@ -1,4 +1,4 @@
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useAnimatedOpen } from "../../hooks/useAnimatedOpen";
 import { useDailyGoal } from "../../hooks/useDailyGoal";
 import { useDismiss } from "../../hooks/useDismiss";
@@ -9,8 +9,9 @@ import { localDateKey } from "../../utils/localDate";
 import { currentStreak, dayProgress } from "../../utils/streak";
 import ProgressRing from "../ProgressRing";
 import DailyGoalSettings from "./DailyGoalSettings";
+import StudyMapDialog from "./StudyMapDialog";
 
-const RING_SIZE = 26;
+const RING_SIZE = 22;
 
 interface Props {
   courses: LibraryItem[];
@@ -21,8 +22,9 @@ const streakLabel = (days: number) => `${days} ${days === 1 ? "día" : "días"}`
 /** Ring with today's progress and the streak in the library bar; a click opens the goal settings. */
 export default function DailyGoal({ courses }: Props) {
   const [goal, setGoal] = useDailyGoal();
-  const log = useStudyLog();
+  const { log } = useStudyLog();
   const panel = useAnimatedOpen();
+  const [mapOpen, setMapOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   useDismiss(panel.open, rootRef, panel.close);
 
@@ -77,10 +79,20 @@ export default function DailyGoal({ courses }: Props) {
               <p className="daily-goal__summary">Marca los cursos que quieres seguir para empezar tu racha.</p>
             )}
             <p className="daily-goal__note">Un día sin estudiar por semana no rompe la racha.</p>
+            <button
+              className="button button--ghost button--small daily-goal__map-button"
+              onClick={() => {
+                panel.close();
+                setMapOpen(true);
+              }}
+            >
+              Ver mapa de estudio
+            </button>
           </header>
           <DailyGoalSettings goal={goal} courses={courses} onChange={setGoal} />
         </div>
       )}
+      {mapOpen && <StudyMapDialog log={log} goal={goal} today={today} onClose={() => setMapOpen(false)} />}
     </div>
   );
 }

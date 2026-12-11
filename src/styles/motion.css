@@ -92,6 +92,40 @@
   }
 }
 
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.92);
+  }
+  70% {
+    transform: translateY(-2px) scale(1.02);
+  }
+}
+
+@keyframes emoji-cheer {
+  0% {
+    transform: scale(0.3) rotate(-20deg);
+  }
+  55% {
+    transform: scale(1.35) rotate(10deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+/* Each piece flies out at its own angle (--piece of --pieces) and falls a little while it fades. */
+@keyframes confetti-burst {
+  0% {
+    opacity: 1;
+    transform: rotate(calc(var(--piece) / var(--pieces) * 360deg)) translateY(0) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(calc(var(--piece) / var(--pieces) * 360deg)) translateY(-46px) rotate(220deg);
+  }
+}
+
 /* Screens */
 
 .library__main,
@@ -262,14 +296,45 @@
   animation: rise-in var(--duration-base) var(--ease-out);
 }
 
+/* Celebrations and the check-in */
+
+.celebration,
+.check-in {
+  animation: toast-in var(--duration-slow) var(--ease-spring);
+}
+
+.celebration__emoji {
+  display: inline-block;
+  animation: emoji-cheer 600ms var(--ease-spring);
+}
+
+.celebration__confetti span {
+  animation: confetti-burst 900ms var(--ease-out);
+  animation-delay: calc(80ms + var(--piece) * 12ms);
+}
+
 /* Overlays */
 
 .modal-backdrop {
   animation: fade-in var(--duration-base) var(--ease-out);
 }
 
-.resource-preview {
+.resource-preview,
+.study-map-dialog {
   animation: pop-in var(--duration-base) var(--ease-out);
+}
+
+/* The year fills in week by week from the left */
+.study-map__day {
+  animation: fade-in var(--duration-slow) var(--ease-out) backwards;
+}
+
+.study-map__days .study-map__day {
+  animation-delay: calc(var(--week, 0) * 8ms);
+}
+
+.study-map__tooltip {
+  animation: fade-in var(--duration-fast) var(--ease-out);
 }
 
 .reading-toolbar {

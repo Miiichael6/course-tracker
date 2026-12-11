@@ -9,8 +9,8 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  height: 64px;
-  padding: 0 0 0 32px;
+  height: 46px;
+  padding: 0 0 0 20px;
   user-select: none;
   background: var(--surface);
   box-shadow: 0 1px 0 var(--border);
@@ -20,16 +20,27 @@
   display: flex;
   flex: 1;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .appbar__actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+}
+
+.appbar .button--small {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12.5px;
+}
+
+.appbar__brand img {
+  width: 22px;
+  height: 22px;
 }
 
 /* Daily goal and streak */
@@ -41,8 +52,8 @@
 .daily-goal__toggle {
   display: flex;
   align-items: center;
-  gap: 8px;
-  height: 32px;
+  gap: 6px;
+  height: 28px;
   padding: 0 10px 0 3px;
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -209,8 +220,8 @@
 .stepper__button {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 28px;
+  height: 28px;
   padding: 0;
   border: 0;
   border-radius: calc(var(--radius) - 1px);
@@ -313,7 +324,57 @@
 }
 
 .accent-picker__menu {
-  min-width: 160px;
+  min-width: 248px;
+  padding-bottom: 12px;
+}
+
+.accent-picker__menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.accent-picker__heading {
+  margin: 0;
+  padding: 10px 12px 4px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.wallpaper-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 4px 12px 0;
+}
+
+.menu-list .wallpaper-grid__tile {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-alt) center / cover no-repeat;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.menu-list .wallpaper-grid__tile:hover {
+  border-color: var(--muted);
+  background-color: var(--surface-alt);
+}
+
+.menu-list .wallpaper-grid__tile[aria-checked="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.wallpaper-grid__tile--none {
+  background-image: repeating-linear-gradient(-45deg, transparent 0 6px, var(--border) 6px 7px) !important;
 }
 
 .accent-picker__menu svg {
@@ -323,8 +384,8 @@
 
 .accent-picker__swatch {
   flex: none;
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   background: var(--swatch-light);
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
@@ -647,6 +708,215 @@
   margin: 24px 0;
 }
 
+/* "Continuar donde lo dejaste": the lecture to pick up, above the tabs */
+
+.continue-hero {
+  display: grid;
+  grid-template-columns: minmax(220px, 340px) minmax(0, 1fr);
+  align-items: center;
+  gap: 28px;
+  margin-bottom: 32px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(120deg, var(--accent-soft), var(--surface) 55%);
+  box-shadow: var(--shadow);
+}
+
+.continue-hero__thumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.continue-hero__thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* The small cached thumbnail stands in softly until the sharp frame arrives. */
+  filter: blur(6px);
+  transform: scale(1.06);
+  transition: filter var(--duration-slow) var(--ease-out), transform var(--duration-slow) var(--ease-out);
+}
+
+.continue-hero__thumb img.is-sharp {
+  filter: none;
+  transform: none;
+}
+
+.continue-hero__thumb:hover img.is-sharp {
+  transform: scale(1.03);
+}
+
+/* Shade at the bottom so the progress line reads on any frame. */
+.continue-hero__thumb::after {
+  content: "";
+  position: absolute;
+  inset: 55% 0 0;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.45));
+  pointer-events: none;
+}
+
+.continue-hero__play {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding-left: 3px;
+  border: 1px solid rgb(255 255 255 / 0.35);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.18);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  opacity: 0.85;
+  transition: transform var(--duration-base) var(--ease-spring), background var(--duration-base), opacity var(--duration-base);
+}
+
+.continue-hero__thumb:hover .continue-hero__play {
+  border-color: transparent;
+  background: var(--accent);
+  opacity: 1;
+  transform: scale(1.12);
+}
+
+/* Where this lecture sits in the course, over the top of the frame. */
+.continue-hero__place {
+  position: absolute;
+  z-index: 1;
+  top: 10px;
+  left: 10px;
+  display: flex;
+  overflow: hidden;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 0.62);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.continue-hero__place span {
+  padding: 6px 8px;
+}
+
+.continue-hero__place span + span {
+  box-shadow: inset 1px 0 rgb(255 255 255 / 0.22);
+  color: rgb(255 255 255 / 0.85);
+  font-weight: 500;
+}
+
+/* Time watched of the lecture's length, as video players show it. */
+.continue-hero__time {
+  position: absolute;
+  z-index: 1;
+  right: 10px;
+  bottom: 12px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: rgb(0 0 0 / 0.72);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+/* How much of the lecture was watched, along the thumbnail's bottom edge. */
+.continue-hero__watched {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  background: rgb(255 255 255 / 0.35);
+}
+
+.continue-hero__watched span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.continue-hero__body {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.continue-hero__eyebrow {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.continue-hero__title {
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.continue-hero__course {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.continue-hero__progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.continue-hero__progress .progress {
+  flex: 1;
+  max-width: 280px;
+}
+
+.continue-hero__remaining {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.continue-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+@media (max-width: 720px) {
+  .continue-hero {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Tabs: courses / recent lectures */
 
 .library__tabs {
@@ -761,4 +1031,200 @@
   gap: 4px;
   color: var(--success);
   font-weight: 600;
+}
+
+/* Study map: the year of study as a grid of days, opened from the daily goal panel */
+
+.daily-goal__map-button {
+  justify-self: start;
+  margin-top: 6px;
+}
+
+.study-map-dialog {
+  display: grid;
+  gap: 18px;
+  width: min(940px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: 24px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-hover);
+  user-select: text;
+}
+
+.study-map-dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.study-map-dialog__header h2 {
+  font-size: 21px;
+}
+
+.study-map {
+  --cell: 13px;
+  --cell-gap: 3px;
+  display: grid;
+  gap: 16px;
+}
+
+.study-map__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 32px;
+}
+
+.study-map__stat {
+  display: grid;
+  gap: 2px;
+}
+
+.study-map__stat strong {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+}
+
+.study-map__stat span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.study-map__change {
+  margin: 0 0 2px auto;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.study-map__change.is-up {
+  color: var(--success);
+}
+
+.study-map__change.is-down {
+  color: var(--warning);
+}
+
+/* Room above the first row for the tooltip */
+.study-map__scroll {
+  overflow-x: auto;
+  padding-top: 30px;
+  margin-top: -30px;
+}
+
+.study-map__grid {
+  display: grid;
+  grid-template-columns: auto max-content;
+  gap: 6px 8px;
+  width: max-content;
+  margin: 0 auto;
+}
+
+.study-map__months,
+.study-map__days {
+  display: grid;
+  grid-auto-columns: var(--cell);
+  gap: var(--cell-gap);
+}
+
+.study-map__months {
+  grid-template-columns: repeat(var(--weeks), var(--cell));
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.study-map__weekdays {
+  display: grid;
+  grid-template-rows: repeat(7, var(--cell));
+  gap: var(--cell-gap);
+  color: var(--muted);
+  font-size: 10px;
+  line-height: var(--cell);
+}
+
+.study-map__days {
+  grid-template-rows: repeat(7, var(--cell));
+  grid-auto-flow: column;
+}
+
+.study-map__day {
+  position: relative;
+  width: var(--cell);
+  height: var(--cell);
+  border-radius: 3px;
+  background: var(--surface-alt);
+  box-shadow: inset 0 0 0 1px rgb(127 127 127 / 0.12);
+}
+
+.study-map__day--1 {
+  background: color-mix(in srgb, var(--accent) 25%, var(--surface-alt));
+}
+
+.study-map__day--2 {
+  background: color-mix(in srgb, var(--accent) 50%, var(--surface-alt));
+}
+
+.study-map__day--3 {
+  background: color-mix(in srgb, var(--accent) 78%, var(--surface-alt));
+}
+
+.study-map__day--4 {
+  background: var(--accent);
+}
+
+.study-map__day.is-future {
+  background: transparent;
+  box-shadow: none;
+}
+
+.study-map__day.is-today {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+
+.study-map__days .study-map__day:not(.is-future):hover {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+
+.study-map__tooltip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 1;
+  translate: -50% 0;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--chrome);
+  color: var(--chrome-text);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.study-map__tooltip.is-start {
+  left: 0;
+  translate: 0 0;
+}
+
+.study-map__tooltip.is-end {
+  right: 0;
+  left: auto;
+  translate: 0 0;
+}
+
+.study-map__legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.study-map__legend-note {
+  margin-left: 12px;
 }
