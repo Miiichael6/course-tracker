@@ -7,7 +7,7 @@ export function recentKey(item: Pick<RecentItem, "courseId" | "lectureId">): str
 }
 
 /** Cached thumbnails of the recent lectures by recentKey; the ones never captured stay out. */
-export function useRecentThumbnails(items: RecentItem[]): Record<string, string> {
+export function useRecentThumbnails(items: Pick<RecentItem, "courseId" | "lectureId">[]): Record<string, string> {
   const [urls, setUrls] = useState<Record<string, string>>({});
   const keys = items.map(recentKey).join("|");
 

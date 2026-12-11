@@ -7,6 +7,7 @@ import {
 import { DEFAULT_SIDEBAR_WIDTH } from "./sidebarWidth";
 import { findAccent, type AccentId } from "./accentPalette";
 import { sanitizeDailyGoal, type DailyGoal } from "./dailyGoal";
+import { findWallpaper, type WallpaperId } from "./wallpapers";
 import { findReadingFont, TEXT_THEMES, type ReadingFontId, type TextTheme } from "./readingStyle";
 
 export interface PlayerPreferences {
@@ -164,6 +165,26 @@ export function saveAccent(accent: AccentId): void {
   }
 }
 
+const WALLPAPER_KEY = "pirate-course-tracker:wallpaper";
+
+/** Wallpaper the user chose for the app, or null for none (also when an unknown one is stored). */
+export function loadWallpaper(): WallpaperId | null {
+  try {
+    return findWallpaper(localStorage.getItem(WALLPAPER_KEY))?.id ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveWallpaper(wallpaper: WallpaperId | null): void {
+  try {
+    if (wallpaper) localStorage.setItem(WALLPAPER_KEY, wallpaper);
+    else localStorage.removeItem(WALLPAPER_KEY);
+  } catch {
+    // Storage unavailable: the wallpaper only lasts this session.
+  }
+}
+
 const TEXT_THEME_KEY = "pirate-course-tracker:text-theme";
 
 /** Light or dark the reader chose for text lectures, or null if they never chose (follow the system). */
@@ -269,5 +290,25 @@ export function saveDailyGoal(goal: DailyGoal): void {
     localStorage.setItem(DAILY_GOAL_KEY, JSON.stringify(goal));
   } catch {
     // Storage unavailable: the goal only lasts this session.
+  }
+}
+
+const CELEBRATED_KEY = "pirate-course-tracker:celebrated";
+
+/** Milestones already celebrated (utils/milestones.ts keys), so none is celebrated twice. */
+export function loadCelebrated(): Set<string> {
+  try {
+    const stored = JSON.parse(localStorage.getItem(CELEBRATED_KEY) ?? "[]");
+    return new Set(Array.isArray(stored) ? stored.filter((key) => typeof key === "string") : []);
+  } catch {
+    return new Set();
+  }
+}
+
+export function saveCelebrated(keys: string[]): void {
+  try {
+    localStorage.setItem(CELEBRATED_KEY, JSON.stringify(keys));
+  } catch {
+    // Storage unavailable: a milestone may be celebrated again in another session.
   }
 }

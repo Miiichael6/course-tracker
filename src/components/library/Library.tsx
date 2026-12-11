@@ -1,8 +1,10 @@
 import { ask, open } from "@tauri-apps/plugin-dialog";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../../api";
-import type { LibraryItem, RecentItem } from "../../types";
+import { useContinueTarget, type ContinueTarget } from "../../hooks/useContinueTarget";
+import type { LibraryItem, OpenOptions, RecentItem } from "../../types";
 import type { AccentId } from "../../utils/accentPalette";
+import type { WallpaperId } from "../../utils/wallpapers";
 import { PICKABLE_IMAGE_EXTENSIONS } from "../../utils/fileKinds";
 import { arrangeLibrary, countFavorites, withFavorite } from "../../utils/library";
 import {
@@ -15,7 +17,8 @@ import {
 } from "../../utils/preferences";
 import Icon from "../Icon";
 import WindowControls from "../window/WindowControls";
-import AccentPicker from "./AccentPicker";
+import ThemePicker from "./ThemePicker";
+import ContinueHero, { SHORT_SESSION_MINUTES } from "./ContinueHero";
 import CourseCard from "./CourseCard";
 import DailyGoal from "./DailyGoal";
 import RecentList from "./RecentList";
@@ -27,20 +30,23 @@ const VIEW_LABELS: Record<LibraryView, string> = {
 
 interface Props {
   /** Opens a course folder, optionally right on one of its lectures. */
-  onOpen: (path: string, lectureId?: string) => void;
+  onOpen: (path: string, options?: OpenOptions) => void;
   opening: boolean;
   error: string | null;
   onDismissError: () => void;
   accent: AccentId;
   onAccentChange: (accent: AccentId) => void;
+  wallpaper: WallpaperId | null;
+  onWallpaperChange: (wallpaper: WallpaperId | null) => void;
 }
 
-export default function Library({ onOpen, opening, error, onDismissError, accent, onAccentChange }: Props) {
+export default function Library({ onOpen, opening, error, onDismissError, accent, onAccentChange, wallpaper, onWallpaperChange }: Props) {
   const [items, setItems] = useState<LibraryItem[] | null>(null);
   const [recent, setRecent] = useState<RecentItem[]>([]);
   const [view, setView] = useState(loadLibraryView);
   const [favoritesOnly, setFavoritesOnly] = useState(loadFavoritesOnly);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const continueTarget = useContinueTarget(recent[0]);
 
   const reload = useCallback(() => {
     // The library goes first: it opens file access for the covers and the recent thumbnails' courses.
@@ -103,6 +109,9 @@ export default function Library({ onOpen, opening, error, onDismissError, accent
     if (typeof image === "string") changeCover(item, image);
   };
 
+  const continueWith = (target: ContinueTarget, options: OpenOptions = {}) =>
+    onOpen(target.root, { lectureId: target.entry.lecture.id, autoPlay: true, ...options });
+
   const shownError = error ?? loadError;
   const shownCourses = items ? arrangeLibrary(items, favoritesOnly) : [];
   const favoriteCount = items ? countFavorites(items) : 0;
@@ -116,7 +125,12 @@ export default function Library({ onOpen, opening, error, onDismissError, accent
         </div>
         <div className="appbar__actions">
           <DailyGoal courses={items ?? []} />
-          <AccentPicker accent={accent} onChange={onAccentChange} />
+          <ThemePicker
+            accent={accent}
+            onAccentChange={onAccentChange}
+            wallpaper={wallpaper}
+            onWallpaperChange={onWallpaperChange}
+          />
           <button className="button button--small" onClick={pickFolder} disabled={opening}>
             <Icon name="plus" size={16} /> Agregar curso
           </button>
@@ -155,6 +169,14 @@ export default function Library({ onOpen, opening, error, onDismissError, accent
           </button>
         )}
 
+        {items && items.length > 0 && continueTarget && (
+          <ContinueHero
+            target={continueTarget}
+            onContinue={(target) => continueWith(target)}
+            onShortSession={(target) => continueWith(target, { checkInMinutes: SHORT_SESSION_MINUTES })}
+          />
+        )}
+
         {items && items.length > 0 && (
           <div className="tab-strip library__tabs" role="tablist">
             {LIBRARY_VIEWS.map((option) => (
@@ -176,7 +198,7 @@ export default function Library({ onOpen, opening, error, onDismissError, accent
 
         {items && items.length > 0 && view === "recent" && (
           <section key="recent" id="library-tab-panel" role="tabpanel" aria-labelledby="library-tab-recent">
-            <RecentList items={recent} onOpen={(item) => onOpen(item.root, item.lectureId)} />
+            <RecentList items={recent} onOpen={(item) => onOpen(item.root, { lectureId: item.lectureId })} />
           </section>
         )}
 

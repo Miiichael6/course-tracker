@@ -1,22 +1,30 @@
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useCheckIn } from "../../hooks/useCheckIn";
 import { useCourseProgress } from "../../hooks/useCourseProgress";
+import { useDailyGoal } from "../../hooks/useDailyGoal";
 import { useDurationProbe } from "../../hooks/useDurationProbe";
 import { useFileActions } from "../../hooks/useFileActions";
+import { useMilestones } from "../../hooks/useMilestones";
 import { usePlayerPreferences } from "../../hooks/usePlayerPreferences";
 import { useShortcuts } from "../../hooks/useShortcuts";
+import { useStudyLog } from "../../hooks/useStudyLog";
 import { useStudyTimer } from "../../hooks/useStudyTimer";
 import { useThumbnails } from "../../hooks/useThumbnails";
 import { useWatchHistory } from "../../hooks/useWatchHistory";
-import type { Course, Lecture, Resource } from "../../types";
+import type { Course, Lecture, OpenOptions, Resource } from "../../types";
 import { flattenLectures, initialLectureId, isMediaLecture, neighbors } from "../../utils/course";
 import { previewKind, type PreviewKind } from "../../utils/fileKinds";
+import { localDateKey } from "../../utils/localDate";
 import { withViewTransition } from "../../utils/motion";
 import { loadSidebarWidth, saveSidebarWidth } from "../../utils/preferences";
 import { clampSidebarWidth } from "../../utils/sidebarWidth";
+import { dayProgress } from "../../utils/streak";
+import Celebration from "../Celebration";
 import LectureTabs from "../tabs/LectureTabs";
 import LectureView from "../viewer/LectureView";
 import NextUpOverlay from "../viewer/NextUpOverlay";
 import ResourcePreview from "../viewer/ResourcePreview";
+import CheckInToast from "./CheckInToast";
 import LectureToolbar from "./LectureToolbar";
 import Sidebar from "./Sidebar";
 import SidebarResizer from "./SidebarResizer";
@@ -25,12 +33,11 @@ import TopBar from "./TopBar";
 
 interface Props {
   course: Course;
-  /** Lecture to open with (from "Últimos vistos") instead of the last one. */
-  startLectureId?: string;
+  options: OpenOptions;
   onBack: () => void;
 }
 
-export default function CoursePlayer({ course, startLectureId, onBack }: Props) {
+export default function CoursePlayer({ course, options, onBack }: Props) {
   const entries = useMemo(() => flattenLectures(course), [course]);
   const [currentId, setCurrentId] = useState<string | null>(null);
   // Media lecture whose playback is advancing right now, if any.
@@ -38,13 +45,20 @@ export default function CoursePlayer({ course, startLectureId, onBack }: Props) 
   const current = useMemo(() => entries.find((entry) => entry.lecture.id === currentId) ?? null, [entries, currentId]);
   // Documents count as studied while on screen; videos and audios only while playing.
   const studying = current !== null && (!isMediaLecture(current.lecture) || playingId === current.lecture.id);
-  const { recordCompletion } = useStudyTimer(course.id, studying);
+  const [goal] = useDailyGoal();
+  const studyLog = useStudyLog();
+  const goalMet = studyLog.loaded ? dayProgress(studyLog.log, goal, localDateKey(new Date())).met : null;
+  const checkIn = useCheckIn(options.checkInMinutes);
+  const { recordCompletion } = useStudyTimer(course.id, studying, {
+    onStudied: checkIn.addStudied,
+    onRecorded: studyLog.reload,
+  });
   const { progress, error, setComplete, setManyComplete, toggleComplete, setLastLecture, setDuration, setPosition, setNote, positionOf } =
     useCourseProgress(course.id, recordCompletion);
   const { error: fileError, openExternal, revealInFolder } = useFileActions();
   const { preferences, updatePreferences } = usePlayerPreferences();
   // The lecture the app opens with waits for play; the ones the user moves to start by themselves.
-  const [autoStart, setAutoStart] = useState(false);
+  const [autoStart, setAutoStart] = useState(options.autoPlay ?? false);
   const [nextUp, setNextUp] = useState<Lecture | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [theater, setTheater] = useState(false);
@@ -53,11 +67,12 @@ export default function CoursePlayer({ course, startLectureId, onBack }: Props) 
 
   useDurationProbe(entries, progress, setDuration);
   const thumbnails = useThumbnails(course.id, entries);
+  const celebration = useMilestones(course.id, entries, progress, goalMet);
 
   // Pick the starting lecture once the progress has loaded.
   useEffect(() => {
-    if (progress && currentId === null) setCurrentId(initialLectureId(entries, progress, startLectureId));
-  }, [progress, currentId, entries, startLectureId]);
+    if (progress && currentId === null) setCurrentId(initialLectureId(entries, progress, options.lectureId));
+  }, [progress, currentId, entries, options.lectureId]);
 
   useEffect(() => {
     if (currentId) setLastLecture(currentId);
@@ -215,13 +230,22 @@ export default function CoursePlayer({ course, startLectureId, onBack }: Props) 
             currentId={currentId}
             onSelect={goTo}
             onToggleComplete={(lecture) => toggleComplete(lecture.id)}
-                  onSetComplete={setManyComplete}
+            onSetComplete={setManyComplete}
             onOpenResource={openResource}
             onReveal={revealInFolder}
             onClose={closeSidebar}
           />
         </>
       )}
+
+      <div className="toast-stack">
+        {checkIn.due && options.checkInMinutes && (
+          <CheckInToast minutes={options.checkInMinutes} onKeepGoing={checkIn.dismiss} onStop={onBack} />
+        )}
+        {celebration.milestone && (
+          <Celebration key={celebration.milestone.key} milestone={celebration.milestone} onDone={celebration.dismiss} />
+        )}
+      </div>
 
       {preview && (
         <ResourcePreview

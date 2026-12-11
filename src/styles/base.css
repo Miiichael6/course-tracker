@@ -54,6 +54,66 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Wallpaper chosen in the theme panel (hooks/useWallpaper.ts), fixed behind everything.
+   useWallpaper measures whether the image is light or dark where text sits on it
+   (data-wallpaper-tone), and what lies right on the image takes ink of the opposite tone instead of
+   the theme's: dark text on a light sky, light text on a night one, in either color scheme. */
+
+/* The theme's own colors, kept to restore them inside panels that open over the app bar. */
+:root {
+  --page-text: var(--text);
+  --page-muted: var(--muted);
+  --page-border: var(--border);
+  --page-surface-alt: var(--surface-alt);
+}
+
+/* Until the tone is measured, and for dark images: light ink on a dark tint. */
+html[data-wallpaper] {
+  --wall-tint: 10 12 16;
+  --wall-ink: 243 245 248;
+}
+
+html[data-wallpaper-tone="light"] {
+  --wall-tint: 255 255 255;
+  --wall-ink: 17 21 28;
+}
+
+/* The veil takes the image's own tone, so it adds depth at the top without graying the colors. */
+html[data-wallpaper] body {
+  background:
+    linear-gradient(rgb(var(--wall-tint) / 0.22), rgb(var(--wall-tint) / 0) 60%) fixed,
+    var(--wallpaper) center / cover no-repeat fixed,
+    var(--bg);
+}
+
+html[data-wallpaper] :is(.appbar, .library__title, .library__tabs, .library__loading, .library__empty-filter) {
+  --text: rgb(var(--wall-ink));
+  --muted: rgb(var(--wall-ink) / 0.72);
+  --border: rgb(var(--wall-ink) / 0.24);
+  --surface-alt: rgb(var(--wall-ink) / 0.1);
+  color: var(--text);
+}
+
+html[data-wallpaper] :is(.library__title, .library__tabs) {
+  text-shadow: 0 1px 14px rgb(var(--wall-tint) / 0.45);
+}
+
+/* The app bar turns into tinted glass that lets the image through. */
+html[data-wallpaper] .appbar {
+  background: rgb(var(--wall-tint) / 0.28);
+  backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow: 0 1px 0 rgb(var(--wall-ink) / 0.12);
+}
+
+/* Menus and panels that open from the bar are opaque: they go back to the theme's colors. */
+html[data-wallpaper] .appbar :is(.menu-list, .daily-goal__panel) {
+  --text: var(--page-text);
+  --muted: var(--page-muted);
+  --border: var(--page-border);
+  --surface-alt: var(--page-surface-alt);
+  color: var(--text);
+}
+
 h1,
 h2,
 h3 {
@@ -303,4 +363,92 @@ button {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+/* Toasts: celebrations and the "¿Sigues?" check-in, stacked at the bottom of the window */
+
+.toast-stack {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  z-index: 60;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.celebration,
+.check-in {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: min(520px, calc(100vw - 48px));
+  padding: 12px 14px 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-hover);
+  pointer-events: auto;
+}
+
+.celebration {
+  border-color: var(--accent);
+}
+
+.celebration__emoji {
+  position: relative;
+  font-size: 28px;
+  line-height: 1;
+}
+
+.celebration__text,
+.check-in__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.celebration__text strong,
+.check-in__text strong {
+  font-size: 15px;
+}
+
+.celebration__text span,
+.check-in__text span {
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.check-in__actions {
+  display: flex;
+  gap: 6px;
+}
+
+/* Confetti bursting out of the emoji (left out with reduced motion: utils/motion.ts) */
+.celebration__confetti {
+  position: absolute;
+  inset: 50%;
+}
+
+.celebration__confetti span {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--accent);
+  opacity: 0;
+}
+
+.celebration__confetti span:nth-child(3n + 1) {
+  background: var(--favorite);
+}
+
+.celebration__confetti span:nth-child(3n + 2) {
+  background: var(--success);
 }

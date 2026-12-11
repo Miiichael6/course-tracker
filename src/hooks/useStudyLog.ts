@@ -1,19 +1,32 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import type { StudyDay } from "../types";
 
-/** The study log, loaded when the component mounts (the library remounts on return from a course). */
-export function useStudyLog(): StudyDay[] {
+/** The study log, loaded on mount (the library remounts on return from a course); `reload` reads it again. */
+export function useStudyLog() {
   const [log, setLog] = useState<StudyDay[]>([]);
+  const [loaded, setLoaded] = useState(false);
+  const active = useRef(true);
 
-  useEffect(() => {
-    let active = true;
-    // Without the log the goal just shows nothing studied yet.
-    api.getStudyLog().then((loaded) => active && setLog(loaded)).catch(() => {});
-    return () => {
-      active = false;
-    };
+  const reload = useCallback(() => {
+    api
+      .getStudyLog()
+      .then((latest) => {
+        if (!active.current) return;
+        setLog(latest);
+        setLoaded(true);
+      })
+      // Without the log the goal just shows nothing studied yet.
+      .catch(() => {});
   }, []);
 
-  return log;
+  useEffect(() => {
+    active.current = true;
+    reload();
+    return () => {
+      active.current = false;
+    };
+  }, [reload]);
+
+  return { log, loaded, reload };
 }

@@ -1,0 +1,65 @@
+import { useEffect, useState } from "react";
+import { api } from "../api";
+import type { RecentItem } from "../types";
+import { courseStats, flattenLectures, resumeEntry, watchedFraction, type LectureEntry } from "../utils/course";
+import { percent } from "../utils/format";
+import { sectionRemaining, type SectionRemaining } from "../utils/remaining";
+
+/** The lecture "Continuar" opens, with what the card shows about it. */
+export interface ContinueTarget {
+  courseId: string;
+  courseTitle: string;
+  root: string;
+  entry: LectureEntry;
+  /** Share of this lecture already studied, 0 to 1. */
+  lectureFraction: number;
+  /** Saved playback position, in seconds (0 when never played). */
+  position: number;
+  /** Length of the lecture in seconds, once it has been measured. */
+  duration: number | null;
+  sectionCount: number;
+  coursePercent: number;
+  remaining: SectionRemaining;
+}
+
+/**
+ * The lecture to continue from the latest one opened (or the next, if that one is done). Reads the
+ * course's folder and progress; while loading, or if the folder is gone, there is no target.
+ */
+export function useContinueTarget(latest: RecentItem | undefined): ContinueTarget | null {
+  const [target, setTarget] = useState<ContinueTarget | null>(null);
+  const root = latest?.exists ? latest.root : undefined;
+  const lectureId = latest?.lectureId;
+
+  useEffect(() => {
+    setTarget(null);
+    if (!latest || !root || !lectureId) return;
+    let active = true;
+    Promise.all([api.scanCourse(root), api.getProgress(latest.courseId)])
+      .then(([course, progress]) => {
+        const entries = flattenLectures(course);
+        const entry = resumeEntry(entries, progress, lectureId);
+        if (!active || !entry) return;
+        setTarget({
+          courseId: course.id,
+          courseTitle: latest.courseTitle,
+          root,
+          entry,
+          lectureFraction: watchedFraction(entry.lecture, progress),
+          position: progress.positions[entry.lecture.id] ?? 0,
+          duration: progress.durations[entry.lecture.id] ?? null,
+          sectionCount: course.sections.length,
+          coursePercent: percent(courseStats(entries, progress).done, entries.length),
+          remaining: sectionRemaining(entry.section, progress),
+        });
+      })
+      // Without the card the library still lists the recent lectures.
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+    // Keyed on the lecture, not on the item instance.
+  }, [root, lectureId]);
+
+  return target;
+}

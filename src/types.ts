@@ -97,3 +97,13 @@ export interface StudyDay {
   seconds: number;
   lecturesCompleted: number;
 }
+
+/** How the player opens a course. */
+export interface OpenOptions {
+  /** Lecture to open with instead of the last one. */
+  lectureId?: string;
+  /** Starts playing right away instead of waiting for a click. */
+  autoPlay?: boolean;
+  /** "Solo 5 minutos": after this many minutes of study the player asks, without pausing, whether to go on. */
+  checkInMinutes?: number;
+}

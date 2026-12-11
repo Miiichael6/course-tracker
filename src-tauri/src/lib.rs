@@ -25,6 +25,12 @@ fn open_course(app: AppHandle, store: State<Store>, path: String) -> Result<Cour
     Ok(course)
 }
 
+/// Reads a course's structure without opening it (the library's "Continuar" card needs its sections).
+#[tauri::command]
+fn scan_course(path: String) -> Result<Course, String> {
+    scanner::scan(Path::new(&path))
+}
+
 /// Lets the webview stream videos/html/pdf/images from this folder through the asset protocol.
 fn allow_files(app: &AppHandle, dir: impl AsRef<Path>) -> Result<(), String> {
     app.asset_protocol_scope().allow_directory(dir, true).map_err(|e| e.to_string())
@@ -226,6 +232,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             open_course,
+            scan_course,
             get_library,
             remove_course,
             set_course_cover,

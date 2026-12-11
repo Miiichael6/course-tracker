@@ -24,13 +24,22 @@ const emptyStudy = (date: DateKey): PendingStudy => ({ date, ms: 0, lecturesComp
 /** The user can see the app and is using it (not another window in front, not minimized). */
 const isAttending = () => document.visibilityState === "visible" && document.hasFocus();
 
+export interface StudyTimerListeners {
+  /** Hears each stretch of study time counted, in ms. */
+  onStudied?: (ms: number) => void;
+  /** Hears each batch the store has saved, so the log can be read again. */
+  onRecorded?: () => void;
+}
+
 /**
  * Records the real study time of a course while `studying` (media playing, or a document on
  * screen) and the lectures completed, by local day. Time with the window in the background
  * doesn't count.
  */
-export function useStudyTimer(courseId: string, studying: boolean) {
+export function useStudyTimer(courseId: string, studying: boolean, listeners: StudyTimerListeners = {}) {
   const pending = useRef<PendingStudy>(emptyStudy(localDateKey(new Date())));
+  const latestListeners = useRef(listeners);
+  latestListeners.current = listeners;
 
   /** Sends whole seconds and completions; the leftover fraction of a second waits for the next batch. */
   const sendPending = useCallback(() => {
@@ -39,7 +48,10 @@ export function useStudyTimer(courseId: string, studying: boolean) {
     if (seconds === 0 && lecturesCompleted === 0) return;
     pending.current = { ...pending.current, ms: ms - seconds * MS_PER_SECOND, lecturesCompleted: 0 };
     // Best effort: a failed batch is lost rather than blocking the player.
-    api.recordStudy({ date, courseId, seconds, lecturesCompleted }).catch(() => {});
+    api
+      .recordStudy({ date, courseId, seconds, lecturesCompleted })
+      .then(() => latestListeners.current.onRecorded?.())
+      .catch(() => {});
   }, [courseId]);
 
   const sender = useMemo(() => throttleTask(sendPending, SEND_INTERVAL_MS), [sendPending]);
@@ -63,6 +75,7 @@ export function useStudyTimer(courseId: string, studying: boolean) {
       lastTick = now;
       if (gap > MAX_TICK_GAP_MS || !isAttending()) return;
       currentBatch().ms += gap;
+      latestListeners.current.onStudied?.(gap);
       sender.schedule();
     }, TICK_MS);
     return () => clearInterval(timer);

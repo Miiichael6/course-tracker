@@ -5,19 +5,21 @@ import Library from "./components/library/Library";
 import CoursePlayer from "./components/player/CoursePlayer";
 import { useAccentColor } from "./hooks/useAccentColor";
 import { useFolderDrop } from "./hooks/useFolderDrop";
-import type { Course } from "./types";
+import { useWallpaper } from "./hooks/useWallpaper";
+import type { Course, OpenOptions } from "./types";
 
 export default function App() {
   const [course, setCourse] = useState<Course | null>(null);
-  const [startLectureId, setStartLectureId] = useState<string | undefined>();
+  const [openOptions, setOpenOptions] = useState<OpenOptions>({});
   const [opening, setOpening] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [accent, setAccent] = useAccentColor();
+  const [wallpaper, setWallpaper] = useWallpaper();
 
-  const openCourse = useCallback(async (path: string, lectureId?: string) => {
+  const openCourse = useCallback(async (path: string, options: OpenOptions = {}) => {
     setOpening(true);
     setError(null);
-    setStartLectureId(lectureId);
+    setOpenOptions(options);
     try {
       setCourse(await api.openCourse(path));
     } catch (e) {
@@ -33,7 +35,7 @@ export default function App() {
   return (
     <>
       {course ? (
-        <CoursePlayer key={course.id} course={course} startLectureId={startLectureId} onBack={() => setCourse(null)} />
+        <CoursePlayer key={course.id} course={course} options={openOptions} onBack={() => setCourse(null)} />
       ) : (
         <Library
           onOpen={openCourse}
@@ -42,6 +44,8 @@ export default function App() {
           onDismissError={() => setError(null)}
           accent={accent}
           onAccentChange={setAccent}
+          wallpaper={wallpaper}
+          onWallpaperChange={setWallpaper}
         />
       )}
       {dragging && <DropOverlay />}
