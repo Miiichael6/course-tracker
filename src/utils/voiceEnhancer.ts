@@ -33,6 +33,19 @@ export const MAKEUP_GAIN_DB = 6;
 
 /** Time constant of the switch between the chain and the untouched sound, short enough to feel instant. */
 export const SWITCH_FADE_SECONDS = 0.03;
+/** Five time constants: by then a fade has covered 99% of the way. */
+export const SWITCH_SETTLED_SECONDS = SWITCH_FADE_SECONDS * 5;
+
+/** RNNoise ("Quitar ruido") only works at 48 kHz, so the whole chain runs at it; WebView2 resamples the media. */
+export const CHAIN_SAMPLE_RATE = 48000;
+/** Stereo at most: each channel gets its own RNNoise state. */
+export const SUPPRESSOR_MAX_CHANNELS = 2;
+/**
+ * The RNNoise worklet holds 640 samples (~13 ms at 48 kHz) to group the render's 128-sample blocks
+ * into its 480-sample frames. When it starts hearing again, its fade-in waits this long so what
+ * was left over from the last time it ran is never heard.
+ */
+export const SUPPRESSOR_WARMUP_SECONDS = 0.02;
 
 export function decibelsToGain(decibels: number): number {
   return 10 ** (decibels / 20);

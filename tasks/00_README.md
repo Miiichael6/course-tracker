@@ -58,7 +58,7 @@ Documento fuente: [../docs/concepto.md](../docs/concepto.md)
 | 11 | [Bandeja del sistema y recordatorios](done/11_bandeja_y_recordatorios.md) | 8 Motivación | 09 | ✅ Terminada |
 | 12 | [Widget de escritorio](done/12_widget_escritorio.md) | 8 Motivación | 11 | ✅ Terminada |
 | 13 | [Voz clara: realce de voz en el reproductor](done/13_voz_clara.md) | 9 Reproductor avanzado | 12 | ✅ Terminada |
-| 14 | [Supresión de ruido con RNNoise (opcional)](pending/14_supresion_ruido.md) | 9 Reproductor avanzado | 13 | ⬜ Pendiente |
+| 14 | [Supresión de ruido con RNNoise (opcional)](done/14_supresion_ruido.md) | 9 Reproductor avanzado | 13 | ✅ Terminada |
 
 ## Cobertura del documento fuente
 

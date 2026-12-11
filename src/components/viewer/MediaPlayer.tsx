@@ -6,6 +6,7 @@ import { fileUrl } from "../../api";
 import { clearActiveMedia, setActiveMedia } from "../../hooks/useActiveMedia";
 import { useFullscreenMotion } from "../../hooks/useFullscreenMotion";
 import { useSubtitleTracks } from "../../hooks/useSubtitleTracks";
+import { useNoiseSuppression } from "../../hooks/useNoiseSuppression";
 import { useVoiceBoost } from "../../hooks/useVoiceBoost";
 import { useVoiceChain } from "../../hooks/useVoiceChain";
 import type { Lecture } from "../../types";
@@ -17,7 +18,7 @@ import SeekButtons from "./SeekButtons";
 import SubtitleOverlay from "./SubtitleOverlay";
 import TheaterButton from "./TheaterButton";
 import UnsupportedMedia from "./UnsupportedMedia";
-import VoiceBoostSwitch from "./VoiceBoostSwitch";
+import VoiceSwitches from "./VoiceSwitches";
 import "@videojs/react/audio/skin.css";
 import "@videojs/react/video/skin.css";
 
@@ -77,11 +78,12 @@ export default function MediaPlayer({
   }, [media]);
 
   const voiceBoost = useVoiceBoost();
-  useVoiceChain(media, voiceBoost.enabled);
+  const noiseSuppression = useNoiseSuppression();
+  useVoiceChain(media, { voiceBoost: voiceBoost.enabled, noiseSuppression: noiseSuppression.active });
 
   const mediaProps = {
     src: fileUrl(lecture.path),
-    // Web Audio ("Voz clara") only hears media loaded with CORS; without it the audio goes silent.
+    // Web Audio ("Voz clara", "Quitar ruido") only hears media loaded with CORS; without it the audio goes silent.
     crossOrigin: "anonymous" as const,
     preload: "metadata" as const,
     autoPlay,
@@ -135,7 +137,7 @@ export default function MediaPlayer({
               <Audio {...mediaProps} ref={setAudioElement} />
             </AudioSkin>
           </AudioPlayer>
-          <VoiceBoostSwitch stage={audioStage} />
+          <VoiceSwitches stage={audioStage} />
         </div>
       ) : (
         <div className="media-stage" ref={setStage}>
@@ -148,7 +150,7 @@ export default function MediaPlayer({
             </VideoSkin>
           </VideoPlayer>
           {note && <NoteMarkers stage={stage} media={videoElement} note={note.text} />}
-          <VoiceBoostSwitch stage={stage} />
+          <VoiceSwitches stage={stage} />
           {theater && <TheaterButton stage={stage} active={theater.active} onToggle={theater.onToggle} />}
           {failed && <UnsupportedMedia lecture={lecture} />}
         </div>

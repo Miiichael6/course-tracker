@@ -359,21 +359,41 @@ export function saveNoteView(view: NoteView): void {
   }
 }
 
-const VOICE_BOOST_KEY = "pirate-course-tracker:voice-boost";
-
-/** Whether "Voz clara" (utils/voiceEnhancer.ts) processes the lecture's audio; off when nothing valid is stored. */
-export function loadVoiceBoost(): boolean {
+/** An on/off choice that is off when nothing valid is stored. */
+function loadSwitch(key: string): boolean {
   try {
-    return localStorage.getItem(VOICE_BOOST_KEY) === "true";
+    return localStorage.getItem(key) === "true";
   } catch {
     return false;
   }
 }
 
-export function saveVoiceBoost(enabled: boolean): void {
+function saveSwitch(key: string, enabled: boolean): void {
   try {
-    localStorage.setItem(VOICE_BOOST_KEY, String(enabled));
+    localStorage.setItem(key, String(enabled));
   } catch {
     // Storage unavailable: the choice only lasts this session.
   }
+}
+
+const VOICE_BOOST_KEY = "pirate-course-tracker:voice-boost";
+
+/** Whether "Voz clara" (utils/voiceEnhancer.ts) processes the lecture's audio. */
+export function loadVoiceBoost(): boolean {
+  return loadSwitch(VOICE_BOOST_KEY);
+}
+
+export function saveVoiceBoost(enabled: boolean): void {
+  saveSwitch(VOICE_BOOST_KEY, enabled);
+}
+
+const NOISE_SUPPRESSION_KEY = "pirate-course-tracker:noise-suppression";
+
+/** Whether "Quitar ruido" (audio/noiseStage.ts) removes the lecture's background noise. */
+export function loadNoiseSuppression(): boolean {
+  return loadSwitch(NOISE_SUPPRESSION_KEY);
+}
+
+export function saveNoiseSuppression(enabled: boolean): void {
+  saveSwitch(NOISE_SUPPRESSION_KEY, enabled);
 }
