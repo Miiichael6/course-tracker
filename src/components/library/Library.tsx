@@ -2,6 +2,8 @@ import { ask, open } from "@tauri-apps/plugin-dialog";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../../api";
 import type { LibraryItem, RecentItem } from "../../types";
+import type { AccentId } from "../../utils/accentPalette";
+import { PICKABLE_IMAGE_EXTENSIONS } from "../../utils/fileKinds";
 import { arrangeLibrary, countFavorites, withFavorite } from "../../utils/library";
 import {
   LIBRARY_VIEWS,
@@ -13,10 +15,9 @@ import {
 } from "../../utils/preferences";
 import Icon from "../Icon";
 import WindowControls from "../window/WindowControls";
+import AccentPicker from "./AccentPicker";
 import CourseCard from "./CourseCard";
 import RecentList from "./RecentList";
-
-const COVER_EXTENSIONS = ["png", "jpg", "jpeg", "webp", "gif", "bmp", "avif"];
 
 const VIEW_LABELS: Record<LibraryView, string> = {
   courses: "Cursos",
@@ -29,9 +30,11 @@ interface Props {
   opening: boolean;
   error: string | null;
   onDismissError: () => void;
+  accent: AccentId;
+  onAccentChange: (accent: AccentId) => void;
 }
 
-export default function Library({ onOpen, opening, error, onDismissError }: Props) {
+export default function Library({ onOpen, opening, error, onDismissError, accent, onAccentChange }: Props) {
   const [items, setItems] = useState<LibraryItem[] | null>(null);
   const [recent, setRecent] = useState<RecentItem[]>([]);
   const [view, setView] = useState(loadLibraryView);
@@ -94,7 +97,7 @@ export default function Library({ onOpen, opening, error, onDismissError }: Prop
   const pickCover = async (item: LibraryItem) => {
     const image = await open({
       title: `Portada de "${item.title}"`,
-      filters: [{ name: "Imágenes", extensions: COVER_EXTENSIONS }],
+      filters: [{ name: "Imágenes", extensions: PICKABLE_IMAGE_EXTENSIONS }],
     });
     if (typeof image === "string") changeCover(item, image);
   };
@@ -110,9 +113,12 @@ export default function Library({ onOpen, opening, error, onDismissError }: Prop
           <img src="/icon.svg" alt="" width={28} height={28} />
           <span data-tauri-drag-region>Pirate Course Tracker</span>
         </div>
-        <button className="button" onClick={pickFolder} disabled={opening}>
-          <Icon name="plus" /> Agregar curso
-        </button>
+        <div className="appbar__actions">
+          <AccentPicker accent={accent} onChange={onAccentChange} />
+          <button className="button button--small" onClick={pickFolder} disabled={opening}>
+            <Icon name="plus" size={16} /> Agregar curso
+          </button>
+        </div>
         <WindowControls />
       </header>
 

@@ -5,6 +5,7 @@ import {
   type SubtitlePosition,
 } from "./subtitlePosition";
 import { DEFAULT_SIDEBAR_WIDTH } from "./sidebarWidth";
+import { findAccent, type AccentId } from "./accentPalette";
 
 export interface PlayerPreferences {
   autoplay: boolean;
@@ -139,5 +140,24 @@ export function saveSubtitlePosition(position: SubtitlePosition): void {
     localStorage.setItem(SUBTITLE_POSITION_KEY, JSON.stringify(position));
   } catch {
     // Storage unavailable: the position only lasts this session.
+  }
+}
+
+const ACCENT_KEY = "pirate-course-tracker:accent";
+
+/** Accent color the user chose; the default blue when none (or an unknown one) is stored. */
+export function loadAccent(): AccentId {
+  try {
+    return findAccent(localStorage.getItem(ACCENT_KEY)).id;
+  } catch {
+    return findAccent(null).id;
+  }
+}
+
+export function saveAccent(accent: AccentId): void {
+  try {
+    localStorage.setItem(ACCENT_KEY, accent);
+  } catch {
+    // Storage unavailable: the color only lasts this session.
   }
 }

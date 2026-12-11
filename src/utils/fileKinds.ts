@@ -1,6 +1,9 @@
 /** How a resource can be shown inside the app; anything else opens with the system. */
 export type PreviewKind = "image" | "text" | "pdf";
 
+/** Images the user can pick as a course cover or reading background (what every webview shows). */
+export const PICKABLE_IMAGE_EXTENSIONS = ["png", "jpg", "jpeg", "webp", "gif", "bmp", "avif"];
+
 const IMAGE_EXTENSIONS = ["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp", "ico", "avif"];
 
 const TEXT_EXTENSIONS = [

@@ -34,7 +34,7 @@ Documento fuente: [../docs/concepto.md](../docs/concepto.md)
 
 - [x] **D3** El skill de tareas pide arquitectura hexagonal (domain/application/infrastructure/ui), pero este proyecto usa `components/`, `hooks/`, `utils/` y en Rust `store.rs`/`scanner.rs`. ¿Las tareas 07 y 08 siguen la estructura actual (recomendado: son cambios pequeños) o se reestructura? → **Estructura actual** (2026-12-10)
 - [x] **D4** ¿Cómo se ven los favoritos en la biblioteca? (a) primero en la grilla, (b) chip/pestaña "Favoritos" que filtra, (c) ambos (recomendado) → **(c) ambos** (2026-12-10)
-- [ ] **D5** ¿Qué colores lleva la paleta? Propuesta: azul (actual), violeta, verde, naranja, rosa y rojo. ¿El selector va solo en la barra de la biblioteca (recomendado) o también en el reproductor? → bloquea 08
+- [x] **D5** ¿Qué colores lleva la paleta? Propuesta: azul (actual), violeta, verde, naranja, rosa y rojo. ¿El selector va solo en la barra de la biblioteca (recomendado) o también en el reproductor? → **Azul (actual), violeta, verde, naranja, rosa y rojo; selector solo en la barra de la biblioteca** (2026-12-10)
 
 ## Tablero
 
@@ -47,7 +47,7 @@ Documento fuente: [../docs/concepto.md](../docs/concepto.md)
 | 05 | [Pestañas: resumen, recursos y notas](done/05_pestanas_recursos_notas.md) | 5 Pestañas | 03 | ✅ Terminada |
 | 06 | [Acabado visual e instalador](in_progress/06_acabado_build.md) | 6 Cierre | 04, 05 | 🔄 En progreso |
 | 07 | [Cursos favoritos](in_progress/07_cursos_favoritos.md) | 7 Personalización | 02 | 🔄 En progreso |
-| 08 | [Paleta de color de acento y botón "Agregar curso" más compacto](pending/08_paleta_color_y_appbar.md) | 7 Personalización | 07 | ⛔ Bloqueada (D5) |
+| 08 | [Paleta de color de acento y botón "Agregar curso" más compacto](in_progress/08_paleta_color_y_appbar.md) | 7 Personalización | 07 | 🔄 En progreso |
 
 ## Cobertura del documento fuente
 
