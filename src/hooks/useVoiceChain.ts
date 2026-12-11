@@ -27,16 +27,22 @@ function releaseWhenDetached(media: HTMLMediaElement) {
   });
 }
 
+export interface VoiceOptions {
+  voiceBoost: boolean;
+  noiseSuppression: boolean;
+}
+
 /**
- * Applies "Voz clara" to the player's media. The chain is built the first time it's switched on,
- * so audio of someone who never uses it doesn't go through Web Audio at all.
+ * Applies "Quitar ruido" and "Voz clara" to the player's media. The chain is built the first time
+ * either is switched on, so audio of someone who never uses them doesn't go through Web Audio at all.
  */
-export function useVoiceChain(media: HTMLMediaElement | null, enabled: boolean) {
+export function useVoiceChain(media: HTMLMediaElement | null, { voiceBoost, noiseSuppression }: VoiceOptions) {
   useEffect(() => {
     if (!media) return;
-    const chain = chains.get(media) ?? (enabled ? attachChain(media) : null);
-    chain?.setEnabled(enabled);
-  }, [media, enabled]);
+    const chain = chains.get(media) ?? (voiceBoost || noiseSuppression ? attachChain(media) : null);
+    chain?.setVoiceBoost(voiceBoost);
+    chain?.setNoiseSuppression(noiseSuppression);
+  }, [media, voiceBoost, noiseSuppression]);
 
   useEffect(() => {
     if (!media) return;
