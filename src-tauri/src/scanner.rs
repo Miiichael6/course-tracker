@@ -238,14 +238,20 @@ fn build_section(
     })
 }
 
-/// The video or audio in the same folder whose stem is the longest prefix of `file`'s stem
+/// The video or audio whose stem is the longest prefix of `file`'s stem
 /// ("003 Intro.mp4" owns "003 Intro.srt", "003 Intro.es.vtt" and "003 Intro.txt").
+/// It is looked for in the file's own folder first, then in the one above, for courses
+/// that keep them in a subfolder ("003 Intro.mp4" owns "Transcriptions/003 Intro.txt").
 fn media_owner<'a>(media: &'a [PathBuf], file: &Path) -> Option<&'a PathBuf> {
     let file_stem = stem(file).to_lowercase();
-    media
-        .iter()
-        .filter(|m| m.parent() == file.parent() && file_stem.starts_with(&stem(m).to_lowercase()))
-        .max_by_key(|m| stem(m).len())
+    let folder = file.parent();
+    let owner_in = |dir: Option<&Path>| {
+        media
+            .iter()
+            .filter(|m| dir.is_some() && m.parent() == dir && file_stem.starts_with(&stem(m).to_lowercase()))
+            .max_by_key(|m| stem(m).len())
+    };
+    owner_in(folder).or_else(|| owner_in(folder.and_then(Path::parent)))
 }
 
 fn to_resource(path: &Path) -> Resource {
@@ -389,6 +395,25 @@ mod tests {
         assert!(lectures[1].transcript.is_none());
         assert!(lectures[2].transcript.as_deref().unwrap().ends_with("003 Video.es.txt"));
         assert_eq!(course.total_lectures, 3);
+    }
+
+    #[test]
+    fn transcripts_in_a_subfolder_attach_to_their_video() {
+        let dir = std::env::temp_dir().join(format!("pct-scan-sub-{}", std::process::id()));
+        let section = dir.join("06 Regresión");
+        fs::create_dir_all(section.join("Transcriptions")).unwrap();
+        fs::create_dir_all(dir.join("07 Otra")).unwrap();
+        fs::write(dir.join("07 Otra/001 Otra.mp4"), "x").unwrap();
+        for name in ["001 Intro.mp4", "002 Lineal.mp4", "Transcriptions/001 Intro.txt", "Transcriptions/002 Lineal.txt"] {
+            fs::write(section.join(name), "x").unwrap();
+        }
+        let course = scan(&dir).unwrap();
+        fs::remove_dir_all(&dir).ok();
+
+        let lectures = &course.sections[0].lectures;
+        assert_eq!(lectures.len(), 2);
+        assert!(lectures[0].transcript.as_deref().unwrap().ends_with("001 Intro.txt"));
+        assert!(lectures[1].transcript.as_deref().unwrap().ends_with("002 Lineal.txt"));
     }
 
     #[test]
