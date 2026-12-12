@@ -1,3 +1,19 @@
+# Dependencias
+node_modules
+
+# Builds del frontend
+dist
+dist-ssr
+*.tsbuildinfo
+.vite
+
+# Builds de Rust / Tauri
+src-tauri/target
+src-tauri/gen
+
+# Ejecutables generados (npm run build:app)
+app
+
 # Logs
 logs
 *.log
@@ -7,21 +23,25 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
+# Variables de entorno y archivos locales
+.env
+.env.*
 *.local
 
-# Editor directories and files
+# Cachés de herramientas
+.impeccable/hook.cache.json
+.claude/settings.local.json
+coverage
+
+# Editor y sistema operativo
 .vscode/*
 !.vscode/extensions.json
 .idea
 .DS_Store
+Thumbs.db
+desktop.ini
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
-
-# Ejecutables generados
-app
