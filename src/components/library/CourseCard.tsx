@@ -22,7 +22,9 @@ const HUE_STEPS = 360;
 
 /** Same course, same cover color. */
 function coverHue(id: string): number {
-  return parseInt(id.slice(0, 6), 16) % HUE_STEPS;
+  // The blues (200-260) are left out: they clash with the black and the warm light around the cards.
+  const hue = (parseInt(id.slice(0, 6), 16) % HUE_STEPS) * (300 / HUE_STEPS);
+  return Math.round(hue < 200 ? hue : hue + 60);
 }
 
 function initials(title: string): string {
@@ -49,7 +51,7 @@ export default function CourseCard({ item, order, onOpen, onRemove, onPickCover,
       <div className="course-card__media">
         <button
           className="course-card__cover"
-          style={{ background: `linear-gradient(135deg, hsl(${hue} 70% 45%), hsl(${(hue + 40) % HUE_STEPS} 75% 30%))` }}
+          style={{ background: `hsl(${hue} 60% 30%)` }}
           onClick={() => onOpen(item)}
           disabled={!item.exists}
           title={item.exists ? "Abrir curso" : "La carpeta ya no existe"}

@@ -1,0 +1,242 @@
+/* The spider under the list of exercises. It moves in whole pixels of its sprite, hence the steps. */
+
+.mascot {
+  --pixel: 8px;
+  --spider: light-dark(#3d3d3d, #77777d);
+  --spider-shadow: light-dark(#000, #3c3c42);
+  position: relative;
+  flex: none;
+  height: calc(var(--pixel) * 17);
+  overflow: hidden;
+}
+
+.mascot__drop {
+  position: absolute;
+  inset: 0;
+  animation: mascot-drop 300ms var(--ease-out) both;
+}
+
+.mascot__thread {
+  position: absolute;
+  top: -100%;
+  bottom: calc(var(--pixel) * 12);
+  left: 50%;
+  width: 2px;
+  background: var(--edge);
+}
+
+.mascot__spider {
+  position: absolute;
+  bottom: var(--pixel);
+  left: calc(50% - var(--pixel) * 10);
+  width: calc(var(--pixel) * 20);
+  height: calc(var(--pixel) * 12);
+  overflow: visible;
+}
+
+.mascot__body,
+.mascot__leg {
+  fill: var(--spider);
+}
+
+.mascot__shadow,
+.mascot__leg--c,
+.mascot__leg--d,
+.mascot__leg--h {
+  fill: var(--spider-shadow);
+}
+
+.mascot__white {
+  fill: #f8f8f8;
+}
+
+.mascot__pupil {
+  fill: #000;
+}
+
+@keyframes mascot-drop {
+  from {
+    transform: translateY(-110%);
+  }
+}
+
+/* Right: jumps with its legs up among sparks, and keeps waving. */
+
+.mascot--right .mascot__spider {
+  animation: mascot-jump 360ms 280ms steps(3) 3;
+}
+
+.mascot--right :is(.mascot__leg--a, .mascot__leg--d) {
+  animation: mascot-leg-up 360ms 280ms steps(1) infinite;
+}
+
+.mascot--right :is(.mascot__leg--b, .mascot__leg--c) {
+  animation: mascot-leg-up 360ms 460ms steps(1) infinite;
+}
+
+.mascot__spark {
+  position: absolute;
+  bottom: calc(var(--pixel) * 7);
+  left: calc(50% - var(--pixel) / 2);
+  width: var(--pixel);
+  height: var(--pixel);
+  background: var(--accent);
+  opacity: 0;
+  animation: mascot-spark 620ms 300ms steps(8) 2;
+}
+
+.mascot__spark:nth-of-type(even) {
+  background: var(--success);
+}
+
+.mascot__spark:nth-of-type(1) { --x: -12; --y: -5; }
+.mascot__spark:nth-of-type(2) { --x: -9; --y: -8; }
+.mascot__spark:nth-of-type(3) { --x: -5; --y: -9; }
+.mascot__spark:nth-of-type(4) { --x: -12; --y: 1; }
+.mascot__spark:nth-of-type(5) { --x: 12; --y: -5; }
+.mascot__spark:nth-of-type(6) { --x: 9; --y: -8; }
+.mascot__spark:nth-of-type(7) { --x: 5; --y: -9; }
+.mascot__spark:nth-of-type(8) { --x: 12; --y: 1; }
+
+@keyframes mascot-jump {
+  50% {
+    transform: translateY(calc(var(--pixel) * -3));
+  }
+}
+
+@keyframes mascot-leg-up {
+  50% {
+    transform: translateY(-1px);
+  }
+}
+
+@keyframes mascot-spark {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(calc(var(--pixel) * var(--x)), calc(var(--pixel) * var(--y)));
+  }
+}
+
+/* Partial: looks to both sides, blinks and taps a foot. */
+
+.mascot--partial .mascot__spider {
+  animation: mascot-sway 1.2s 300ms steps(1) 2;
+}
+
+.mascot--partial .mascot__pupil {
+  animation: mascot-look 2.4s 300ms steps(1) infinite;
+}
+
+.mascot--partial .mascot__eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mascot-blink 2.4s 300ms steps(1) infinite;
+}
+
+.mascot--partial .mascot__leg--e {
+  animation: mascot-leg-up 400ms 300ms steps(1) infinite;
+}
+
+@keyframes mascot-sway {
+  25% {
+    transform: translateX(calc(var(--pixel) * -1));
+  }
+  50% {
+    transform: none;
+  }
+  75% {
+    transform: translateX(var(--pixel));
+  }
+}
+
+@keyframes mascot-look {
+  10% {
+    transform: translateX(-1px);
+  }
+  40% {
+    transform: translateX(1px);
+  }
+  70% {
+    transform: none;
+  }
+}
+
+@keyframes mascot-blink {
+  80% {
+    transform: scaleY(0.2);
+  }
+  86% {
+    transform: none;
+  }
+}
+
+/* Wrong: the signal breaks, it is left lying on its legs and twitches now and then. */
+
+.mascot--wrong .mascot__spider {
+  animation:
+    mascot-glitch 420ms 260ms steps(1) 2,
+    mascot-twitch 2.6s 1.1s steps(1) infinite;
+}
+
+.mascot--wrong :is(.mascot__body, .mascot__shadow, .mascot__eye) {
+  animation: mascot-slump 1ms 1.1s forwards;
+}
+
+@keyframes mascot-glitch {
+  0% {
+    transform: translateX(calc(var(--pixel) * -1));
+    filter: drop-shadow(6px 0 #ff2a5f) drop-shadow(-6px 0 #16e0ff);
+  }
+  20% {
+    transform: translateX(var(--pixel)) skewX(-14deg);
+    clip-path: inset(0 -20% 45% -20%);
+    filter: drop-shadow(-8px 0 #ff2a5f) drop-shadow(8px 0 #16e0ff);
+  }
+  40% {
+    transform: translateX(calc(var(--pixel) * -2));
+    clip-path: inset(35% -20% 0 -20%);
+    filter: drop-shadow(8px 0 #16e0ff);
+  }
+  60% {
+    transform: skewX(18deg);
+    clip-path: none;
+    filter: drop-shadow(-6px 0 #ff2a5f) drop-shadow(6px 0 #16e0ff);
+  }
+  80% {
+    transform: translateX(var(--pixel));
+    filter: none;
+  }
+}
+
+@keyframes mascot-twitch {
+  90% {
+    transform: translateX(calc(var(--pixel) * -0.5));
+    filter: drop-shadow(5px 0 #ff2a5f) drop-shadow(-5px 0 #16e0ff);
+  }
+  95% {
+    transform: translateX(calc(var(--pixel) * 0.5));
+    filter: none;
+  }
+}
+
+@keyframes mascot-slump {
+  to {
+    transform: translateY(1px);
+  }
+}
+
+/* Short windows need the room for the list. */
+@media (max-height: 640px) {
+  .mascot {
+    --pixel: 5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot * {
+    animation: none !important;
+  }
+}

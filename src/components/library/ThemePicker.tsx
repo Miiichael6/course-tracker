@@ -1,31 +1,50 @@
 import { useCallback, useRef, useState, type CSSProperties } from "react";
+import { useColorScheme } from "../../hooks/useColorScheme";
+import { useDarkScheme } from "../../hooks/useDarkScheme";
 import { useDismiss } from "../../hooks/useDismiss";
-import { ACCENT_COLORS, findAccent, type AccentColor, type AccentId } from "../../utils/accentPalette";
-import { findWallpaper, WALLPAPERS, type WallpaperId } from "../../utils/wallpapers";
+import { ACCENT_COLORS, type AccentColor, type AccentId } from "../../utils/accentPalette";
+import type { ColorScheme } from "../../utils/preferences";
+import { SHADOW_STYLES, shadowVariables, type ShadowStyle } from "../../utils/shadowPattern";
+import { WALLPAPERS, type WallpaperId } from "../../utils/wallpapers";
 import Icon from "../Icon";
 
 interface Props {
   accent: AccentId;
   onAccentChange: (accent: AccentId) => void;
+  shadow: ShadowStyle;
+  onShadowChange: (shadow: ShadowStyle) => void;
   wallpaper: WallpaperId | null;
   onWallpaperChange: (wallpaper: WallpaperId | null) => void;
 }
+
+const SCHEMES: { value: ColorScheme; label: string }[] = [
+  { value: null, label: "Windows" },
+  { value: "light", label: "Claro" },
+  { value: "dark", label: "Oscuro" },
+];
 
 /** Both tones go to CSS, which shows the one of the current light/dark scheme. */
 const swatchTones = (color: AccentColor) =>
   ({ "--swatch-light": color.light.accent, "--swatch-dark": color.dark.accent }) as CSSProperties;
 
 /**
- * Button in the library bar that opens the theme panel: the accent color and the wallpaper of the
- * whole interface. It stays open while choosing, so the options can be tried one after another.
+ * Button in the library bar that opens the theme panel: light or dark mode, the accent color, the
+ * shadows and the wallpaper of the whole interface. It stays open while choosing, so the options can be tried one after another.
  */
-export default function ThemePicker({ accent, onAccentChange, wallpaper, onWallpaperChange }: Props) {
+export default function ThemePicker({
+  accent,
+  onAccentChange,
+  shadow,
+  onShadowChange,
+  wallpaper,
+  onWallpaperChange,
+}: Props) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const [scheme, setScheme] = useColorScheme();
+  const dark = useDarkScheme();
   const close = useCallback(() => setOpen(false), []);
   useDismiss(open, rootRef, close);
-  const current = findAccent(accent);
-  const currentWallpaper = findWallpaper(wallpaper);
 
   return (
     <div className="accent-picker" ref={rootRef}>
@@ -34,16 +53,44 @@ export default function ThemePicker({ accent, onAccentChange, wallpaper, onWallp
         onClick={() => setOpen(!open)}
         aria-expanded={open}
         aria-haspopup="dialog"
-        title={`Tema: ${current.label}, fondo ${currentWallpaper?.label ?? "ninguno"}`}
+        title="Tema: modo claro u oscuro, color, sombra y fondo"
       >
         <span className="accent-picker__swatch accent-picker__swatch--current" />
       </button>
       {open && (
         <div className="menu-list accent-picker__menu" role="dialog" aria-label="Tema">
+          <p className="accent-picker__heading" id="theme-scheme-heading">
+            Modo
+          </p>
+          <div
+            className="segmented accent-picker__scheme"
+            role="radiogroup"
+            aria-labelledby="theme-scheme-heading"
+            style={
+              {
+                "--options": SCHEMES.length,
+                "--selected": SCHEMES.findIndex(({ value }) => value === scheme),
+              } as CSSProperties
+            }
+          >
+            {SCHEMES.map(({ value, label }) => (
+              <button
+                key={label}
+                className={`segmented__option ${value === scheme ? "is-selected" : ""}`}
+                role="radio"
+                aria-checked={value === scheme}
+                title={value ? undefined : "Igual que Windows"}
+                onClick={() => setScheme(value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
           <p className="accent-picker__heading" id="theme-color-heading">
             Color
           </p>
-          <ul role="radiogroup" aria-labelledby="theme-color-heading">
+          <ul className="accent-picker__colors" role="radiogroup" aria-labelledby="theme-color-heading">
             {ACCENT_COLORS.map((color) => (
               <li key={color.id}>
                 <button role="radio" aria-checked={color.id === accent} onClick={() => onAccentChange(color.id)}>
@@ -54,6 +101,29 @@ export default function ThemePicker({ accent, onAccentChange, wallpaper, onWallp
               </li>
             ))}
           </ul>
+
+          <p className="accent-picker__heading" id="theme-shadow-heading">
+            Sombra
+          </p>
+          <div className="shadow-grid" role="radiogroup" aria-labelledby="theme-shadow-heading">
+            {SHADOW_STYLES.map((style) => (
+              <button
+                key={style.id}
+                className="shadow-grid__tile"
+                role="radio"
+                aria-checked={style.id === shadow}
+                title={style.title}
+                style={shadowVariables(style.id, accent, dark) as CSSProperties}
+                onClick={() => onShadowChange(style.id)}
+              >
+                <span className="shadow-grid__samples">
+                  <span className="shadow-grid__sample" />
+                  {style.id === "mixed" && <span className="shadow-grid__sample shadow-grid__sample--big" />}
+                </span>
+                {style.label}
+              </button>
+            ))}
+          </div>
 
           <p className="accent-picker__heading" id="theme-wallpaper-heading">
             Fondo

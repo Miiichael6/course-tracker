@@ -10,6 +10,7 @@ import type {
   StudyDay,
 } from "./types";
 import type { DailyGoal } from "./utils/dailyGoal";
+import type { CourseQuizzes } from "./utils/review/quiz";
 
 /** Sent by the tray's "Continuar estudiando" (src-tauri/src/tray.rs). */
 export const TRAY_CONTINUE_EVENT = "tray://continue-studying";
@@ -28,6 +29,8 @@ export const api = {
   setCourseFavorite: (id: string, favorite: boolean) => invoke<void>("set_course_favorite", { id, favorite }),
   getProgress: (id: string) => invoke<Progress>("get_progress", { id }),
   saveProgress: (id: string, progress: Progress) => invoke<void>("save_progress", { id, progress }),
+  getQuizzes: (id: string) => invoke<CourseQuizzes>("get_quizzes", { id }),
+  saveQuizzes: (id: string, quizzes: CourseQuizzes) => invoke<void>("save_quizzes", { id, quizzes }),
   recordWatched: (lecture: RecentLecture) => invoke<void>("record_watched", { lecture }),
   getRecent: () => invoke<RecentItem[]>("get_recent"),
   recordStudy: (batch: StudyDay) => invoke<void>("record_study", { ...batch }),

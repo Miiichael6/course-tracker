@@ -1,10 +1,11 @@
 import { ask, open } from "@tauri-apps/plugin-dialog";
-import { useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { api, TRAY_CONTINUE_EVENT } from "../../api";
 import { useContinueTarget, type ContinueTarget } from "../../hooks/useContinueTarget";
 import { useAppEvent } from "../../hooks/useAppEvent";
 import type { LibraryItem, OpenOptions, RecentItem } from "../../types";
 import type { AccentId } from "../../utils/accentPalette";
+import type { ShadowStyle } from "../../utils/shadowPattern";
 import type { WallpaperId } from "../../utils/wallpapers";
 import { PICKABLE_IMAGE_EXTENSIONS } from "../../utils/fileKinds";
 import { arrangeLibrary, countFavorites, withFavorite } from "../../utils/library";
@@ -24,6 +25,9 @@ import CourseCard from "./CourseCard";
 import DailyGoal from "./DailyGoal";
 import RecentList from "./RecentList";
 
+/** Minigame gallery, only in development: the build drops the import and everything behind it. */
+const MiniGamesDevButton = import.meta.env.DEV ? lazy(() => import("../review/MiniGamesDevButton")) : null;
+
 const VIEW_LABELS: Record<LibraryView, string> = {
   courses: "Cursos",
   recent: "Últimos vistos",
@@ -37,11 +41,24 @@ interface Props {
   onDismissError: () => void;
   accent: AccentId;
   onAccentChange: (accent: AccentId) => void;
+  shadow: ShadowStyle;
+  onShadowChange: (shadow: ShadowStyle) => void;
   wallpaper: WallpaperId | null;
   onWallpaperChange: (wallpaper: WallpaperId | null) => void;
 }
 
-export default function Library({ onOpen, opening, error, onDismissError, accent, onAccentChange, wallpaper, onWallpaperChange }: Props) {
+export default function Library({
+  onOpen,
+  opening,
+  error,
+  onDismissError,
+  accent,
+  onAccentChange,
+  shadow,
+  onShadowChange,
+  wallpaper,
+  onWallpaperChange,
+}: Props) {
   const [items, setItems] = useState<LibraryItem[] | null>(null);
   const [recent, setRecent] = useState<RecentItem[]>([]);
   const [view, setView] = useState(loadLibraryView);
@@ -72,7 +89,7 @@ export default function Library({ onOpen, opening, error, onDismissError, accent
 
   const removeCourse = async (item: LibraryItem) => {
     const confirmed = await ask(
-      `¿Quitar "${item.title}" de tu biblioteca?\nSe borra su progreso; los archivos del curso no se tocan.`,
+      `¿Quitar "${item.title}" de tu biblioteca?\nSe borran su progreso y sus quizzes; los archivos del curso no se tocan.`,
       { title: "Quitar curso", kind: "warning", okLabel: "Quitar", cancelLabel: "Cancelar" },
     );
     if (!confirmed) return;
@@ -127,10 +144,17 @@ export default function Library({ onOpen, opening, error, onDismissError, accent
           <span data-tauri-drag-region>Pirate Course Tracker</span>
         </div>
         <div className="appbar__actions">
+          {MiniGamesDevButton && (
+            <Suspense>
+              <MiniGamesDevButton />
+            </Suspense>
+          )}
           <DailyGoal courses={items ?? []} />
           <ThemePicker
             accent={accent}
             onAccentChange={onAccentChange}
+            shadow={shadow}
+            onShadowChange={onShadowChange}
             wallpaper={wallpaper}
             onWallpaperChange={onWallpaperChange}
           />

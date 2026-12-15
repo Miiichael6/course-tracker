@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Course, Lecture, Progress, Resource, Section } from "../../types";
 import { filterSections, lectureExtensions, sectionStats } from "../../utils/course";
 import Icon from "../Icon";
+import type { QuizActions } from "../review/quizActions";
 import LectureContextMenu, { type LectureMenuTarget } from "./LectureContextMenu";
 import SectionContextMenu, { type SectionMenuTarget } from "./SectionContextMenu";
 import SectionItem from "./SectionItem";
@@ -11,6 +12,7 @@ interface Props {
   progress: Progress;
   thumbnails: Record<string, string>;
   currentId: string | null;
+  quiz: QuizActions;
   onSelect: (lecture: Lecture) => void;
   onToggleComplete: (lecture: Lecture) => void;
   /** Marks or unmarks several lectures at once. */
@@ -26,6 +28,7 @@ export default function Sidebar({
   progress,
   thumbnails,
   currentId,
+  quiz,
   onSelect,
   onToggleComplete,
   onSetComplete,
@@ -91,6 +94,9 @@ export default function Sidebar({
     <aside className="sidebar">
       <header className="sidebar__header">
         <h2>Contenido del curso</h2>
+        <button className="icon-button" onClick={() => quiz.onCreate([])} title="Crear quizzes">
+          <Icon name="gamepad" size={18} />
+        </button>
         <button className="icon-button" onClick={onClose} title="Ocultar">
           <Icon name="close" size={16} />
         </button>
@@ -130,8 +136,10 @@ export default function Sidebar({
             progress={progress}
             thumbnails={thumbnails}
             currentId={currentId}
+            quizzes={quiz.quizzes}
             forceOpen={searching}
             onSelect={onSelect}
+            onPlayQuiz={(lecture) => quiz.onPlay([lecture])}
             onToggleComplete={onToggleComplete}
             onOpenResource={onOpenResource}
             onLectureMenu={openMenu}
@@ -148,6 +156,7 @@ export default function Sidebar({
         <LectureContextMenu
           target={menu}
           completed={completed.has(menu.lecture.id)}
+          quiz={quiz}
           onToggleComplete={onToggleComplete}
           onCompleteUpTo={(lecture) => onSetComplete(idsUpTo((l) => l.id === lecture.id), true)}
           onReveal={onReveal}
@@ -158,6 +167,7 @@ export default function Sidebar({
         <SectionContextMenu
           target={sectionMenu}
           completed={completed}
+          quiz={quiz}
           folder={sectionFolder(course, sectionMenu.section)}
           onSelect={onSelect}
           onSetComplete={(lectures, complete) => onSetComplete(lectures.map((l) => l.id), complete)}

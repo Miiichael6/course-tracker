@@ -3,6 +3,10 @@ export interface AccentTones {
   accent: string;
   hover: string;
   soft: string;
+  /** The color as text or a thin line on the page; `accent` when missing. */
+  ink?: string;
+  /** Text over `accent` and `hover`; white when missing. */
+  on?: string;
 }
 
 export interface AccentColor {
@@ -13,11 +17,23 @@ export interface AccentColor {
 }
 
 /**
- * Accent colors the user can choose. White text sits on `accent` and `hover`, so every tone keeps
- * at least the contrast of the original dark-mode blue. The first one, blue, is the default and
+ * Accent colors the user can choose. The bright ones carry dark text (`on`) and need a darker `ink`
+ * to be read on a light page; the rest carry white text. The first one, yellow, is the default and
  * repeats tokens.css, which applies before this script runs.
  */
 export const ACCENT_COLORS = [
+  {
+    id: "yellow",
+    label: "Amarillo",
+    light: { accent: "#ffd300", hover: "#f0c400", soft: "#fff3b8", ink: "#7d5a00", on: "#111111" },
+    dark: { accent: "#ffd300", hover: "#ffe04d", soft: "#2e2707", on: "#111111" },
+  },
+  {
+    id: "neon",
+    label: "Verde neón",
+    light: { accent: "#03ef62", hover: "#02d958", soft: "#d3fbe2", ink: "#04713a", on: "#111111" },
+    dark: { accent: "#03ef62", hover: "#4df592", soft: "#0c2e1a", on: "#111111" },
+  },
   {
     id: "blue",
     label: "Azul",
@@ -59,7 +75,7 @@ export const ACCENT_COLORS = [
 type AccentOption = (typeof ACCENT_COLORS)[number];
 export type AccentId = AccentOption["id"];
 
-/** The accent with that id, or the default (blue) for an unknown or missing one. */
+/** The accent with that id, or the default (yellow) for an unknown or missing one. */
 export function findAccent(id: string | null): AccentOption {
   return ACCENT_COLORS.find((color) => color.id === id) ?? ACCENT_COLORS[0];
 }
@@ -71,5 +87,7 @@ export function accentVariables(color: AccentColor, dark: boolean): Record<strin
     "--accent": tones.accent,
     "--accent-hover": tones.hover,
     "--accent-soft": tones.soft,
+    "--accent-ink": tones.ink ?? tones.accent,
+    "--on-accent": tones.on ?? "#ffffff",
   };
 }

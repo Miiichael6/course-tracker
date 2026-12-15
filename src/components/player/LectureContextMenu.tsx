@@ -1,4 +1,7 @@
 import type { Lecture } from "../../types";
+import { isMediaLecture } from "../../utils/course";
+import { quizState } from "../../utils/review/quiz";
+import type { QuizActions } from "../review/quizActions";
 import ContextMenu, { type ContextMenuItem, type MenuPoint } from "./ContextMenu";
 
 export interface LectureMenuTarget extends MenuPoint {
@@ -8,6 +11,7 @@ export interface LectureMenuTarget extends MenuPoint {
 interface Props {
   target: LectureMenuTarget;
   completed: boolean;
+  quiz: QuizActions;
   onToggleComplete: (lecture: Lecture) => void;
   /** Marks every lecture before this one, and this one, as completed. */
   onCompleteUpTo: (lecture: Lecture) => void;
@@ -15,8 +19,33 @@ interface Props {
   onClose: () => void;
 }
 
+/** The video's quiz, or why it has none. Documents have no transcript, so they get nothing. */
+function quizItems(lecture: Lecture, quiz: QuizActions): ContextMenuItem[] {
+  if (!isMediaLecture(lecture)) return [];
+  const state = quizState(lecture, quiz.quizzes);
+  const create = (label: string): ContextMenuItem => ({ icon: "copy", label, onSelect: () => quiz.onCreate([lecture]) });
+  switch (state.status) {
+    case "ready":
+      return [
+        { icon: "gamepad", label: "Ver quiz", onSelect: () => quiz.onPlay([lecture]) },
+        create("Crear el quiz de nuevo"),
+        "separator",
+      ];
+    case "none":
+      return [
+        { icon: "gamepad", label: "Este video no tiene quiz", title: state.reason },
+        create("Crear el quiz de nuevo"),
+        "separator",
+      ];
+    case "no-transcript":
+      return [{ icon: "gamepad", label: "Sin quiz: falta la transcripción" }, "separator"];
+    case "pending":
+      return [create("Crear quiz"), "separator"];
+  }
+}
+
 /** Right-click menu of a lecture in the syllabus: its progress, and its files in the file explorer. */
-export default function LectureContextMenu({ target, completed, onToggleComplete, onCompleteUpTo, onReveal, onClose }: Props) {
+export default function LectureContextMenu({ target, completed, quiz, onToggleComplete, onCompleteUpTo, onReveal, onClose }: Props) {
   const { lecture } = target;
   // A ".txt" can be both the transcript and a subtitle: it is listed once, as the transcript.
   const subtitles = lecture.subtitles.filter((subtitle) => subtitle.path !== lecture.transcript);
@@ -30,6 +59,7 @@ export default function LectureContextMenu({ target, completed, onToggleComplete
     },
     { icon: "check", label: "Marcar como completado hasta aquí", onSelect: () => onCompleteUpTo(lecture) },
     "separator",
+    ...quizItems(lecture, quiz),
     { icon: "folder", label: "Mostrar en la carpeta", onSelect: () => onReveal(lecture.path) },
     ...(lecture.transcript
       ? [{ icon: "file", label: "Mostrar la transcripción", title: lecture.transcript, onSelect: () => onReveal(lecture.transcript!) } as const]

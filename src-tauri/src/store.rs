@@ -9,6 +9,7 @@ use chrono::{NaiveDate, NaiveDateTime};
 
 use crate::daily_goal::{date_key, goal_summary, DailyGoal, GoalSummary};
 use crate::history::{push_recent, RecentLecture};
+use crate::json_file;
 use crate::reminder::{due_reminder, is_valid_time, ReminderInputs, ReminderMessage, ReminderSettings};
 use crate::scanner::Course;
 use crate::study_log::{add_study, forget_course, StudyBatch, StudyDay};
@@ -125,13 +126,7 @@ impl Store {
     }
 
     fn persist(&self, data: &Data) -> Result<(), String> {
-        if let Some(dir) = self.path.parent() {
-            fs::create_dir_all(dir).map_err(|e| e.to_string())?;
-        }
-        let json = serde_json::to_string(data).map_err(|e| e.to_string())?;
-        let tmp = self.path.with_extension("json.tmp");
-        fs::write(&tmp, json).map_err(|e| e.to_string())?;
-        fs::rename(&tmp, &self.path).map_err(|e| e.to_string())
+        json_file::write(&self.path, data)
     }
 
     pub fn touch_course(&self, course: &Course, cover_video: Option<String>) -> Result<(), String> {

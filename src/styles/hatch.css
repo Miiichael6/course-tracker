@@ -1,0 +1,48 @@
+/* Textured blocks under what lifts or floats: dots, bars, a grid or a flat color, drawn in the
+   accent's tones by shadowPattern.ts. They are border images painted outside the box, so the box's own `overflow: hidden` doesn't cut
+   them. A border image replaces the border, which is drawn again as the background of its area.
+   `:root` keeps these above each component's own `background`. */
+
+:root
+  :is(
+    .course-card:hover,
+    .recent-list li:hover .recent-row:not(:disabled),
+    .notes-tab__item:hover .note-card,
+    .menu-list,
+    .daily-goal__panel,
+    .theater-panel__window,
+    .note-overlay__window,
+    .celebration,
+    .check-in,
+    .continue-hero,
+    .study-map-dialog,
+    .resource-preview,
+    .review-dialog,
+    .shadow-grid__sample
+  ) {
+  border-image: var(--hatch, var(--hatch-small, none)) 0 0 var(--hatch-size, 6) var(--hatch-size, 6) /
+    0 0 calc(var(--hatch-size, 6) * 1px) calc(var(--hatch-size, 6) * 1px) /
+    0 0 calc(var(--hatch-size, 6) * 1px) calc(var(--hatch-size, 6) * 1px);
+  background:
+    linear-gradient(var(--surface) 0 0) padding-box,
+    linear-gradient(var(--hatch-line, var(--edge)) 0 0) border-box;
+}
+
+/* The big ones cast a longer block. The sizes have to match the offsets drawn in the images. */
+.continue-hero,
+.study-map-dialog,
+.resource-preview,
+.review-dialog,
+.shadow-grid__sample--big {
+  --hatch: var(--hatch-big, none);
+  --hatch-size: 8;
+}
+
+.course-card:hover,
+.continue-hero {
+  --hatch-line: var(--lit-edge);
+}
+
+.note-card--current {
+  --hatch-line: var(--accent-ink);
+}

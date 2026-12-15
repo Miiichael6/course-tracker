@@ -17,40 +17,37 @@ export interface PageLook {
  */
 const DOCUMENT_STYLE = `
   :root { color-scheme: light;
-    --bg: #ffffff; --surface: #ffffff; --surface-alt: #f2f3f5; --text: #1c1d1f; --muted: #6a6f73;
-    --border: #d1d7dc; --link: #1d4ed8; --shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 14px rgb(0 0 0 / 0.08);
-    --shadow-hover: 0 2px 4px rgb(0 0 0 / 0.08), 0 10px 28px rgb(0 0 0 / 0.14); }
+    --bg: #ffffff; --surface: #ffffff; --surface-alt: #ececec; --text: #111111; --muted: #5a5a5a;
+    --border: #d2d2d2; --edge: #111111; --block: #111111; --link: #7d5a00; }
   :root[data-theme="dark"], :root[data-theme="image"] { color-scheme: dark;
-    --bg: #121315; --surface: #1b1c1f; --surface-alt: #25272b; --text: #e8eaed; --muted: #9aa0a6;
-    --border: #3a3d42; --link: #7aa3f3; --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 14px rgb(0 0 0 / 0.35);
-    --shadow-hover: 0 2px 4px rgb(0 0 0 / 0.45), 0 10px 28px rgb(0 0 0 / 0.5); }
+    --bg: #0a0a0a; --surface: #141414; --surface-alt: #232323; --text: #f5f5f5; --muted: #a8a8a8;
+    --border: #353535; --edge: #6e6e6e; --block: #e8e8e8; --link: #ffd300; }
   html { background: var(--bg); }
-  :root[data-theme="image"] { background: #121315 var(--reading-background) center / cover fixed no-repeat; }
+  :root[data-theme="image"] { background: #0a0a0a var(--reading-background) center / cover fixed no-repeat; }
   body { max-width: 820px; margin: 0 auto; padding: 32px 40px 64px; color: var(--text);
     font: 16px/1.6 var(--reading-font); animation: page-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1); }
   :root[data-theme="image"] body { box-sizing: border-box; max-width: min(900px, calc(100% - 48px));
-    margin: 68px auto 24px; border-radius: 16px; background: rgb(18 19 21 / 0.78);
-    backdrop-filter: blur(10px); box-shadow: 0 10px 40px rgb(0 0 0 / 0.45); }
+    margin: 68px auto 24px; border: 1px solid var(--edge); border-radius: 2px; background: rgb(10 10 10 / 0.88); }
   @keyframes page-in { from { opacity: 0; transform: translateY(6px); } }
   @media (prefers-reduced-motion: reduce) { body { animation: none; } }
   h1, h2, h3 { line-height: 1.25; }
   img { max-width: 100%; }
   a { color: var(--link); text-underline-offset: 2px; word-break: break-word; }
   pre, code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 14px; }
-  pre { padding: 14px 16px; overflow: auto; border-radius: 8px; background: var(--surface-alt); }
+  pre { padding: 14px 16px; overflow: auto; border-radius: 2px; background: var(--surface-alt); }
   pre.plain { padding: 0; background: none; white-space: pre-wrap; font: inherit; }
   table { border-collapse: collapse; }
   th, td { padding: 6px 10px; border: 1px solid var(--border); }
   blockquote { margin: 0; padding-left: 16px; border-left: 4px solid var(--border); color: var(--muted); }
   .link-card { display: flex; flex-direction: column; gap: 6px; margin: 48px auto 0; max-width: 640px; padding: 24px 28px;
-    border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: inherit; text-decoration: none;
-    box-shadow: var(--shadow); transition: border-color 120ms, box-shadow 200ms, transform 200ms; }
-  .link-card:hover { border-color: var(--link); transform: translateY(-2px); box-shadow: var(--shadow-hover); }
-  .link-card__label { color: var(--muted); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    border: 1px solid var(--edge); border-radius: 2px; background: var(--surface); color: inherit; text-decoration: none;
+    transition: box-shadow 200ms, transform 200ms; }
+  .link-card:hover { transform: translate(3px, -3px); box-shadow: -6px 6px 0 var(--block); }
+  .link-card__label { color: var(--muted); font-size: 13px; font-weight: 600; }
   .link-card__host { font-size: 22px; font-weight: 700; }
   .link-card__path { color: var(--muted); font-size: 14px; word-break: break-word; }
-  .link-card__action { align-self: flex-start; margin-top: 12px; padding: 7px 14px; border-radius: 8px;
-    background: #1d4ed8; color: #fff; font-size: 14px; font-weight: 600; }
+  .link-card__action { align-self: flex-start; margin-top: 12px; padding: 7px 14px; border-radius: 2px;
+    background: #ffd300; color: #111111; font-size: 14px; font-weight: 600; }
 `;
 
 export function isMarkdown(ext: string): boolean {

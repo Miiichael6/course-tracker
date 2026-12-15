@@ -1,15 +1,18 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
+import { setTheme } from "@tauri-apps/api/app";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { api } from "./api";
 import App from "./App";
 import DesktopWidget from "./components/widget/DesktopWidget";
+import { loadColorScheme } from "./utils/preferences";
 import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/library.css";
 import "./styles/player.css";
 import "./styles/motion.css";
 import "./styles/widget.css";
+import "./styles/hatch.css";
 
 /** Label of the desktop widget's window (src-tauri/src/widget.rs); every other window is the app. */
 const WIDGET_WINDOW = "widget";
@@ -17,6 +20,9 @@ const WIDGET_WINDOW = "widget";
 const win = getCurrentWindow();
 const isWidget = win.label === WIDGET_WINDOW;
 if (isWidget) document.documentElement.classList.add("is-widget");
+
+// Light or dark as the user left it, before the window shows.
+setTheme(loadColorScheme()).catch(() => {});
 
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>{isWidget ? <DesktopWidget /> : <App />}</React.StrictMode>,

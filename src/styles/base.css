@@ -17,7 +17,7 @@ body {
   overflow-x: hidden;
 }
 
-/* Scrollbars: thin rounded thumb on a clear track, darker while hovered or dragged.
+/* Scrollbars: thin square thumb on a clear track, darker while hovered or dragged.
    (WebView2 is Chromium; the standard scrollbar-color would switch these pseudo-elements off.) */
 ::-webkit-scrollbar {
   width: var(--scrollbar-size);
@@ -32,7 +32,6 @@ body {
 ::-webkit-scrollbar-thumb {
   /* The transparent border insets the thumb so it floats off the edge. */
   border: 2px solid transparent;
-  border-radius: var(--scrollbar-size);
   background: var(--scrollbar-thumb) padding-box;
 }
 
@@ -45,6 +44,7 @@ body {
   display: none;
 }
 
+/* Painted on the window itself (html has no background), so .dot-field can sit between it and the app. */
 body {
   background: var(--bg);
   color: var(--text);
@@ -52,6 +52,17 @@ body {
   font-size: 15px;
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Dots behind the library (components/DotField.tsx), which reads its colors from here. */
+.dot-field {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  color: var(--dot);
+  pointer-events: none;
 }
 
 /* Wallpaper chosen in the theme panel (hooks/useWallpaper.ts), fixed behind everything.
@@ -64,6 +75,7 @@ body {
   --page-text: var(--text);
   --page-muted: var(--muted);
   --page-border: var(--border);
+  --page-edge: var(--edge);
   --page-surface-alt: var(--surface-alt);
 }
 
@@ -91,7 +103,18 @@ html[data-wallpaper] :is(.appbar, .library__title, .library__tabs, .library__loa
   --muted: rgb(var(--wall-ink) / 0.72);
   --border: rgb(var(--wall-ink) / 0.24);
   --surface-alt: rgb(var(--wall-ink) / 0.1);
+  --edge: rgb(var(--wall-ink) / 0.5);
   color: var(--text);
+}
+
+/* The accent ink follows the theme, not the image, so the active tab is marked in the image's ink. */
+html[data-wallpaper] .library__tabs {
+  --accent-ink: rgb(var(--wall-ink));
+}
+
+/* Ghost buttons on the bar let the image through. */
+html[data-wallpaper] .appbar__actions > .button--ghost:not(:hover) {
+  background: transparent;
 }
 
 html[data-wallpaper] :is(.library__title, .library__tabs) {
@@ -102,7 +125,7 @@ html[data-wallpaper] :is(.library__title, .library__tabs) {
 html[data-wallpaper] .appbar {
   background: rgb(var(--wall-tint) / 0.28);
   backdrop-filter: blur(20px) saturate(1.6);
-  box-shadow: 0 1px 0 rgb(var(--wall-ink) / 0.12);
+  border-bottom-color: rgb(var(--wall-ink) / 0.3);
 }
 
 /* Menus and panels that open from the bar are opaque: they go back to the theme's colors. */
@@ -110,6 +133,7 @@ html[data-wallpaper] .appbar :is(.menu-list, .daily-goal__panel) {
   --text: var(--page-text);
   --muted: var(--page-muted);
   --border: var(--page-border);
+  --edge: var(--page-edge);
   --surface-alt: var(--page-surface-alt);
   color: var(--text);
 }
@@ -126,6 +150,15 @@ button {
   color: inherit;
 }
 
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
 .muted {
   color: var(--muted);
 }
@@ -134,11 +167,11 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 14px;
-  border: none;
+  padding: 6px 14px;
+  border: 1px solid transparent;
   border-radius: var(--radius);
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -149,14 +182,19 @@ button {
   background: var(--accent-hover);
 }
 
+/* The block appears under the button and it presses into it on click (motion.css). */
+.button:hover:not(:disabled) {
+  box-shadow: var(--shadow-small);
+}
+
 .button:disabled {
   opacity: 0.6;
   cursor: default;
 }
 
 .button--ghost {
-  border: 1px solid var(--border);
-  background: transparent;
+  border: 1px solid var(--edge);
+  background: var(--surface);
   color: var(--text);
   font-weight: 600;
 }
@@ -166,7 +204,7 @@ button {
 }
 
 .button--small {
-  padding: 4px 10px;
+  padding: 3px 10px;
   font-size: 13px;
 }
 
@@ -175,7 +213,7 @@ button {
 .tab-strip {
   display: flex;
   gap: 4px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--edge);
 }
 
 .tab-strip__tab {
@@ -185,26 +223,47 @@ button {
   margin-bottom: -1px;
   padding: 12px 16px;
   border: none;
-  border-bottom: 2px solid transparent;
   background: transparent;
   color: var(--muted);
   font-weight: 600;
   cursor: pointer;
+  position: relative;
 }
 
 .tab-strip__tab:hover {
   color: var(--text);
 }
 
+/* The line under the tab: motion.css draws it from the left. */
+.tab-strip__tab::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  background: var(--border);
+  content: "";
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.tab-strip__tab:hover::after,
+.tab-strip__tab.is-selected::after {
+  transform: scaleX(1);
+}
+
+.tab-strip__tab.is-selected::after {
+  background: var(--accent-ink);
+}
+
 .tab-strip__tab.is-selected {
-  border-bottom-color: var(--text);
   color: var(--text);
 }
 
 .tab-strip__count {
   min-width: 20px;
   padding: 1px 6px;
-  border-radius: 10px;
+  border-radius: var(--radius);
   background: var(--surface-alt);
   font-size: 12px;
   text-align: center;
@@ -217,7 +276,7 @@ button {
   height: 28px;
   padding: 0;
   border: none;
-  border-radius: 50%;
+  border-radius: var(--radius);
   background: transparent;
   color: var(--muted);
   cursor: pointer;
@@ -229,15 +288,14 @@ button {
 }
 
 .progress {
-  height: 4px;
-  border-radius: 2px;
+  height: 6px;
   background: var(--border);
   overflow: hidden;
 }
 
 .progress__fill {
   height: 100%;
-  background: var(--accent);
+  background: var(--accent-ink);
   transition: width var(--duration-slow) var(--ease-out);
 }
 
@@ -250,6 +308,7 @@ button {
   border-radius: var(--radius);
   background: var(--danger-soft);
   color: var(--danger);
+  border: 1px solid var(--danger);
 }
 
 .alert span {
@@ -265,9 +324,8 @@ button {
   place-items: center;
   align-content: center;
   gap: 12px;
-  background: rgb(28 29 31 / 0.55);
+  background: rgb(0 0 0 / 0.78);
   color: #fff;
-  backdrop-filter: blur(2px);
 }
 
 .drop-overlay__box {
@@ -276,7 +334,7 @@ button {
   gap: 12px;
   padding: 48px 64px;
   border: 3px dashed rgb(255 255 255 / 0.8);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius);
   font-size: 18px;
   font-weight: 600;
 }
@@ -313,10 +371,9 @@ button {
   margin: 0;
   padding: 4px 0;
   list-style: none;
-  border: 1px solid var(--border);
+  border: 1px solid var(--edge);
   border-radius: var(--radius);
   background: var(--surface);
-  box-shadow: var(--shadow);
 }
 
 /* A right-click menu, placed at the cursor (left/top set inline) above everything else. */
@@ -386,16 +443,11 @@ button {
   gap: 14px;
   max-width: min(520px, calc(100vw - 48px));
   padding: 12px 14px 12px 16px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
   background: var(--surface);
   color: var(--text);
-  box-shadow: var(--shadow-hover);
   pointer-events: auto;
-}
-
-.celebration {
-  border-color: var(--accent);
 }
 
 .celebration__emoji {
@@ -440,7 +492,6 @@ button {
   position: absolute;
   width: 6px;
   height: 6px;
-  border-radius: 1px;
   background: var(--accent);
   opacity: 0;
 }
