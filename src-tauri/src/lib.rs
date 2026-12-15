@@ -2,6 +2,8 @@ mod background;
 mod cover;
 mod daily_goal;
 mod history;
+mod json_file;
+mod quizzes;
 mod reminder;
 mod reminder_service;
 mod scanner;
@@ -16,6 +18,7 @@ use std::path::{Path, PathBuf};
 
 use scanner::Course;
 use history::RecentLecture;
+use quizzes::Quizzes;
 use store::{LibraryItem, Progress, RecentItem, Store};
 use study_log::{StudyBatch, StudyDay};
 use tauri::webview::NewWindowResponse;
@@ -51,6 +54,10 @@ fn backgrounds_dir(app: &AppHandle) -> Result<PathBuf, String> {
     Ok(app.path().app_data_dir().map_err(|e| e.to_string())?.join("backgrounds"))
 }
 
+fn quizzes_dir(app: &AppHandle) -> Result<PathBuf, String> {
+    Ok(app.path().app_data_dir().map_err(|e| e.to_string())?.join("quizzes"))
+}
+
 /// Name the reading background is copied under (one at a time, like a course's own cover).
 const READING_BACKGROUND: &str = "reading";
 
@@ -84,6 +91,7 @@ fn get_library(app: AppHandle, store: State<Store>) -> Result<Vec<LibraryItem>, 
 fn remove_course(app: AppHandle, store: State<Store>, id: String) -> Result<(), String> {
     cover::remove_custom(&covers_dir(&app)?, &id, None);
     store.remove(&id)?;
+    quizzes::remove(&quizzes_dir(&app)?, &id)?;
     widget::notify_changed(&app);
     Ok(())
 }
@@ -105,6 +113,17 @@ fn set_course_favorite(store: State<Store>, id: String, favorite: bool) -> Resul
 #[tauri::command]
 fn get_progress(store: State<Store>, id: String) -> Progress {
     store.progress(&id)
+}
+
+/// The course's review quizzes by lecture id.
+#[tauri::command]
+fn get_quizzes(app: AppHandle, id: String) -> Result<Quizzes, String> {
+    quizzes::load(&quizzes_dir(&app)?, &id)
+}
+
+#[tauri::command]
+fn save_quizzes(app: AppHandle, id: String, quizzes: Quizzes) -> Result<(), String> {
+    quizzes::save(&quizzes_dir(&app)?, &id, &quizzes)
 }
 
 /// Doesn't refresh the widget: the player saves every few seconds, and finished lectures already
@@ -270,6 +289,8 @@ pub fn run() {
             set_course_favorite,
             get_progress,
             save_progress,
+            get_quizzes,
+            save_quizzes,
             record_watched,
             get_recent,
             record_study,

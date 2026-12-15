@@ -2,7 +2,9 @@
   /* Set from the saved width; the clamp also keeps it fitting when the window shrinks. */
   --sidebar-width: 380px;
   display: grid;
-  overflow: hidden;
+  /* clip, not hidden: a hidden box can still be scrolled by scrollIntoView, and the syllabus calls it
+     while it slides in from past the right edge, which dragged the whole player sideways. */
+  overflow: clip;
   grid-template-columns: minmax(0, 1fr) clamp(280px, var(--sidebar-width), max(280px, calc(100vw - 480px)));
   grid-template-rows: auto minmax(0, 1fr);
   height: 100%;
@@ -33,7 +35,7 @@
   width: 32px;
   height: 32px;
   border: none;
-  border-radius: 50%;
+  border-radius: var(--radius);
   background: transparent;
   color: var(--chrome-text);
   cursor: pointer;
@@ -66,10 +68,9 @@
   place-items: center;
   width: 30px;
   height: 30px;
-  border-radius: 50%;
   background:
-    radial-gradient(closest-side, var(--chrome) 80%, transparent 82%),
-    conic-gradient(var(--accent) var(--done), rgb(255 255 255 / 0.18) 0);
+    linear-gradient(var(--chrome) 0 0) center / 22px 22px no-repeat,
+    conic-gradient(var(--accent) var(--done), rgb(255 255 255 / 0.22) 0);
   color: var(--chrome-text);
 }
 
@@ -96,7 +97,7 @@
 .course-player__viewer--video {
   height: min(calc(70vh - 16px), calc(56.25vw - 16px));
   margin: 8px 8px 0;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius);
   overflow: hidden;
 }
 
@@ -168,10 +169,9 @@
   width: 40px;
   height: 40px;
   padding: 0;
-  border: 1px solid rgb(255 255 255 / 0.12);
-  border-radius: 50%;
-  background: rgb(28 29 31 / 0.72);
-  backdrop-filter: blur(8px);
+  border: 1px solid rgb(255 255 255 / 0.35);
+  border-radius: var(--radius);
+  background: rgb(17 17 17 / 0.85);
   color: var(--chrome-text);
   font: inherit;
   font-size: 14px;
@@ -194,11 +194,11 @@
 
 .theater-panel__toggle:hover,
 .theater-panel--open .theater-panel__toggle {
-  background: rgb(28 29 31 / 0.92);
+  background: rgb(17 17 17);
 }
 
 .theater-panel__toggle:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-ink);
   outline-offset: 2px;
 }
 
@@ -207,10 +207,9 @@
   height: calc(75vh - 12px - 48px - 72px);
   width: min(520px, calc(100vw - 24px));
   overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
   background: var(--surface);
-  box-shadow: 0 16px 48px rgb(0 0 0 / 0.5);
   animation: rise-in var(--duration-base) var(--ease-out);
 }
 
@@ -258,10 +257,9 @@
   width: 40px;
   height: 40px;
   padding: 0;
-  border: 1px solid rgb(255 255 255 / 0.12);
-  border-radius: 50%;
-  background: rgb(28 29 31 / 0.72);
-  backdrop-filter: blur(8px);
+  border: 1px solid rgb(255 255 255 / 0.35);
+  border-radius: var(--radius);
+  background: rgb(17 17 17 / 0.85);
   color: var(--chrome-text);
   cursor: pointer;
   opacity: 0;
@@ -281,11 +279,11 @@
 
 .note-overlay__toggle:hover,
 .note-overlay--open .note-overlay__toggle {
-  background: rgb(28 29 31 / 0.92);
+  background: rgb(17 17 17);
 }
 
 .note-overlay__toggle:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-ink);
   outline-offset: 2px;
 }
 
@@ -296,8 +294,7 @@
   right: 7px;
   width: 8px;
   height: 8px;
-  border: 2px solid rgb(28 29 31);
-  border-radius: 50%;
+  border: 2px solid #111111;
   background: var(--accent);
 }
 
@@ -309,13 +306,12 @@
   min-height: 0;
   padding: 14px;
   overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
   background: var(--surface);
   color: var(--text);
   font-size: 14px;
   text-align: left;
-  box-shadow: 0 16px 48px rgb(0 0 0 / 0.5);
   pointer-events: auto;
   transform-origin: top right;
   animation: note-panel-in var(--duration-base) var(--ease-out);
@@ -351,7 +347,7 @@
 
 .note-overlay__title svg {
   flex: none;
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .note-overlay__title span {
@@ -390,7 +386,7 @@
 .course-player__viewer--text {
   height: calc(100vh - 56px - 96px);
   background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--edge);
 }
 
 .course-player__viewer--audio {
@@ -445,11 +441,12 @@
 
 .switch__track {
   position: relative;
-  width: 36px;
+  width: 38px;
   height: 20px;
-  border-radius: 10px;
-  background: var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
   transition: background var(--duration-fast);
+  border: 1px solid var(--edge);
 }
 
 .switch__track::after {
@@ -457,12 +454,10 @@
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: var(--shadow);
-  transition: transform var(--duration-fast);
+  width: 14px;
+  height: 14px;
+  background: var(--edge);
+  transition: transform var(--duration-fast), background var(--duration-fast);
 }
 
 .switch input:checked + .switch__track {
@@ -470,11 +465,12 @@
 }
 
 .switch input:checked + .switch__track::after {
-  transform: translateX(16px);
+  transform: translateX(18px);
+  background: var(--on-accent);
 }
 
 .switch input:focus-visible + .switch__track {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-ink);
   outline-offset: 2px;
 }
 
@@ -530,7 +526,7 @@
 }
 
 /* The indicators over the middle of the video (play/pause, and ±10 s on the sides): larger than
-   the skin's, and the seek one gets the same dark round backdrop so it reads over light slides. */
+   the skin's, and the seek one gets the same dark backdrop so it reads over light slides. */
 .media-skin--video .media-playback-status-indicator {
   padding: 22px;
 }
@@ -547,7 +543,7 @@
   min-width: 104px;
   margin-inline: 32px;
   padding: 18px 22px;
-  border-radius: 9999px;
+  border-radius: var(--radius);
   background-color: color-mix(in oklab, var(--media-backdrop) 35%, transparent);
   backdrop-filter: var(--media-backdrop-filter-indicator);
   justify-items: center;
@@ -591,7 +587,7 @@
   position: relative;
   width: 28px;
   height: 16px;
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: rgb(255 255 255 / 0.25);
   transition: background-color 150ms ease;
 }
@@ -603,7 +599,6 @@
   left: 2px;
   width: 12px;
   height: 12px;
-  border-radius: 50%;
   background: #fff;
   transition: translate 150ms ease;
 }
@@ -613,12 +608,13 @@
 }
 
 .menu-switch-item[aria-checked="true"] .menu-switch::after {
+  background: var(--media-accent-text-color);
   translate: 12px 0;
 }
 
-/* Over the accent-coloured hover the "on" track would vanish, so it turns white there. */
+/* Over the accent-coloured hover the "on" track would vanish, so it takes the text's color there. */
 .menu-switch-item[aria-checked="true"]:is(:hover, :focus-visible) .menu-switch {
-  background: rgb(255 255 255 / 0.45);
+  background: color-mix(in srgb, var(--media-accent-text-color) 35%, transparent);
 }
 
 /* Theater mode means nothing in fullscreen. */
@@ -641,7 +637,6 @@
   height: 10px;
   padding: 0;
   border: 0;
-  border-radius: 2px;
   background: var(--accent);
   box-shadow: 0 0 0 1px rgb(0 0 0 / 0.55);
   transform: translate(-50%, -50%);
@@ -671,8 +666,8 @@
   width: max-content;
   max-width: 260px;
   padding: 6px 10px;
-  border-radius: 8px;
-  background: rgb(18 18 22 / 0.92);
+  border-radius: var(--radius);
+  background: #111111;
   color: #fff;
   font-size: 12.5px;
   line-height: 1.4;
@@ -731,11 +726,19 @@
 
 .media-skin {
   --media-accent-color: var(--accent);
-  --media-accent-text-color: #fff;
+  --media-accent-text-color: var(--on-accent);
   --media-border-radius: 0;
+  --media-control-radius: 2px;
+  --media-popup-radius: 2px;
+  --media-menu-item-radius: 0;
+  --media-dialog-radius: 2px;
   --media-border-color: transparent;
   --media-font-family: var(--font);
   width: 100%;
+}
+
+.media-skin :is(.media-slider, .media-slider-track, .media-playback-status-indicator) {
+  border-radius: 0;
 }
 
 .media-skin--video {
@@ -768,7 +771,7 @@
   justify-items: center;
   gap: 10px;
   padding: 24px;
-  background: rgb(28 29 31 / 0.88);
+  background: rgb(0 0 0 / 0.92);
   color: var(--chrome-text);
   text-align: center;
 }
@@ -804,6 +807,7 @@
 .next-up .button--ghost {
   border-color: rgb(255 255 255 / 0.4);
   color: var(--chrome-text);
+  background: transparent;
 }
 
 .next-up .button--ghost:hover:not(:disabled) {
@@ -829,19 +833,16 @@
   align-items: center;
   gap: 6px;
   padding: 4px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  backdrop-filter: blur(8px);
-  box-shadow: var(--shadow);
-  opacity: 0.8;
-  transition: opacity var(--duration-base), box-shadow var(--duration-base);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: none;
+  transition: box-shadow var(--duration-base) var(--ease-out);
 }
 
 .reading-toolbar:hover,
 .reading-toolbar:focus-within {
-  opacity: 1;
-  box-shadow: var(--shadow-hover);
+  box-shadow: var(--shadow);
 }
 
 .reading-toolbar__error {
@@ -869,7 +870,7 @@
   height: 30px;
   padding: 0 10px 0 12px;
   border: none;
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: transparent;
   color: var(--text);
   font-size: 13px;
@@ -900,7 +901,7 @@
 }
 
 .reading-font__menu button[aria-checked="true"] {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .reading-font__menu svg {
@@ -917,7 +918,7 @@
   display: flex;
   gap: var(--option-gap);
   padding: 2px;
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: var(--surface-alt);
 }
 
@@ -927,9 +928,8 @@
   left: 2px;
   width: var(--option-size);
   height: var(--option-size);
-  border-radius: 50%;
+  border-radius: var(--radius);
   background: var(--accent);
-  box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
   transform: translateX(calc(var(--active-index) * (var(--option-size) + var(--option-gap))));
   transition: transform var(--duration-slow) var(--ease-spring);
 }
@@ -942,7 +942,7 @@
   height: var(--option-size);
   padding: 0;
   border: none;
-  border-radius: 50%;
+  border-radius: var(--radius);
   background: transparent;
   color: var(--muted);
   cursor: pointer;
@@ -954,7 +954,7 @@
 }
 
 .reading-theme__option.is-active {
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .reading-theme__option.is-active svg {
@@ -969,7 +969,7 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  border-left: 1px solid var(--border);
+  border-left: 1px solid var(--edge);
   background: var(--surface);
 }
 
@@ -981,6 +981,7 @@
 }
 
 .sidebar__header h2 {
+  margin-right: auto;
   font-size: 16px;
 }
 
@@ -990,13 +991,13 @@
   gap: 8px;
   margin: 0 16px 12px;
   padding: 0 12px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--edge);
   border-radius: var(--radius);
   color: var(--muted);
 }
 
 .sidebar__search:focus-within {
-  border-color: var(--accent);
+  border-color: var(--accent-ink);
 }
 
 .sidebar__search input {
@@ -1020,15 +1021,13 @@
 
 .filter-chip {
   padding: 3px 10px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
   background: transparent;
   color: var(--muted);
   font: inherit;
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
   cursor: pointer;
   transition:
     color var(--duration-fast) var(--ease-out),
@@ -1038,7 +1037,7 @@
 }
 
 .filter-chip:hover {
-  border-color: var(--accent);
+  border-color: var(--accent-ink);
   color: var(--text);
 }
 
@@ -1048,13 +1047,13 @@
 
 .filter-chip--active,
 .filter-chip--active:hover {
-  border-color: var(--accent);
+  border-color: var(--accent-ink);
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .filter-chip:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-ink);
   outline-offset: 2px;
 }
 
@@ -1062,7 +1061,7 @@
   flex: 1;
   overflow-x: hidden;
   overflow-y: auto;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--edge);
 }
 
 .sidebar__empty {
@@ -1162,7 +1161,7 @@
   margin: 6px 4px 0 -6px;
   padding: 4px;
   border: none;
-  border-radius: 50%;
+  border-radius: var(--radius);
   background: transparent;
   cursor: pointer;
 }
@@ -1183,14 +1182,80 @@
   flex: 1;
   gap: 10px;
   padding: 10px 16px 10px 0;
+  position: relative;
+}
+
+.lecture-row__title {
+  padding: 0;
   border: none;
   background: transparent;
+  font-size: 14px;
   text-align: left;
   cursor: pointer;
 }
 
-.lecture-row__title {
-  font-size: 14px;
+/* The title's button covers the thumbnail and the text, so all of it opens the lecture. */
+.lecture-row__title::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.lecture-row__title:focus-visible {
+  outline: none;
+}
+
+.lecture-row__title:focus-visible::after {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: -2px;
+}
+
+/* Above the title's button, at the end of the line so that every quiz lines up. */
+.lecture-row__quiz {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  line-height: normal;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  margin: -4px -4px -4px auto;
+  padding: 3px 8px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font-size: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+/* Resources and quiz, one under the other at the end of the row */
+.lecture-row__actions {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 8px 12px 8px 0;
+}
+
+.lecture-row__actions .lecture-row__quiz {
+  margin: 0;
+}
+
+.lecture-row__quiz.is-done {
+  border-color: currentColor;
+  color: var(--success);
+}
+
+.lecture-row__quiz:hover {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.lecture-row--current .lecture-row__quiz:hover {
+  background: var(--surface);
 }
 
 .lecture-row--current .lecture-row__title {
@@ -1198,7 +1263,7 @@
 }
 
 .lecture-row__meta {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 6px;
   color: var(--muted);
@@ -1240,7 +1305,7 @@
 
 .overview-tab__stats div {
   padding: 14px 16px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--edge);
   border-radius: var(--radius);
 }
 
@@ -1296,14 +1361,14 @@
   gap: 8px;
   max-width: 420px;
   padding: 0 12px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--edge);
   border-radius: var(--radius);
   color: var(--muted);
   font-size: 13px;
 }
 
 .transcript-tab__search:focus-within {
-  border-color: var(--accent);
+  border-color: var(--accent-ink);
 }
 
 .transcript-tab__search input {
@@ -1334,7 +1399,6 @@
 }
 
 .transcript-tab__text mark {
-  border-radius: 3px;
   background: var(--accent-soft);
   color: inherit;
   box-shadow: 0 0 0 2px var(--accent-soft);
@@ -1346,7 +1410,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border: 1px solid var(--border);
+  border: 1px solid var(--edge);
   border-radius: var(--radius);
 }
 
@@ -1387,7 +1451,7 @@
   height: 340px;
   min-height: 160px;
   overflow: hidden;
-  border: 1px solid var(--border);
+  border: 1px solid var(--edge);
   border-radius: var(--radius);
   background: var(--surface);
   resize: vertical;
@@ -1395,7 +1459,7 @@
 }
 
 .note-editor__field:focus-within {
-  border-color: var(--accent);
+  border-color: var(--accent-ink);
 }
 
 .note-editor__input,
@@ -1455,7 +1519,7 @@
 /* Markdown colors, shared by the editor and the preview. */
 .note-editor,
 .note-card {
-  --md-heading: var(--accent);
+  --md-heading: var(--accent-ink);
   --md-bold: var(--warning);
   --md-code: var(--success);
   --md-link: #7c3aed;
@@ -1486,9 +1550,9 @@
 .md-codeblock { color: var(--text); }
 /* No padding: the highlight layer must keep the textarea's exact character widths. */
 .md-time {
-  border-radius: 4px;
+  border-radius: var(--radius);
   background: color-mix(in srgb, var(--accent) 14%, transparent);
-  color: var(--accent);
+  color: var(--accent-ink);
   font-weight: 600;
 }
 
@@ -1499,9 +1563,9 @@
   gap: 4px;
   padding: 1px 7px;
   border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: color-mix(in srgb, var(--accent) 10%, transparent);
-  color: var(--accent);
+  color: var(--accent-ink);
   font: 600 11.5px/1.5 ui-monospace, "Cascadia Code", Consolas, monospace;
   font-variant-numeric: tabular-nums;
   vertical-align: 0.1em;
@@ -1514,18 +1578,19 @@ button.note-time {
 }
 
 button.note-time:hover {
-  border-color: var(--accent);
+  border-color: var(--accent-ink);
   background: color-mix(in srgb, var(--accent) 20%, transparent);
 }
 
 button.note-time:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-ink);
   outline-offset: 2px;
 }
 
-/* Syntax colors of code (highlight.js classes), in the editor and the preview. */
+/* Syntax colors of code (highlight.js classes), in the editor, the preview and the review exercises. */
 .note-editor,
-.note-card {
+.note-card,
+.review-dialog {
   --code-keyword: #cf222e;
   --code-string: #0a3069;
   --code-number: #0550ae;
@@ -1537,7 +1602,8 @@ button.note-time:focus-visible {
 
 @media (prefers-color-scheme: dark) {
   .note-editor,
-  .note-card {
+  .note-card,
+  .review-dialog {
     --code-keyword: #ff7b72;
     --code-string: #a5d6ff;
     --code-number: #79c0ff;
@@ -1602,7 +1668,7 @@ button.note-time:focus-visible {
 
 .notes-tab__title svg {
   flex: none;
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .note-editor__controls {
@@ -1625,7 +1691,7 @@ button.note-time:focus-visible {
   max-height: 70vh;
   overflow: auto;
   padding: 12px 18px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--edge);
   border-radius: var(--radius);
   background: var(--surface);
 }
@@ -1635,17 +1701,17 @@ button.note-time:focus-visible {
   align-items: center;
   gap: 4px;
   padding: 3px 9px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
   background: var(--surface);
-  color: var(--accent);
+  color: var(--accent-ink);
   font-size: 11.5px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .note-editor__mark:hover {
-  border-color: var(--accent);
+  border-color: var(--accent-ink);
 }
 
 /* Momentos: the note's marks as a timeline. */
@@ -1658,7 +1724,7 @@ button.note-time:focus-visible {
   margin: 0;
   padding: 8px 4px;
   overflow: auto;
-  border: 1px solid var(--border);
+  border: 1px solid var(--edge);
   border-radius: var(--radius);
   background: var(--surface);
   list-style: none;
@@ -1675,7 +1741,7 @@ button.note-time:focus-visible {
   align-items: baseline;
   gap: 10px;
   padding: 6px 10px;
-  border-radius: calc(var(--radius) - 2px);
+  border-radius: var(--radius);
 }
 
 .note-moments__item:hover {
@@ -1799,7 +1865,7 @@ button.note-time:focus-visible {
 
 .note-markdown :not(pre) > code {
   padding: 1px 5px;
-  border-radius: 4px;
+  border-radius: var(--radius);
   background: var(--surface-alt);
 }
 
@@ -1851,7 +1917,7 @@ button.note-time:focus-visible {
   height: 26px;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: var(--radius);
   background: transparent;
   color: var(--muted);
   cursor: pointer;
@@ -1868,7 +1934,7 @@ button.note-time:focus-visible {
 }
 
 .note-code__copy:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-ink);
   outline-offset: 2px;
 }
 
@@ -1924,19 +1990,20 @@ button.note-time:focus-visible {
   gap: 6px;
   width: 100%;
   padding: 12px 16px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--edge);
   border-radius: var(--radius);
   background: var(--surface);
   text-align: left;
   cursor: pointer;
+  transition: transform var(--duration-base) var(--ease-out);
 }
 
-.note-card:hover {
-  background: var(--surface-alt);
+.notes-tab__item:hover .note-card {
+  transform: translate(2px, -2px);
 }
 
 .note-card--current {
-  border-color: var(--accent);
+  border-color: var(--accent-ink);
 }
 
 .note-card__where {
@@ -1999,7 +2066,7 @@ button.note-time:focus-visible {
   display: grid;
   place-items: center;
   padding: 32px;
-  background: rgb(0 0 0 / 0.6);
+  background: rgb(0 0 0 / 0.72);
 }
 
 .resource-preview {
@@ -2008,9 +2075,9 @@ button.note-time:focus-visible {
   width: min(1100px, 100%);
   height: min(860px, 100%);
   overflow: hidden;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius);
   background: var(--surface);
-  box-shadow: var(--shadow-hover);
+  border: 1px solid var(--edge);
 }
 
 .resource-preview__header {
@@ -2018,7 +2085,7 @@ button.note-time:focus-visible {
   align-items: center;
   gap: 8px;
   padding: 10px 12px 10px 20px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--edge);
 }
 
 .resource-preview__title {
@@ -2062,7 +2129,6 @@ button.note-time:focus-visible {
 .resource-menu {
   position: relative;
   flex: none;
-  margin: 8px 12px 0 0;
 }
 
 .resource-menu__toggle {
@@ -2070,8 +2136,8 @@ button.note-time:focus-visible {
   align-items: center;
   gap: 4px;
   padding: 3px 8px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
   background: var(--surface);
   color: var(--text);
   font-size: 12px;
@@ -2080,7 +2146,7 @@ button.note-time:focus-visible {
 
 .resource-menu__toggle:hover,
 .resource-menu__toggle.is-open {
-  border-color: var(--text);
+  background: var(--surface-alt);
 }
 
 /* Draggable edge of the syllabus: sits over its left border, in the same grid cell */
@@ -2109,7 +2175,7 @@ button.note-time:focus-visible {
 .sidebar-resizer:hover::after,
 .sidebar-resizer:focus-visible::after,
 .is-resizing .sidebar-resizer::after {
-  background: var(--accent);
+  background: var(--accent-ink);
 }
 
 .sidebar-resizer:focus-visible {
@@ -2150,8 +2216,7 @@ button.note-time:focus-visible {
 }
 
 .progress-ring__fill {
-  stroke: var(--accent);
-  stroke-linecap: round;
+  stroke: var(--accent-ink);
   transition: stroke-dashoffset var(--duration-slow) var(--ease-out);
 }
 
@@ -2162,9 +2227,8 @@ button.note-time:focus-visible {
 }
 
 .progress-ring--done {
-  border-radius: 50%;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   transition: background var(--duration-fast);
 }
 
@@ -2197,7 +2261,7 @@ button.note-time:focus-visible {
 
 .subtitle-box span {
   padding: 2px 10px;
-  border-radius: 4px;
+  border-radius: var(--radius);
   background: rgb(0 0 0 / 0.75);
   color: #fff;
   font-size: clamp(14px, 3.2cqh, 34px);
@@ -2223,7 +2287,7 @@ button.note-time:focus-visible {
   width: 72px;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: 4px;
+  border-radius: var(--radius);
   background: var(--surface-alt);
   color: var(--muted);
 }

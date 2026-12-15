@@ -1,4 +1,7 @@
 import type { Lecture, Section } from "../../types";
+import { isMediaLecture } from "../../utils/course";
+import { quizState } from "../../utils/review/quiz";
+import type { QuizActions } from "../review/quizActions";
 import ContextMenu, { type ContextMenuItem, type MenuPoint } from "./ContextMenu";
 
 export interface SectionMenuTarget extends MenuPoint {
@@ -8,6 +11,7 @@ export interface SectionMenuTarget extends MenuPoint {
 interface Props {
   target: SectionMenuTarget;
   completed: Set<string>;
+  quiz: QuizActions;
   /** The section's folder on disk, if it has one of its own. */
   folder: string | null;
   onSelect: (lecture: Lecture) => void;
@@ -18,10 +22,24 @@ interface Props {
   onClose: () => void;
 }
 
+/** The quizzes of the section's videos in a row, and creating them. */
+function quizItems(section: Section, quiz: QuizActions): ContextMenuItem[] {
+  const videos = section.lectures.filter(isMediaLecture);
+  const states = new Set(videos.map((lecture) => quizState(lecture, quiz.quizzes).status));
+  const items: ContextMenuItem[] = [];
+  if (states.has("ready")) items.push({ icon: "gamepad", label: "Sesión de quiz", onSelect: () => quiz.onPlay(videos) });
+  else if (!states.has("pending")) items.push({ icon: "gamepad", label: "Esta sección no tiene quiz" });
+  if (states.has("ready") || states.has("pending") || states.has("none")) {
+    items.push({ icon: "copy", label: "Crear quizzes de la sección", onSelect: () => quiz.onCreate(videos) });
+  }
+  return items;
+}
+
 /** Right-click menu of a section header: its progress as a whole, and its folder. */
 export default function SectionContextMenu({
   target,
   completed,
+  quiz,
   folder,
   onSelect,
   onSetComplete,
@@ -51,6 +69,8 @@ export default function SectionContextMenu({
       onSelect: anyDone ? () => onSetComplete(section.lectures, false) : undefined,
     },
     { icon: "check", label: "Marcar como completado hasta aquí", onSelect: () => onCompleteUpTo(section) },
+    "separator",
+    ...quizItems(section, quiz),
     "separator",
     { icon: "folder", label: "Mostrar en la carpeta", onSelect: folder ? () => onReveal(folder) : undefined },
   ];

@@ -20,7 +20,7 @@ const BASE_STYLE = `
   --color-text-primary: #1c1d1f;
   --color-text-secondary: #5f6368;
   --color-text-tertiary: #8b9095;
-  --color-text-info: #1d4ed8;
+  --color-text-info: #7d5a00;
   --color-text-success: #0f7a4f;
   --color-text-warning: #9a5b00;
   --color-text-danger: #b42318;
@@ -41,10 +41,10 @@ const BASE_STYLE = `
   --color-border-warning: #f0c987;
   --color-border-danger: #f2aaa3;
 
-  --border-radius-sm: 4px;
-  --border-radius-md: 8px;
-  --border-radius-lg: 12px;
-  --border-radius-xl: 16px;
+  --border-radius-sm: 2px;
+  --border-radius-md: 2px;
+  --border-radius-lg: 2px;
+  --border-radius-xl: 2px;
 }
 :where(html) {
   background: var(--color-background-primary);
@@ -73,8 +73,8 @@ const BASE_STYLE = `
     border-color 0.15s ease, background-color 0.15s ease !important;
 }
 [data-pct-clickable]:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 24px -12px rgba(28, 29, 31, 0.28), 0 2px 6px -2px rgba(28, 29, 31, 0.08);
+  transform: translate(3px, -3px);
+  box-shadow: -6px 6px 0 #111111;
 }
 [data-pct-clickable]:hover svg:last-child { transform: translateX(3px); }
 [data-pct-clickable] svg { transition: transform 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }

@@ -2,10 +2,12 @@ import { useEffect, useState, type CSSProperties } from "react";
 import type { Lecture, Progress, Resource, Section } from "../../types";
 import { watchedFraction, type SectionStats } from "../../utils/course";
 import { formatClock, formatLength } from "../../utils/format";
+import type { CourseQuizzes } from "../../utils/review/quiz";
 import Icon from "../Icon";
 import { LECTURE_KIND_ICONS } from "../lectureKindIcons";
 import ProgressRing from "../ProgressRing";
 import LectureThumbnail from "./LectureThumbnail";
+import QuizButton from "./QuizButton";
 import ResourceMenu from "./ResourceMenu";
 
 const SECTION_RING_SIZE = 36;
@@ -18,9 +20,11 @@ interface Props {
   /** Video thumbnail URLs by lecture id. */
   thumbnails: Record<string, string>;
   currentId: string | null;
+  quizzes: CourseQuizzes;
   /** Searching keeps every matching section expanded. */
   forceOpen: boolean;
   onSelect: (lecture: Lecture) => void;
+  onPlayQuiz: (lecture: Lecture) => void;
   onToggleComplete: (lecture: Lecture) => void;
   onOpenResource: (resource: Resource) => void;
   /** Right-click on a lecture. */
@@ -35,8 +39,10 @@ export default function SectionItem({
   progress,
   thumbnails,
   currentId,
+  quizzes,
   forceOpen,
   onSelect,
+  onPlayQuiz,
   onToggleComplete,
   onOpenResource,
   onLectureMenu,
@@ -102,6 +108,11 @@ export default function SectionItem({
               const isDone = progress.completed.includes(lecture.id);
               const watched = watchedFraction(lecture, progress);
               const duration = progress.durations[lecture.id];
+              const quiz = quizzes[lecture.id];
+              const hasResources = lecture.resources.length > 0;
+              const quizButton = quiz?.status === "ready" && (
+                <QuizButton quiz={quiz} lectureTitle={lecture.title} onClick={() => onPlayQuiz(lecture)} />
+              );
               return (
                 <li
                   key={lecture.id}
@@ -121,20 +132,25 @@ export default function SectionItem({
                   >
                     <ProgressRing value={watched} size={LECTURE_RING_SIZE} done={isDone} />
                   </button>
-                  <button className="lecture-row__main" onClick={() => onSelect(lecture)}>
+                  <div className="lecture-row__main">
                     {lecture.kind === "video" && <LectureThumbnail src={thumbnails[lecture.id]} />}
                     <span className="lecture-row__text">
-                      <span className="lecture-row__title">
+                      <button className="lecture-row__title" onClick={() => onSelect(lecture)}>
                         {lecture.index}. {lecture.title}
-                      </span>
+                      </button>
                       <span className="lecture-row__meta">
                         <Icon name={LECTURE_KIND_ICONS[lecture.kind]} size={14} />
                         {duration ? formatClock(duration) : lecture.ext.toUpperCase()}
+                        {!hasResources && quizButton}
+                        {quiz?.status === "none" && <span title={quiz.reason}>· Sin quiz</span>}
                       </span>
                     </span>
-                  </button>
-                  {lecture.resources.length > 0 && (
-                    <ResourceMenu resources={lecture.resources} onOpen={onOpenResource} />
+                  </div>
+                  {hasResources && (
+                    <div className="lecture-row__actions">
+                      <ResourceMenu resources={lecture.resources} onOpen={onOpenResource} />
+                      {quizButton}
+                    </div>
                   )}
                 </li>
               );

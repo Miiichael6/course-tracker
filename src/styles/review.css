@@ -1,0 +1,1025 @@
+/* Review minigames (components/review): the gallery, the exercise card and each game. */
+
+.review-dialog {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / 232px minmax(0, 1fr);
+  width: min(1040px, 100%);
+  height: min(720px, 100%);
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--edge);
+}
+
+/* Full size: it fills the window, and what is read keeps a comfortable width. */
+.review-backdrop.is-full {
+  padding: 0;
+}
+
+.is-full > .review-dialog {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+
+.is-full > .review-dialog:not(.review-dialog--create) {
+  grid-template-columns: 300px minmax(0, 1fr);
+}
+
+.is-full :is(.review-card__body, .review-card__footer) {
+  padding-inline: max(32px, (100% - 860px) / 2);
+}
+
+.is-full .quiz-steps {
+  padding-inline: max(24px, (100% - 760px) / 2);
+}
+
+/* Folds open by animating its row from 0fr to 1fr, so the height needn't be known. */
+.fold {
+  display: grid;
+  flex: none;
+  grid-template-rows: 0fr;
+}
+
+.fold.is-open {
+  grid-template-rows: 1fr;
+}
+
+.fold__content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+}
+
+.fold.is-open > .fold__content {
+  opacity: 1;
+}
+
+.fold-chevron {
+  flex: none;
+  transform: rotate(-90deg);
+}
+
+.fold-chevron.is-open {
+  transform: none;
+}
+
+.review-dialog__header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px 14px 24px;
+  border-bottom: 1px solid var(--edge);
+}
+
+.review-dialog__header h2 {
+  flex: 1;
+  font-size: 18px;
+}
+
+.review-dialog__header .muted {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.review-dialog__side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--edge);
+}
+
+.review-dialog__list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px;
+}
+
+.review-dialog__list button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted);
+  font-size: 13.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.review-dialog__list button:hover {
+  background: var(--surface-alt);
+  color: var(--text);
+}
+
+.review-dialog__list button.is-current {
+  background: var(--accent-soft);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.exercise-group {
+  flex: none;
+}
+
+.review-dialog__list .exercise-group__header {
+  width: 100%;
+  gap: 6px;
+  padding-left: 4px;
+  font-weight: 600;
+}
+
+.review-dialog__list .exercise-group__header.has-current {
+  color: var(--text);
+}
+
+.exercise-group__header span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.exercise-group__header small {
+  flex: none;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.exercise-group__header small.is-done {
+  color: var(--success);
+}
+
+.review-dialog__mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  background: var(--surface-alt);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.review-dialog__mark.is-right {
+  background: var(--success);
+  color: var(--surface);
+}
+
+.review-dialog__mark.is-wrong {
+  background: var(--danger);
+  color: var(--surface);
+}
+
+/* Exercise card */
+
+.review-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.review-card__body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  padding: 28px 32px;
+  animation: rise-in var(--duration-slow) var(--ease-out);
+}
+
+.review-card__prompt {
+  margin-bottom: 16px;
+  font-size: 20px;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.review-card__footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 76px;
+  padding: 14px 32px;
+  border-top: 1px solid var(--edge);
+  transition: background var(--duration-base);
+}
+
+.review-card__footer.is-right {
+  background: color-mix(in srgb, var(--success) 12%, var(--surface));
+}
+
+.review-card__footer.is-wrong {
+  background: color-mix(in srgb, var(--warning) 12%, var(--surface));
+}
+
+.review-card__footer .button {
+  flex: none;
+}
+
+.review-card__feedback {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  margin-right: 12px;
+  font-size: 13.5px;
+}
+
+.review-card__feedback strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+}
+
+.is-right > .review-card__feedback strong {
+  color: var(--success);
+}
+
+.is-wrong > .review-card__feedback strong {
+  color: var(--warning);
+}
+
+.review-hint {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+/* The right answer beside a wrong one */
+.review-solution {
+  color: var(--success);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.review-dialog :is(button, input, textarea):focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+
+/* Inside, where the fold doesn't cut it */
+.review-dialog .fold button:focus-visible {
+  outline-offset: -2px;
+}
+
+/* States shared by the parts of an answer */
+
+:is(.review-option, .review-lines__mark, .review-chip).is-selected {
+  border-color: var(--accent-ink);
+  background: var(--accent-soft);
+}
+
+:is(.review-option, .review-lines__mark, .review-row, .review-chip, .review-input).is-right {
+  border-color: var(--success);
+  background: color-mix(in srgb, var(--success) 14%, var(--surface));
+}
+
+:is(.review-option, .review-line, .review-row, .review-chip, .review-input).is-wrong {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 14%, var(--surface));
+}
+
+:is(.review-option, .review-lines__mark).is-missed {
+  border-color: var(--success);
+  border-style: dashed;
+}
+
+:is(.review-option, .review-line, .review-chip, .review-group__name):disabled {
+  color: var(--text);
+  cursor: default;
+}
+
+/* Code */
+
+.review-code {
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 13.5px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.review-code-block {
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+  line-height: 1.6;
+}
+
+/* Choice */
+
+.review-options {
+  display: grid;
+  gap: 8px;
+}
+
+.review-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--duration-fast), border-color var(--duration-fast), box-shadow var(--duration-fast);
+}
+
+.review-option:hover:not(:disabled, .is-selected) {
+  box-shadow: var(--shadow-small);
+}
+
+/* Round picks one, square picks several. */
+.review-option__mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--edge);
+  border-radius: 50%;
+  color: var(--surface);
+}
+
+.review-option--many .review-option__mark {
+  border-radius: 0;
+}
+
+.review-option .review-solution {
+  margin-left: auto;
+}
+
+.is-selected > .review-option__mark {
+  border-color: var(--accent-ink);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+:is(.is-right, .is-missed) > .review-option__mark {
+  border-color: var(--success);
+  background: var(--success);
+}
+
+.is-wrong > .review-option__mark {
+  border-color: var(--danger);
+  background: var(--danger);
+}
+
+/* Chips, their bank and their gaps */
+
+.review-chip {
+  position: relative;
+  padding: 7px 14px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: -2px 2px 0 var(--block);
+  font-size: 14px;
+  line-height: 1.35;
+  text-align: left;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.review-chip:hover:not(:disabled) {
+  border-color: var(--accent-ink);
+}
+
+:is(.review-chip, .review-row)[data-dragging] {
+  z-index: 5;
+  box-shadow: var(--shadow-hover);
+  cursor: grabbing;
+}
+
+.review-bank {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 62px;
+  margin-top: 24px;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+}
+
+.review-bank__empty {
+  padding: 0 6px;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.review-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: var(--radius);
+}
+
+.review-slot__gap {
+  flex-grow: 1;
+  width: 96px;
+  min-height: 35px;
+  padding: 0 12px;
+  border: 1.5px dashed var(--edge);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* In a text, the gap takes the size of the word over it. The margin keeps what a shorter word
+   frees: without it the gap could fit in the line above and jump away from the pointer. */
+.review-cloze .is-over > .review-slot__gap {
+  width: var(--chip-width);
+  margin-right: max(0px, 96px - var(--chip-width));
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+
+.review-cloze .review-slot.is-over:has(> .review-slot__gap) {
+  outline: none;
+}
+
+.review-slot__gap.is-waiting {
+  border-color: var(--accent-ink);
+}
+
+:is(.review-slot, .review-bank, .review-group).is-over {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+
+.review-cloze {
+  margin: 0;
+  font-size: 17px;
+  line-height: 2.7;
+}
+
+.review-cloze .review-slot {
+  margin: 0 4px;
+  vertical-align: middle;
+}
+
+.review-input {
+  width: 150px;
+  margin: 0 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  line-height: 1.4;
+}
+
+/* Match */
+
+.review-pairs {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.review-pair {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.review-pair dt {
+  font-weight: 600;
+}
+
+.review-pair dd {
+  margin: 0;
+}
+
+.review-pair .review-slot {
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.review-pair :is(.review-slot__gap, .review-chip) {
+  width: 100%;
+  min-height: 42px;
+  text-align: left;
+}
+
+/* Order */
+
+.review-order {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Padding instead of a gap, so a row's slot is the whole space it frees when dragged. */
+.review-order li {
+  padding: 4px 0;
+}
+
+/* Only while dragging: on drop the rows are already in place and must not slide again. */
+.review-order.is-sorting .review-row:not([data-dragging]) {
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.review-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 6px 10px 6px 14px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.review-row:is(.is-right, .is-wrong) {
+  cursor: default;
+}
+
+.review-row__number {
+  min-width: 14px;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.review-row__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.review-row__arrows {
+  display: flex;
+}
+
+.review-row__arrows button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.review-row__up svg {
+  transform: rotate(180deg);
+}
+
+/* Categorize */
+
+.review-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.review-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 190px;
+  padding: 12px;
+  border: 1.5px dashed var(--edge);
+  border-radius: var(--radius);
+}
+
+.review-group.is-waiting {
+  border-color: var(--accent-ink);
+  cursor: pointer;
+}
+
+.review-group__name {
+  padding: 2px 4px;
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  font-weight: 600;
+  cursor: inherit;
+}
+
+.review-group__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+/* Find the bug */
+
+.review-lines {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 8px;
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+}
+
+/* Behind the chosen line. */
+.review-lines__mark {
+  position: absolute;
+  top: 0;
+  right: 8px;
+  left: 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+}
+
+.review-line {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.review-line:hover:not(:disabled, .is-selected) {
+  background: var(--surface);
+}
+
+.review-line__number {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.review-fix {
+  display: grid;
+  gap: 6px;
+  margin: 16px 0 0;
+  font-size: 14px;
+}
+
+/* Flashcards */
+
+.review-flashcards {
+  display: grid;
+  justify-items: center;
+}
+
+.review-flashcard {
+  width: min(460px, 100%);
+  height: 240px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  perspective: 1200px;
+  cursor: pointer;
+  animation: rise-in var(--duration-slow) var(--ease-out);
+}
+
+.review-flashcard__inner {
+  display: block;
+  position: relative;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 420ms var(--ease-out);
+}
+
+.review-flashcard.is-flipped .review-flashcard__inner {
+  transform: rotateY(180deg);
+}
+
+.review-flashcard__face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 28px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+  font-size: 19px;
+  font-weight: 600;
+  text-align: center;
+  text-wrap: balance;
+  backface-visibility: hidden;
+}
+
+.review-flashcard__face small {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.review-flashcard__face--back {
+  border-color: var(--accent-ink);
+  background: var(--accent-soft);
+  font-size: 16px;
+  font-weight: 400;
+  transform: rotateY(180deg);
+}
+
+.review-flashcards__actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.review-flashcards__actions.is-hidden {
+  visibility: hidden;
+}
+
+.review-recap {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review-recap li {
+  display: flex;
+  gap: 12px;
+}
+
+.review-recap li span {
+  display: grid;
+  gap: 2px;
+}
+
+.review-recap svg {
+  flex: none;
+  margin-top: 3px;
+}
+
+.review-recap .is-right svg {
+  color: var(--success);
+}
+
+.review-recap .is-wrong svg {
+  color: var(--danger);
+}
+
+/* Explain */
+
+.review-textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
+
+.review-model h4 {
+  margin: 18px 0 6px;
+  font-size: 14px;
+}
+
+.review-model p {
+  margin: 0;
+}
+
+.review-model label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  cursor: pointer;
+}
+
+.review-model input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+/* Creating quizzes: the videos on the left, the copy and paste steps on the right */
+
+.review-dialog--create {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+
+.quiz-picker {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--edge);
+}
+
+.quiz-picker label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 7px 16px;
+  font-size: 13.5px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.quiz-picker label:has(:disabled) {
+  color: var(--muted);
+  cursor: default;
+}
+
+.quiz-picker label:not(:has(:disabled)):hover {
+  background: var(--surface-alt);
+}
+
+.quiz-picker input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 1.5px 0 0;
+  accent-color: var(--accent);
+}
+
+.quiz-picker span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.quiz-picker small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.quiz-picker .quiz-picker__group {
+  font-weight: 600;
+}
+
+.quiz-picker__section {
+  display: flex;
+  align-items: center;
+  padding-right: 8px;
+}
+
+.quiz-picker__section label {
+  flex: 1;
+  min-width: 0;
+}
+
+.quiz-picker > .quiz-picker__group {
+  padding-block: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.quiz-picker__list {
+  flex: 1;
+  overflow-y: auto;
+  padding-block: 8px 16px;
+}
+
+.quiz-picker .quiz-picker__video {
+  padding-left: 32px;
+}
+
+.quiz-picker__video small {
+  display: block;
+}
+
+.quiz-picker__video small.is-ready {
+  color: var(--success);
+}
+
+.quiz-steps {
+  display: grid;
+  align-content: start;
+  gap: 28px;
+  overflow-y: auto;
+  padding: 24px;
+}
+
+.quiz-step {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.quiz-step h3 {
+  font-size: 16px;
+}
+
+.quiz-step p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.quiz-step > div {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  width: 100%;
+}
+
+.quiz-step > div:empty {
+  display: none;
+}
+
+.quiz-step .quiz-step__done {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--success);
+  font-weight: 600;
+}
+
+.quiz-step .quiz-step__warning,
+.quiz-step__problems {
+  color: var(--warning);
+}
+
+.quiz-step .quiz-step__error {
+  color: var(--danger);
+}
+
+.quiz-step__problems {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 18px;
+  overflow-wrap: anywhere;
+}
+
+.quiz-games {
+  width: 100%;
+}
+
+.quiz-games summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.quiz-step .quiz-games p {
+  margin: 8px 0;
+}
+
+.quiz-games dl,
+.quiz-results {
+  display: grid;
+  width: 100%;
+  margin: 0;
+}
+
+.quiz-games dl > div {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 12px;
+  padding: 5px 0;
+  font-size: 13px;
+}
+
+.quiz-results > div {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+:is(.quiz-games, .quiz-results) dd {
+  margin: 0;
+  color: var(--muted);
+}
+
+.quiz-results dt {
+  font-weight: 600;
+}
+
+.quiz-results--skipped dt {
+  font-weight: 400;
+}
+
+.quiz-results__heading {
+  margin: 28px 0 4px;
+  font-size: 14px;
+}
+
+.review-card__footer > .button--ghost:first-child:not(:last-child) {
+  margin-left: auto;
+}

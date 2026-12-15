@@ -6,6 +6,7 @@ import { useDurationProbe } from "../../hooks/useDurationProbe";
 import { useFileActions } from "../../hooks/useFileActions";
 import { useMilestones } from "../../hooks/useMilestones";
 import { usePlayerPreferences } from "../../hooks/usePlayerPreferences";
+import { useQuizzes } from "../../hooks/useQuizzes";
 import { useShortcuts } from "../../hooks/useShortcuts";
 import { useStudyLog } from "../../hooks/useStudyLog";
 import { useStudyTimer } from "../../hooks/useStudyTimer";
@@ -20,6 +21,9 @@ import { loadSidebarWidth, saveSidebarWidth } from "../../utils/preferences";
 import { clampSidebarWidth } from "../../utils/sidebarWidth";
 import { dayProgress } from "../../utils/streak";
 import Celebration from "../Celebration";
+import QuizCreateDialog from "../review/QuizCreateDialog";
+import QuizPlayerDialog from "../review/QuizPlayerDialog";
+import type { QuizActions } from "../review/quizActions";
 import LectureTabs from "../tabs/LectureTabs";
 import LectureView from "../viewer/LectureView";
 import NextUpOverlay from "../viewer/NextUpOverlay";
@@ -64,6 +68,9 @@ export default function CoursePlayer({ course, options, onBack }: Props) {
   const [theater, setTheater] = useState(false);
   const [sidebarWidth, setSidebarWidth] = useState(() => clampSidebarWidth(loadSidebarWidth(), window.innerWidth));
   const [preview, setPreview] = useState<{ resource: Resource; kind: PreviewKind } | null>(null);
+
+  const { quizzes, error: quizError, addQuizzes, saveResult, clearResults } = useQuizzes(course.id);
+  const [quizDialog, setQuizDialog] = useState<{ kind: "play" | "create"; lectures: Lecture[] } | null>(null);
 
   useDurationProbe(entries, progress, setDuration);
   const thumbnails = useThumbnails(course.id, entries);
@@ -127,12 +134,28 @@ export default function CoursePlayer({ course, options, onBack }: Props) {
 
   const closePreview = useCallback(() => setPreview(null), []);
 
+  const openQuizDialog = useCallback((kind: "play" | "create", lectures: Lecture[]) => {
+    // Nothing keeps playing, or starts by itself, behind the dialog.
+    setNextUp(null);
+    document.querySelectorAll<HTMLMediaElement>("video, audio").forEach((media) => media.pause());
+    setQuizDialog({ kind, lectures });
+  }, []);
+  const closeQuizDialog = useCallback(() => setQuizDialog(null), []);
+  const quiz = useMemo<QuizActions>(
+    () => ({
+      quizzes,
+      onPlay: (lectures) => openQuizDialog("play", lectures),
+      onCreate: (lectures) => openQuizDialog("create", lectures),
+    }),
+    [quizzes, openQuizDialog],
+  );
+
   const commitSidebarWidth = useCallback((width: number) => {
     setSidebarWidth(width);
     saveSidebarWidth(width);
   }, []);
 
-  useShortcuts(preview === null, {
+  useShortcuts(preview === null && quizDialog === null, {
     next: () => next && goTo(next.lecture),
     previous: () => previous && goTo(previous.lecture),
     toggleSidebar,
@@ -140,7 +163,7 @@ export default function CoursePlayer({ course, options, onBack }: Props) {
     toggleTheater: () => canTheater && !document.fullscreenElement && toggleTheater(),
   });
 
-  const shownError = error ?? fileError;
+  const shownError = error ?? fileError ?? quizError;
 
   return (
     <div
@@ -201,6 +224,7 @@ export default function CoursePlayer({ course, options, onBack }: Props) {
                   progress={progress}
                   thumbnails={thumbnails}
                   currentId={currentId}
+                  quiz={quiz}
                   onSelect={goTo}
                   onToggleComplete={(lecture) => toggleComplete(lecture.id)}
                   onSetComplete={setManyComplete}
@@ -247,6 +271,7 @@ export default function CoursePlayer({ course, options, onBack }: Props) {
             progress={progress}
             thumbnails={thumbnails}
             currentId={currentId}
+            quiz={quiz}
             onSelect={goTo}
             onToggleComplete={(lecture) => toggleComplete(lecture.id)}
             onSetComplete={setManyComplete}
@@ -273,6 +298,27 @@ export default function CoursePlayer({ course, options, onBack }: Props) {
           onOpenExternally={() => openExternal(preview.resource.path)}
           onReveal={() => revealInFolder(preview.resource.path)}
           onClose={closePreview}
+        />
+      )}
+
+      {quizDialog?.kind === "create" && progress && (
+        <QuizCreateDialog
+          course={course}
+          durations={progress.durations}
+          quizzes={quizzes}
+          suggested={quizDialog.lectures}
+          onSave={addQuizzes}
+          onPlay={quiz.onPlay}
+          onClose={closeQuizDialog}
+        />
+      )}
+      {quizDialog?.kind === "play" && (
+        <QuizPlayerDialog
+          lectures={quizDialog.lectures}
+          quizzes={quizzes}
+          onResult={saveResult}
+          onClearResults={clearResults}
+          onClose={closeQuizDialog}
         />
       )}
     </div>

@@ -7,16 +7,19 @@ interface Props {
   /** Between 0 and 1. */
   value: number;
   size: number;
-  /** Completed: filled disc with a check instead of the ring. */
+  /** Completed: filled square with a check instead of the outline. */
   done?: boolean;
   /** Shows the percentage inside the ring (only readable from ~32 px). */
   showLabel?: boolean;
 }
 
-/** Donut showing how much of a lecture or section is done. */
+/** Square outline that fills up, showing how much of a lecture or section is done. */
 export default function ProgressRing({ value, size, done = false, showLabel = false }: Props) {
-  const radius = (size - STROKE) / 2;
-  const circumference = 2 * Math.PI * radius;
+  const start = STROKE / 2;
+  const end = size - STROKE / 2;
+  const perimeter = 4 * (end - start);
+  // Clockwise from the middle of the top side, where the fill starts.
+  const outline = `M${size / 2} ${start}H${end}V${end}H${start}V${start}Z`;
   const fraction = Math.min(1, Math.max(0, value));
 
   if (done) {
@@ -30,18 +33,15 @@ export default function ProgressRing({ value, size, done = false, showLabel = fa
   return (
     <span className="progress-ring" style={{ width: size, height: size }}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
-        <circle className="progress-ring__track" cx={size / 2} cy={size / 2} r={radius} strokeWidth={STROKE} />
-        <circle
+        <path className="progress-ring__track" d={outline} strokeWidth={STROKE} />
+        <path
           className="progress-ring__fill"
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
+          d={outline}
           strokeWidth={STROKE}
-          strokeDasharray={circumference}
-          strokeDashoffset={circumference * (1 - fraction)}
-          transform={`rotate(-90 ${size / 2} ${size / 2})`}
+          strokeDasharray={perimeter}
+          strokeDashoffset={perimeter * (1 - fraction)}
           // Lets the fill animate in from empty when the ring appears.
-          style={{ "--ring-circumference": circumference } as CSSProperties}
+          style={{ "--ring-perimeter": perimeter } as CSSProperties}
         />
       </svg>
       {showLabel && <span className="progress-ring__label">{Math.round(fraction * 100)}%</span>}

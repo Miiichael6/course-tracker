@@ -34,7 +34,8 @@ export default function ContextMenu({ at, label, items, onClose }: Props) {
   useLayoutEffect(() => {
     const menu = menuRef.current;
     if (!menu) return;
-    const { width, height } = menu.getBoundingClientRect();
+    // Layout size: the opening animation scales the menu, and its bounding rect with it.
+    const { offsetWidth: width, offsetHeight: height } = menu;
     setPosition({
       left: Math.max(EDGE, Math.min(at.x, window.innerWidth - width - EDGE)),
       top: Math.max(EDGE, Math.min(at.y, window.innerHeight - height - EDGE)),

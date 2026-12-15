@@ -7,6 +7,7 @@ import {
 import { DEFAULT_SIDEBAR_WIDTH } from "./sidebarWidth";
 import { findAccent, type AccentId } from "./accentPalette";
 import { sanitizeDailyGoal, type DailyGoal } from "./dailyGoal";
+import { findShadowStyle, type ShadowStyle } from "./shadowPattern";
 import { findWallpaper, type WallpaperId } from "./wallpapers";
 import { findReadingFont, TEXT_THEMES, type ReadingFontId, type TextTheme } from "./readingStyle";
 
@@ -146,12 +147,15 @@ export function saveSubtitlePosition(position: SubtitlePosition): void {
   }
 }
 
-const ACCENT_KEY = "pirate-course-tracker:accent";
+const ACCENT_KEY = "pirate-course-tracker:accent-color";
+/** Where it was kept while blue was the default, which got saved even if the user never chose it. */
+const OLD_ACCENT_KEY = "pirate-course-tracker:accent";
 
-/** Accent color the user chose; the default blue when none (or an unknown one) is stored. */
+/** Accent color the user chose; the default yellow when none (or an unknown one) is stored. */
 export function loadAccent(): AccentId {
   try {
-    return findAccent(localStorage.getItem(ACCENT_KEY)).id;
+    const old = localStorage.getItem(OLD_ACCENT_KEY);
+    return findAccent(localStorage.getItem(ACCENT_KEY) ?? (old === "blue" ? null : old)).id;
   } catch {
     return findAccent(null).id;
   }
@@ -162,6 +166,47 @@ export function saveAccent(accent: AccentId): void {
     localStorage.setItem(ACCENT_KEY, accent);
   } catch {
     // Storage unavailable: the color only lasts this session.
+  }
+}
+
+const COLOR_SCHEME_KEY = "pirate-course-tracker:color-scheme";
+
+/** Light or dark mode the user fixed for the app, or null to follow Windows. */
+export type ColorScheme = "light" | "dark" | null;
+
+export function loadColorScheme(): ColorScheme {
+  try {
+    const stored = localStorage.getItem(COLOR_SCHEME_KEY);
+    return stored === "light" || stored === "dark" ? stored : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveColorScheme(scheme: ColorScheme): void {
+  try {
+    if (scheme) localStorage.setItem(COLOR_SCHEME_KEY, scheme);
+    else localStorage.removeItem(COLOR_SCHEME_KEY);
+  } catch {
+    // Storage unavailable: the mode only lasts this session.
+  }
+}
+
+const SHADOW_KEY = "pirate-course-tracker:shadow";
+
+export function loadShadowStyle(): ShadowStyle {
+  try {
+    return findShadowStyle(localStorage.getItem(SHADOW_KEY));
+  } catch {
+    return findShadowStyle(null);
+  }
+}
+
+export function saveShadowStyle(style: ShadowStyle): void {
+  try {
+    localStorage.setItem(SHADOW_KEY, style);
+  } catch {
+    // Storage unavailable: the shadow only lasts this session.
   }
 }
 
@@ -359,12 +404,13 @@ export function saveNoteView(view: NoteView): void {
   }
 }
 
-/** An on/off choice that is off when nothing valid is stored. */
-function loadSwitch(key: string): boolean {
+/** An on/off choice, or `fallback` when nothing valid is stored. */
+function loadSwitch(key: string, fallback = false): boolean {
   try {
-    return localStorage.getItem(key) === "true";
+    const stored = localStorage.getItem(key);
+    return stored === "true" || stored === "false" ? stored === "true" : fallback;
   } catch {
-    return false;
+    return fallback;
   }
 }
 
@@ -396,4 +442,26 @@ export function loadNoiseSuppression(): boolean {
 
 export function saveNoiseSuppression(enabled: boolean): void {
   saveSwitch(NOISE_SUPPRESSION_KEY, enabled);
+}
+
+const GAME_SOUNDS_KEY = "pirate-course-tracker:game-sounds";
+
+/** Whether the minigames make sounds (audio/gameSounds.ts); on until the player mutes them. */
+export function loadGameSounds(): boolean {
+  return loadSwitch(GAME_SOUNDS_KEY, true);
+}
+
+export function saveGameSounds(enabled: boolean): void {
+  saveSwitch(GAME_SOUNDS_KEY, enabled);
+}
+
+const FULL_DIALOGS_KEY = "pirate-course-tracker:review-dialogs-full";
+
+/** Whether the review dialogs fill the window, medium by default. */
+export function loadFullDialogs(): boolean {
+  return loadSwitch(FULL_DIALOGS_KEY);
+}
+
+export function saveFullDialogs(enabled: boolean): void {
+  saveSwitch(FULL_DIALOGS_KEY, enabled);
 }

@@ -59,6 +59,8 @@ Documento fuente: [../docs/concepto.md](../docs/concepto.md)
 | 12 | [Widget de escritorio](done/12_widget_escritorio.md) | 8 Motivación | 11 | ✅ Terminada |
 | 13 | [Voz clara: realce de voz en el reproductor](done/13_voz_clara.md) | 9 Reproductor avanzado | 12 | ✅ Terminada |
 | 14 | [Supresión de ruido con RNNoise (opcional)](done/14_supresion_ruido.md) | 9 Reproductor avanzado | 13 | ✅ Terminada |
+| 15 | [Minijuegos de repaso con datos de prueba](done/15_minijuegos_repaso.md) | 10 Repaso | 14 | ✅ Terminada |
+| 16 | [Quizzes por video, copiando y pegando con Claude](done/16_quizzes_por_video.md) | 10 Repaso | 15 | ✅ Terminada |
 
 ## Cobertura del documento fuente
 
@@ -91,6 +93,8 @@ Documento fuente: [../docs/concepto.md](../docs/concepto.md)
 | Pedido 2026-12-10: widget en el escritorio (racha, meta, continuar) | 12 |
 | Pedido 2026-12-11: mejora de voces (paso alto, realce, compresor) | 13 |
 | Pedido 2026-12-11: mejora de voces, fase 2 (supresión de ruido) | 14 |
+| Pedido 2026-12-14: minijuegos para repasar las clases | 15 |
+| Pedido 2026-12-14: un quiz por video, copiando y pegando con Claude | 16 |
 
 ## Diagrama de dependencias
 
@@ -98,7 +102,7 @@ Documento fuente: [../docs/concepto.md](../docs/concepto.md)
 01 → 02 → 03 ─┬→ 04 ─┬→ 06
               └→ 05 ─┘
 02 → 07 → 08 → 09 ─┬→ 10
-                   └→ 11 → 12 → 13 → 14
+                   └→ 11 → 12 → 13 → 14 → 15 → 16
 ```
 
 08 depende de 07 solo porque las dos tocan `Library.tsx` y la barra de la biblioteca; así no chocan.

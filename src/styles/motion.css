@@ -7,6 +7,12 @@
   }
 }
 
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
 @keyframes rise-in {
   from {
     opacity: 0;
@@ -36,7 +42,7 @@
 
 @keyframes ring-fill {
   from {
-    stroke-dashoffset: var(--ring-circumference);
+    stroke-dashoffset: var(--ring-perimeter);
   }
 }
 
@@ -123,6 +129,14 @@
   100% {
     opacity: 0;
     transform: rotate(calc(var(--piece) / var(--pieces) * 360deg)) translateY(-46px) rotate(220deg);
+  }
+}
+
+/* The textured block (hatch.css) slides out from under a panel once it has appeared. */
+@keyframes block-out {
+  from {
+    border-image-width: 0;
+    border-image-outset: 0;
   }
 }
 
@@ -289,7 +303,11 @@
 /* Tabs */
 
 .tab-strip__tab {
-  transition: color var(--duration-fast), border-color var(--duration-base) var(--ease-out);
+  transition: color var(--duration-fast);
+}
+
+.tab-strip__tab::after {
+  transition: transform var(--duration-base) var(--ease-out), background var(--duration-fast);
 }
 
 .lecture-tabs__panel {
@@ -300,7 +318,9 @@
 
 .celebration,
 .check-in {
-  animation: toast-in var(--duration-slow) var(--ease-spring);
+  animation:
+    toast-in var(--duration-slow) var(--ease-spring),
+    block-out var(--duration-base) var(--ease-out) var(--duration-slow) backwards;
 }
 
 .celebration__emoji {
@@ -320,8 +340,11 @@
 }
 
 .resource-preview,
-.study-map-dialog {
-  animation: pop-in var(--duration-base) var(--ease-out);
+.study-map-dialog,
+.review-dialog {
+  animation:
+    pop-in var(--duration-base) var(--ease-out),
+    block-out var(--duration-slow) var(--ease-out) 120ms backwards;
 }
 
 /* The year fills in week by week from the left */
@@ -344,7 +367,13 @@
 .menu-list,
 .daily-goal__panel {
   transform-origin: top right;
-  animation: pop-in var(--duration-fast) var(--ease-out);
+  animation:
+    pop-in var(--duration-fast) var(--ease-out),
+    block-out var(--duration-base) var(--ease-out) 60ms backwards;
+}
+
+.menu-list button {
+  transition: background var(--duration-fast);
 }
 
 .daily-goal__panel {
@@ -422,6 +451,91 @@
   transform: rotate(-12deg) scale(1.06);
 }
 
+/* Review dialogs grow from medium to the whole window, and back */
+
+.review-backdrop {
+  transition: padding var(--duration-slow) var(--ease-out);
+}
+
+.review-dialog {
+  transition:
+    width var(--duration-slow) var(--ease-out),
+    height var(--duration-slow) var(--ease-out),
+    grid-template-columns var(--duration-slow) var(--ease-out);
+}
+
+/* On the way out the window shrinks while everything fades; nothing can be pressed meanwhile. */
+.review-backdrop.is-closing {
+  pointer-events: none;
+  animation: fade-out var(--duration-base) var(--ease-out) forwards;
+}
+
+.review-backdrop.is-closing > .review-dialog {
+  animation: pop-out var(--duration-base) var(--ease-out) forwards;
+}
+
+.fold {
+  transition: grid-template-rows var(--duration-slow) var(--ease-out);
+}
+
+.fold__content {
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+
+.fold-chevron {
+  transition: transform var(--duration-base) var(--ease-spring);
+}
+
+/* Review: answers react when they are checked */
+
+.review-dialog__mark {
+  transition: background var(--duration-base), color var(--duration-base);
+}
+
+.review-dialog__mark:is(.is-right, .is-wrong),
+.review-option__mark svg {
+  animation: done-pop var(--duration-slow) var(--ease-spring);
+}
+
+.review-card__feedback {
+  animation: rise-in var(--duration-base) var(--ease-out);
+}
+
+.review-chip {
+  transition: box-shadow var(--duration-fast), border-color var(--duration-fast), background var(--duration-fast);
+}
+
+.review-slot__gap {
+  transition:
+    width var(--duration-base) var(--ease-out),
+    margin var(--duration-base) var(--ease-out),
+    border-color var(--duration-fast);
+}
+
+.review-lines__mark {
+  animation: fade-in var(--duration-fast);
+  transition:
+    transform var(--duration-slow) var(--ease-out),
+    height var(--duration-slow) var(--ease-out),
+    background var(--duration-base),
+    border-color var(--duration-base);
+}
+
+.review-fix {
+  animation: rise-in var(--duration-slow) var(--ease-out);
+}
+
+/* The course's ring in the top bar sweeps to its new value when a lecture is completed. */
+@property --done {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+.topbar__ring {
+  transition: --done var(--duration-slow) var(--ease-out);
+}
+
 /* Buttons give under the click */
 
 .button,
@@ -432,11 +546,16 @@
 .daily-goal__toggle,
 .stepper__button,
 .lecture-row__ring {
-  transition-property: background, border-color, color, transform;
+  transition-property: background, border-color, color, box-shadow, transform;
   transition-duration: var(--duration-fast);
 }
 
-.button:active:not(:disabled),
+/* Buttons with a block press down onto it. */
+.button:active:not(:disabled) {
+  box-shadow: 0 0 0 var(--block);
+  transform: translate(-3px, 3px);
+}
+
 .icon-button:active:not(:disabled),
 .topbar__button:active,
 .cover-menu__toggle:active,
@@ -457,6 +576,9 @@
   }
 
   .course-card:hover,
+  .recent-list li:hover .recent-row:not(:disabled),
+  .notes-tab__item:hover .note-card,
+  .button:active:not(:disabled),
   .daily-goal__toggle:hover .progress-ring {
     transform: none;
   }
