@@ -390,6 +390,21 @@ button {
   background: var(--border);
 }
 
+.context-menu__footer {
+  padding: 4px 8px;
+}
+
+.subject-menu__new input {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+
 .menu-list button:disabled {
   color: var(--muted);
   cursor: default;

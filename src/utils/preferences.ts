@@ -465,3 +465,25 @@ export function loadFullDialogs(): boolean {
 export function saveFullDialogs(enabled: boolean): void {
   saveSwitch(FULL_DIALOGS_KEY, enabled);
 }
+
+const SUBJECT_FILTER_KEY = "pirate-course-tracker:subject-filter";
+
+/** Subjects a course was left filtered by; none (every lecture shows) when nothing valid is stored. */
+export function loadSubjectFilter(courseId: string): string[] {
+  try {
+    const stored = JSON.parse(localStorage.getItem(`${SUBJECT_FILTER_KEY}:${courseId}`) ?? "[]");
+    return Array.isArray(stored) ? stored.filter((name) => typeof name === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveSubjectFilter(courseId: string, subjects: string[]): void {
+  try {
+    const key = `${SUBJECT_FILTER_KEY}:${courseId}`;
+    if (subjects.length > 0) localStorage.setItem(key, JSON.stringify(subjects));
+    else localStorage.removeItem(key);
+  } catch {
+    // Storage unavailable: the filter only lasts this session.
+  }
+}

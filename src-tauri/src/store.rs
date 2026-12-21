@@ -23,6 +23,8 @@ pub struct Progress {
     pub durations: HashMap<String, f64>,
     pub notes: HashMap<String, String>,
     pub last_lecture: Option<String>,
+    /// Subjects set by hand, by lecture id ("" = no subject); the rest are detected in the UI.
+    pub subjects: HashMap<String, String>,
 }
 
 #[derive(Serialize, Deserialize, Clone)]
@@ -409,6 +411,14 @@ mod tests {
         let settings = ReminderSettings { time: "19h".into(), ..Default::default() };
         assert!(store.set_reminder_settings(settings).is_err());
         let _ = fs::remove_file(path);
+    }
+
+    #[test]
+    fn progress_saved_before_subjects_loads_without_manual_subjects() {
+        let json = r#"{"completed":["a"],"positions":{},"durations":{},"notes":{},"lastLecture":"a"}"#;
+        let progress: Progress = serde_json::from_str(json).unwrap();
+        assert!(progress.subjects.is_empty());
+        assert_eq!(progress.completed, vec!["a".to_string()]);
     }
 
     #[test]

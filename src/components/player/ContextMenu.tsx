@@ -1,5 +1,5 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useDismiss } from "../../hooks/useDismiss";
 import Icon, { type IconName } from "../Icon";
@@ -21,11 +21,13 @@ interface Props {
   at: MenuPoint;
   label: string;
   items: ContextMenuItem[];
+  /** Extra content under the items, such as a small form. */
+  footer?: ReactNode;
   onClose: () => void;
 }
 
 /** A right-click menu at the cursor; choosing an item closes it first. */
-export default function ContextMenu({ at, label, items, onClose }: Props) {
+export default function ContextMenu({ at, label, items, footer, onClose }: Props) {
   const menuRef = useRef<HTMLUListElement>(null);
   const [position, setPosition] = useState({ left: at.x, top: at.y });
   useDismiss(true, menuRef, onClose);
@@ -105,6 +107,7 @@ export default function ContextMenu({ at, label, items, onClose }: Props) {
           </li>
         ),
       )}
+      {footer && <li className="context-menu__footer">{footer}</li>}
     </ul>,
     document.body,
   );

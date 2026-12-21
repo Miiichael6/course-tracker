@@ -21,7 +21,9 @@ interface Props {
   thumbnails: Record<string, string>;
   currentId: string | null;
   quizzes: CourseQuizzes;
-  /** Searching keeps every matching section expanded. */
+  /** Subject of each lecture that has one, by lecture id. */
+  subjects: Map<string, string>;
+  /** Searching or filtering keeps every matching section expanded. */
   forceOpen: boolean;
   onSelect: (lecture: Lecture) => void;
   onPlayQuiz: (lecture: Lecture) => void;
@@ -40,6 +42,7 @@ export default function SectionItem({
   thumbnails,
   currentId,
   quizzes,
+  subjects,
   forceOpen,
   onSelect,
   onPlayQuiz,
@@ -110,6 +113,7 @@ export default function SectionItem({
               const duration = progress.durations[lecture.id];
               const quiz = quizzes[lecture.id];
               const hasResources = lecture.resources.length > 0;
+              const subject = subjects.get(lecture.id);
               const quizButton = quiz?.status === "ready" && (
                 <QuizButton quiz={quiz} lectureTitle={lecture.title} onClick={() => onPlayQuiz(lecture)} />
               );
@@ -141,6 +145,7 @@ export default function SectionItem({
                       <span className="lecture-row__meta">
                         <Icon name={LECTURE_KIND_ICONS[lecture.kind]} size={14} />
                         {duration ? formatClock(duration) : lecture.ext.toUpperCase()}
+                        {subject && <span className="subject-chip">{subject}</span>}
                         {!hasResources && quizButton}
                         {quiz?.status === "none" && <span title={quiz.reason}>· Sin quiz</span>}
                       </span>

@@ -15,6 +15,8 @@ interface Props {
   onToggleComplete: (lecture: Lecture) => void;
   /** Marks every lecture before this one, and this one, as completed. */
   onCompleteUpTo: (lecture: Lecture) => void;
+  /** Opens the subject picker for these lectures. */
+  onPickSubject: (lectures: Lecture[]) => void;
   onReveal: (path: string) => void;
   onClose: () => void;
 }
@@ -45,7 +47,16 @@ function quizItems(lecture: Lecture, quiz: QuizActions): ContextMenuItem[] {
 }
 
 /** Right-click menu of a lecture in the syllabus: its progress, and its files in the file explorer. */
-export default function LectureContextMenu({ target, completed, quiz, onToggleComplete, onCompleteUpTo, onReveal, onClose }: Props) {
+export default function LectureContextMenu({
+  target,
+  completed,
+  quiz,
+  onToggleComplete,
+  onCompleteUpTo,
+  onPickSubject,
+  onReveal,
+  onClose,
+}: Props) {
   const { lecture } = target;
   // A ".txt" can be both the transcript and a subtitle: it is listed once, as the transcript.
   const subtitles = lecture.subtitles.filter((subtitle) => subtitle.path !== lecture.transcript);
@@ -60,6 +71,8 @@ export default function LectureContextMenu({ target, completed, quiz, onToggleCo
     { icon: "check", label: "Marcar como completado hasta aquí", onSelect: () => onCompleteUpTo(lecture) },
     "separator",
     ...quizItems(lecture, quiz),
+    { icon: "tag", label: "Materia…", onSelect: () => onPickSubject([lecture]) },
+    "separator",
     { icon: "folder", label: "Mostrar en la carpeta", onSelect: () => onReveal(lecture.path) },
     ...(lecture.transcript
       ? [{ icon: "file", label: "Mostrar la transcripción", title: lecture.transcript, onSelect: () => onReveal(lecture.transcript!) } as const]

@@ -18,6 +18,8 @@ interface Props {
   onSetComplete: (lectures: Lecture[], complete: boolean) => void;
   /** Marks every lecture of the sections before this one, and of this one, as completed. */
   onCompleteUpTo: (section: Section) => void;
+  /** Opens the subject picker for these lectures. */
+  onPickSubject: (lectures: Lecture[]) => void;
   onReveal: (path: string) => void;
   onClose: () => void;
 }
@@ -44,6 +46,7 @@ export default function SectionContextMenu({
   onSelect,
   onSetComplete,
   onCompleteUpTo,
+  onPickSubject,
   onReveal,
   onClose,
 }: Props) {
@@ -71,6 +74,12 @@ export default function SectionContextMenu({
     { icon: "check", label: "Marcar como completado hasta aquí", onSelect: () => onCompleteUpTo(section) },
     "separator",
     ...quizItems(section, quiz),
+    "separator",
+    {
+      icon: "tag",
+      label: "Materia de toda la sección…",
+      onSelect: section.lectures.length > 0 ? () => onPickSubject(section.lectures) : undefined,
+    },
     "separator",
     { icon: "folder", label: "Mostrar en la carpeta", onSelect: folder ? () => onReveal(folder) : undefined },
   ];

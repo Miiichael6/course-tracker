@@ -11,16 +11,19 @@ import { useQuizzes } from "../../hooks/useQuizzes";
 import { useShortcuts } from "../../hooks/useShortcuts";
 import { useStudyLog } from "../../hooks/useStudyLog";
 import { useStudyTimer } from "../../hooks/useStudyTimer";
+import { useSubjectFilter } from "../../hooks/useSubjectFilter";
+import { useSubjects } from "../../hooks/useSubjects";
 import { useThumbnails } from "../../hooks/useThumbnails";
 import { useWatchHistory } from "../../hooks/useWatchHistory";
 import type { Course, Lecture, OpenOptions, Resource } from "../../types";
-import { flattenLectures, initialLectureId, isMediaLecture, neighbors } from "../../utils/course";
+import { flattenLectures, initialLectureId, isMediaLecture } from "../../utils/course";
 import { previewKind, type PreviewKind } from "../../utils/fileKinds";
 import { localDateKey } from "../../utils/localDate";
 import { withViewTransition } from "../../utils/motion";
 import { loadSidebarWidth, saveSidebarWidth } from "../../utils/preferences";
 import { clampSidebarWidth } from "../../utils/sidebarWidth";
 import { dayProgress } from "../../utils/streak";
+import { neighborsInSubjects } from "../../utils/subjects";
 import Celebration from "../Celebration";
 import QuizCreateDialog from "../review/QuizCreateDialog";
 import QuizPlayerDialog from "../review/QuizPlayerDialog";
@@ -65,8 +68,10 @@ export default function CoursePlayer({ course, options, onBack }: Props) {
     onStudied: checkIn.addStudied,
     onRecorded: studyLog.reload,
   });
-  const { progress, error, setComplete, setManyComplete, toggleComplete, setLastLecture, setDuration, setPosition, setNote, positionOf } =
+  const { progress, error, setComplete, setManyComplete, toggleComplete, setLastLecture, setDuration, setPosition, setNote, setSubject, positionOf } =
     useCourseProgress(course.id, recordCompletion);
+  const subjects = useSubjects(course, progress?.subjects);
+  const subjectFilter = useSubjectFilter(course.id, subjects.list);
   const { error: fileError, openExternal, revealInFolder } = useFileActions();
   const { preferences, updatePreferences } = usePlayerPreferences();
   // The lecture the app opens with waits for play; the ones the user moves to start by themselves.
@@ -94,7 +99,12 @@ export default function CoursePlayer({ course, options, onBack }: Props) {
   }, [currentId, setLastLecture]);
 
   useWatchHistory(course.id, current);
-  const { previous, next } = useMemo(() => neighbors(entries, currentId ?? ""), [entries, currentId]);
+  const { previous, next } = useMemo(
+    () => neighborsInSubjects(entries, currentId ?? "", subjects.byLecture, subjectFilter.selected),
+    [entries, currentId, subjects.byLecture, subjectFilter.selected],
+  );
+  // Changing the subject filter while the next lecture is being announced changes which one it is.
+  useEffect(() => setNextUp((announced) => announced && (next?.lecture ?? null)), [next]);
   // Theater mode only applies to videos; other lectures keep the normal layout meanwhile.
   const canTheater = current?.lecture.kind === "video";
   const inTheater = theater && canTheater;
@@ -238,6 +248,9 @@ export default function CoursePlayer({ course, options, onBack }: Props) {
                   thumbnails={thumbnails}
                   currentId={currentId}
                   quiz={quiz}
+                  subjects={subjects}
+                  subjectFilter={subjectFilter}
+                  onSetSubject={setSubject}
                   onSelect={goTo}
                   onToggleComplete={(lecture) => toggleComplete(lecture.id)}
                   onSetComplete={setManyComplete}
@@ -285,6 +298,9 @@ export default function CoursePlayer({ course, options, onBack }: Props) {
             thumbnails={thumbnails}
             currentId={currentId}
             quiz={quiz}
+            subjects={subjects}
+            subjectFilter={subjectFilter}
+            onSetSubject={setSubject}
             onSelect={goTo}
             onToggleComplete={(lecture) => toggleComplete(lecture.id)}
             onSetComplete={setManyComplete}
