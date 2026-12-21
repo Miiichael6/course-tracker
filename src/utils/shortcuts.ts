@@ -1,4 +1,4 @@
-export type ShortcutAction = "next" | "previous" | "toggleSidebar" | "toggleTheater";
+export type ShortcutAction = "next" | "previous" | "toggleSidebar" | "toggleTheater" | "toggleLights";
 
 /** Shift + letter, so plain letters and arrows stay free for the media player. */
 const SHORTCUT_KEYS: Record<string, ShortcutAction> = {
@@ -6,6 +6,7 @@ const SHORTCUT_KEYS: Record<string, ShortcutAction> = {
   KeyP: "previous",
   KeyT: "toggleSidebar",
   KeyC: "toggleTheater",
+  KeyL: "toggleLights",
 };
 
 export const SHORTCUT_HINTS: Record<ShortcutAction, string> = {
@@ -13,6 +14,7 @@ export const SHORTCUT_HINTS: Record<ShortcutAction, string> = {
   previous: "Mayús+P",
   toggleSidebar: "Mayús+T",
   toggleTheater: "Mayús+C",
+  toggleLights: "Mayús+L",
 };
 
 interface KeyPress {

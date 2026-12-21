@@ -8,12 +8,25 @@ interface Props {
   completed: number;
   total: number;
   sidebarOpen: boolean;
+  /** The user turned the lights off around the lecture. */
+  lightsOff: boolean;
   onBack: () => void;
   onToggleSidebar: () => void;
+  onToggleLights: () => void;
 }
 
-export default function TopBar({ title, completed, total, sidebarOpen, onBack, onToggleSidebar }: Props) {
+export default function TopBar({
+  title,
+  completed,
+  total,
+  sidebarOpen,
+  lightsOff,
+  onBack,
+  onToggleSidebar,
+  onToggleLights,
+}: Props) {
   const done = percent(completed, total);
+  const lightsLabel = `${lightsOff ? "Encender" : "Apagar"} las luces (${SHORTCUT_HINTS.toggleLights})`;
 
   return (
     <header className="topbar" data-tauri-drag-region>
@@ -32,6 +45,16 @@ export default function TopBar({ title, completed, total, sidebarOpen, onBack, o
           {completed} de {total} clases · {done}%
         </span>
       </div>
+
+      <button
+        className={`topbar__button topbar__lights ${lightsOff ? "topbar__button--active" : ""}`}
+        onClick={onToggleLights}
+        aria-pressed={lightsOff}
+        aria-label={lightsLabel}
+        title={lightsLabel}
+      >
+        <Icon name="bulb" />
+      </button>
 
       <button
         className={`topbar__button ${sidebarOpen ? "topbar__button--active" : ""}`}

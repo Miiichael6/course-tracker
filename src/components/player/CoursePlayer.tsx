@@ -4,6 +4,7 @@ import { useCourseProgress } from "../../hooks/useCourseProgress";
 import { useDailyGoal } from "../../hooks/useDailyGoal";
 import { useDurationProbe } from "../../hooks/useDurationProbe";
 import { useFileActions } from "../../hooks/useFileActions";
+import { useIdle } from "../../hooks/useIdle";
 import { useMilestones } from "../../hooks/useMilestones";
 import { usePlayerPreferences } from "../../hooks/usePlayerPreferences";
 import { useQuizzes } from "../../hooks/useQuizzes";
@@ -35,6 +36,9 @@ import SidebarResizer from "./SidebarResizer";
 import TheaterCoursePanel from "./TheaterCoursePanel";
 import TopBar from "./TopBar";
 
+/** Watching a video this long without touching anything dims everything around it. */
+const FOCUS_DELAY_MS = 2 * 60_000;
+
 interface Props {
   course: Course;
   options: OpenOptions;
@@ -49,6 +53,10 @@ export default function CoursePlayer({ course, options, onBack }: Props) {
   const current = useMemo(() => entries.find((entry) => entry.lecture.id === currentId) ?? null, [entries, currentId]);
   // Documents count as studied while on screen; videos and audios only while playing.
   const studying = current !== null && (!isMediaLecture(current.lecture) || playingId === current.lecture.id);
+  const idle = useIdle(FOCUS_DELAY_MS);
+  const [lightsOff, setLightsOff] = useState(false);
+  const toggleLights = useCallback(() => setLightsOff((off) => !off), []);
+  const focused = idle && current?.lecture.kind === "video" && playingId === current.lecture.id;
   const [goal] = useDailyGoal();
   const studyLog = useStudyLog();
   const goalMet = studyLog.loaded ? dayProgress(studyLog.log, goal, localDateKey(new Date())).met : null;
@@ -159,6 +167,7 @@ export default function CoursePlayer({ course, options, onBack }: Props) {
     next: () => next && goTo(next.lecture),
     previous: () => previous && goTo(previous.lecture),
     toggleSidebar,
+    toggleLights,
     // Not in fullscreen, where theater mode has nothing to change.
     toggleTheater: () => canTheater && !document.fullscreenElement && toggleTheater(),
   });
@@ -167,7 +176,9 @@ export default function CoursePlayer({ course, options, onBack }: Props) {
 
   return (
     <div
-      className={`course-player ${showSidebar ? "" : "course-player--wide"} ${inTheater ? "course-player--theater" : ""}`}
+      className={`course-player ${showSidebar ? "" : "course-player--wide"} ${inTheater ? "course-player--theater" : ""} ${
+        focused || lightsOff ? "course-player--focused" : ""
+      } ${lightsOff && !focused ? "course-player--lights-off" : ""}`}
       style={{ "--sidebar-width": `${sidebarWidth}px` } as CSSProperties}
     >
       <TopBar
@@ -177,6 +188,8 @@ export default function CoursePlayer({ course, options, onBack }: Props) {
         sidebarOpen={showSidebar}
         onBack={onBack}
         onToggleSidebar={toggleSidebar}
+        lightsOff={lightsOff}
+        onToggleLights={toggleLights}
       />
 
       <main className="course-player__content">

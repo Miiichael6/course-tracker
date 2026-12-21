@@ -566,6 +566,61 @@
   transform: scale(0.94);
 }
 
+/*
+ * Focus: after a while watching without touching anything (useIdle), everything around the video
+ * darkens slowly; any input brings it back quickly. The filter is only there while dimmed.
+ */
+
+.course-player,
+.course-player__content {
+  transition: background-color var(--duration-slow) var(--ease-out);
+}
+
+.course-player .sidebar,
+.course-player .lecture-toolbar,
+.course-player .lecture-tabs,
+.course-player .topbar__title ~ * {
+  transition:
+    filter var(--duration-slow) var(--ease-out),
+    background var(--duration-fast),
+    transform var(--duration-fast);
+}
+
+.course-player--focused,
+.course-player--focused .course-player__content {
+  background-color: color-mix(in srgb, var(--surface) 25%, #000);
+  transition-duration: 2s;
+}
+
+.course-player--focused .sidebar,
+.course-player--focused .lecture-toolbar,
+.course-player--focused .lecture-tabs,
+.course-player--focused .topbar__title ~ * {
+  filter: brightness(0.25);
+  transition-duration: 2s;
+}
+
+/*
+ * Lights turned off by hand: they stay off while the pointer moves, so the part being used lights
+ * up on its own, and the bulb stays lit to find the way back.
+ */
+
+.course-player--lights-off,
+.course-player--lights-off .course-player__content,
+.course-player--lights-off :is(.sidebar, .lecture-toolbar, .lecture-tabs, .topbar__title ~ *) {
+  transition-duration: var(--duration-slow);
+}
+
+.course-player--lights-off
+  :is(.sidebar, .lecture-toolbar, .lecture-tabs, .topbar__title ~ *):is(:hover, :has(:focus-visible)),
+.course-player--lights-off .topbar__title ~ .topbar__lights {
+  filter: none;
+}
+
+.course-player--lights-off .topbar__lights {
+  color: var(--accent);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
