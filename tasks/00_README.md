@@ -63,8 +63,8 @@ Documento fuente: [../docs/concepto.md](../docs/concepto.md)
 | 14 | [Supresión de ruido con RNNoise (opcional)](done/14_supresion_ruido.md) | 9 Reproductor avanzado | 13 | ✅ Terminada |
 | 15 | [Minijuegos de repaso con datos de prueba](done/15_minijuegos_repaso.md) | 10 Repaso | 14 | ✅ Terminada |
 | 16 | [Quizzes por video, copiando y pegando con Claude](done/16_quizzes_por_video.md) | 10 Repaso | 15 | ✅ Terminada |
-| 17 | [Materias: detectarlas y etiquetarlas](pending/17_materias_detectar_y_etiquetar.md) | 11 Ciclos semanales | 16 | ⬜ Pendiente |
-| 18 | [Filtro por materia en el reproductor](pending/18_filtro_por_materia.md) | 11 Ciclos semanales | 17 | ⬜ Pendiente |
+| 17 | [Materias: detectarlas y etiquetarlas](done/17_materias_detectar_y_etiquetar.md) | 11 Ciclos semanales | 16 | ✅ Terminada (falta probar un ciclo en la ventana real) |
+| 18 | [Filtro por materia en el reproductor](done/18_filtro_por_materia.md) | 11 Ciclos semanales | 17 | ✅ Terminada |
 
 ## Cobertura del documento fuente
 

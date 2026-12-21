@@ -1019,6 +1019,28 @@
   margin: -4px 16px 12px;
 }
 
+/* What the subject filter hides (SubjectFilter.tsx), with a button to remove it. */
+.subject-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.subject-notice span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.subject-notice strong {
+  color: var(--text);
+}
+
 .filter-chip {
   padding: 3px 10px;
   border: 1px solid var(--edge);
@@ -1268,6 +1290,21 @@
   gap: 6px;
   color: var(--muted);
   font-size: 12px;
+}
+
+/* The lecture's subject in a "ciclo" (utils/subjects.ts). */
+.subject-chip {
+  overflow: hidden;
+  max-width: 14ch;
+  padding: 0 6px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Tabs under the viewer */

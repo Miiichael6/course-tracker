@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { SubjectFilterState } from "../../hooks/useSubjectFilter";
 import type { Course, Lecture, Progress, Resource, Section } from "../../types";
 import { filterSections, lectureExtensions, sectionStats } from "../../utils/course";
+import { completedBySubject, filterBySubjects, type CourseSubjects } from "../../utils/subjects";
 import Icon from "../Icon";
 import type { QuizActions } from "../review/quizActions";
 import LectureContextMenu, { type LectureMenuTarget } from "./LectureContextMenu";
 import SectionContextMenu, { type SectionMenuTarget } from "./SectionContextMenu";
 import SectionItem from "./SectionItem";
+import SubjectFilter from "./SubjectFilter";
+import SubjectMenu, { type SubjectMenuTarget } from "./SubjectMenu";
 
 interface Props {
   course: Course;
@@ -13,6 +17,10 @@ interface Props {
   thumbnails: Record<string, string>;
   currentId: string | null;
   quiz: QuizActions;
+  subjects: CourseSubjects;
+  subjectFilter: SubjectFilterState;
+  /** A name, "" for no subject, or null to go back to the detected one. */
+  onSetSubject: (lectureIds: string[], subject: string | null) => void;
   onSelect: (lecture: Lecture) => void;
   onToggleComplete: (lecture: Lecture) => void;
   /** Marks or unmarks several lectures at once. */
@@ -29,6 +37,9 @@ export default function Sidebar({
   thumbnails,
   currentId,
   quiz,
+  subjects,
+  subjectFilter,
+  onSetSubject,
   onSelect,
   onToggleComplete,
   onSetComplete,
@@ -42,6 +53,8 @@ export default function Sidebar({
   const [sectionMenu, setSectionMenu] = useState<SectionMenuTarget | null>(null);
   const closeMenu = useCallback(() => setMenu(null), []);
   const closeSectionMenu = useCallback(() => setSectionMenu(null), []);
+  const [subjectMenu, setSubjectMenu] = useState<SubjectMenuTarget | null>(null);
+  const closeSubjectMenu = useCallback(() => setSubjectMenu(null), []);
   const openMenu = useCallback((lecture: Lecture, event: React.MouseEvent) => {
     event.preventDefault();
     setSectionMenu(null);
@@ -53,11 +66,17 @@ export default function Sidebar({
     setSectionMenu({ section, x: event.clientX, y: event.clientY });
   }, []);
 
-  /** Ids of every lecture in study order, up to and including the one where `isLast` holds. */
+  // The lectures of the chosen subjects: what the search, the counts and "hasta aquí" work on.
+  const subjectSections = useMemo(
+    () => filterBySubjects(course.sections, subjects.byLecture, subjectFilter.selected),
+    [course.sections, subjects.byLecture, subjectFilter.selected],
+  );
+
+  /** Ids of every lecture in study order (of the chosen subjects), up to and including the one where `isLast` holds. */
   const idsUpTo = useCallback(
     (isLast: (lecture: Lecture, section: Section) => boolean) => {
       const ids: string[] = [];
-      for (const section of course.sections) {
+      for (const section of subjectSections) {
         for (const lecture of section.lectures) {
           ids.push(lecture.id);
           if (isLast(lecture, section)) return ids;
@@ -65,22 +84,26 @@ export default function Sidebar({
       }
       return ids;
     },
-    [course.sections],
+    [subjectSections],
   );
   const listRef = useRef<HTMLDivElement>(null);
 
   const completed = useMemo(() => new Set(progress.completed), [progress.completed]);
+  const completedPerSubject = useMemo(() => completedBySubject(subjects.byLecture, completed), [subjects.byLecture, completed]);
+  const extensions = useMemo(() => lectureExtensions(subjectSections), [subjectSections]);
+  // The chosen subjects may have no files of the chosen type, whose chip is then gone.
+  const activeExtension = extension !== null && extensions.includes(extension) ? extension : null;
   const sections = useMemo(
-    () => filterSections(course.sections, query, extension),
-    [course.sections, query, extension],
+    () => filterSections(subjectSections, query, activeExtension),
+    [subjectSections, query, activeExtension],
   );
-  const extensions = useMemo(() => lectureExtensions(course.sections), [course.sections]);
-  // Stats come from the full sections, so searching doesn't change the counts.
+  const visibleLectures = subjectSections.reduce((sum, section) => sum + section.lectures.length, 0);
+  // Stats come from the sections before searching, so searching doesn't change the counts.
   const statsById = useMemo(
-    () => new Map(course.sections.map((section) => [section.id, sectionStats(section, completed, progress.durations)])),
-    [course.sections, completed, progress.durations],
+    () => new Map(subjectSections.map((section) => [section.id, sectionStats(section, completed, progress.durations)])),
+    [subjectSections, completed, progress.durations],
   );
-  const searching = query.trim() !== "" || extension !== null;
+  const filtering = query.trim() !== "" || activeExtension !== null || subjectFilter.selected.length > 0;
 
   // Keep the current lecture visible when it changes (after its section unfolds).
   useEffect(() => {
@@ -117,14 +140,24 @@ export default function Sidebar({
             <button
               key={ext}
               type="button"
-              className={`filter-chip${extension === ext ? " filter-chip--active" : ""}`}
-              aria-pressed={extension === ext}
+              className={`filter-chip${activeExtension === ext ? " filter-chip--active" : ""}`}
+              aria-pressed={activeExtension === ext}
               onClick={() => setExtension((current) => (current === ext ? null : ext))}
             >
               {ext}
             </button>
           ))}
         </div>
+      )}
+
+      {subjects.list.length > 0 && (
+        <SubjectFilter
+          subjects={subjects.list}
+          completed={completedPerSubject}
+          filter={subjectFilter}
+          totalLectures={course.totalLectures}
+          hiddenLectures={course.totalLectures - visibleLectures}
+        />
       )}
 
       <div className="sidebar__list" ref={listRef}>
@@ -137,7 +170,8 @@ export default function Sidebar({
             thumbnails={thumbnails}
             currentId={currentId}
             quizzes={quiz.quizzes}
-            forceOpen={searching}
+            subjects={subjects.byLecture}
+            forceOpen={filtering}
             onSelect={onSelect}
             onPlayQuiz={(lecture) => quiz.onPlay([lecture])}
             onToggleComplete={onToggleComplete}
@@ -149,7 +183,8 @@ export default function Sidebar({
         {sections.length === 0 && <p className="sidebar__empty muted">
             Ninguna clase coincide
             {query.trim() && <> con "{query.trim()}"</>}
-            {extension && <> en archivos .{extension}</>}.
+            {activeExtension && <> en archivos .{activeExtension}</>}
+            {subjectFilter.selected.length > 0 && <> en {subjectFilter.selected.join(", ")}</>}.
           </p>}
       </div>
       {menu && (
@@ -159,6 +194,7 @@ export default function Sidebar({
           quiz={quiz}
           onToggleComplete={onToggleComplete}
           onCompleteUpTo={(lecture) => onSetComplete(idsUpTo((l) => l.id === lecture.id), true)}
+          onPickSubject={(lectures) => setSubjectMenu({ lectures, x: menu.x, y: menu.y })}
           onReveal={onReveal}
           onClose={closeMenu}
         />
@@ -175,8 +211,18 @@ export default function Sidebar({
             const last = section.lectures[section.lectures.length - 1];
             if (last) onSetComplete(idsUpTo((l) => l.id === last.id), true);
           }}
+          onPickSubject={(lectures) => setSubjectMenu({ lectures, x: sectionMenu.x, y: sectionMenu.y })}
           onReveal={onReveal}
           onClose={closeSectionMenu}
+        />
+      )}
+      {subjectMenu && (
+        <SubjectMenu
+          target={subjectMenu}
+          subjects={subjects}
+          overrides={progress.subjects}
+          onSetSubject={onSetSubject}
+          onClose={closeSubjectMenu}
         />
       )}
     </aside>

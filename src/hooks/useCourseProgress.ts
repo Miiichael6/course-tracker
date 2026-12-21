@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../api";
 import type { Progress } from "../types";
 import { withNote } from "../utils/course";
+import { withSubject } from "../utils/subjects";
 import { throttleTask } from "../utils/throttle";
 
 const SAVE_INTERVAL_MS = 1500;
@@ -136,6 +137,13 @@ export function useCourseProgress(courseId: string, onLectureCompleted?: (lectur
     [update],
   );
 
+  /** Sets the subject of several lectures by hand ("" = none), or back to the detected one with null. */
+  const setSubject = useCallback(
+    (lectureIds: string[], subject: string | null) =>
+      update((current) => ({ ...current, subjects: withSubject(current.subjects, lectureIds, subject) })),
+    [update],
+  );
+
   /** Saved position read from the ref, so it includes positions stored without re-render. */
   const positionOf = useCallback((lectureId: string) => latest.current?.positions[lectureId], []);
 
@@ -149,6 +157,7 @@ export function useCourseProgress(courseId: string, onLectureCompleted?: (lectur
     setDuration,
     setPosition,
     setNote,
+    setSubject,
     positionOf,
   };
 }

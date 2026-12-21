@@ -50,6 +50,8 @@ export interface Progress {
   durations: Record<string, number>;
   notes: Record<string, string>;
   lastLecture: string | null;
+  /** Subjects set by hand, by lecture id ("" = no subject); the others are detected (utils/subjects.ts). */
+  subjects: Record<string, string>;
 }
 
 export interface LibraryItem {
