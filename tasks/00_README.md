@@ -40,6 +40,8 @@ Documento fuente: [../docs/concepto.md](../docs/concepto.md)
 - [x] **D8** ¿A qué hora por defecto llega el recordatorio diario? → **19:00, editable** (2026-12-10)
 - [x] **D9** ¿Dónde va el interruptor "Voz clara"? (a) **botón propio en la barra de controles**, junto a subtítulos/ajustes, como el de modo cine (recomendado: un clic y estable) o (b) dentro del menú de ajustes (engranaje) de Video.js, que es interno del paquete y más frágil. Afecta a 13 y 14 → **(b) dentro del menú de configuración, como interruptor** (el usuario lo pide así, 2026-12-11); en la 14, "Quitar ruido" va como otro interruptor en el mismo menú
 - [x] **D10** Tras usar "Voz clara" (13), ¿hace falta además quitar el ruido de fondo con RNNoise (14)? Se responde después de probar la 13. Bloquea 14 → **Sí**, tras probar la 13 (2026-12-11)
+- [x] **D11** ¿La materia de cada clase se detecta sola por el nombre (corregible a mano) o solo se pone a mano? Afecta a 17 → **Sola por el nombre o la subcarpeta, corregible con clic derecho** (2026-12-20, la recomendada; el usuario pidió generar las tareas sin elegir). Al empezar la 17 conviene ver nombres de archivo reales para afinar la detección
+- [x] **D12** Con el filtro por materia puesto, ¿qué viene al terminar una clase? Afecta a 18 → **La siguiente de la misma materia** (Mat. S1 → Mat. S2), no la siguiente del temario (2026-12-20)
 
 ## Tablero
 
@@ -61,6 +63,8 @@ Documento fuente: [../docs/concepto.md](../docs/concepto.md)
 | 14 | [Supresión de ruido con RNNoise (opcional)](done/14_supresion_ruido.md) | 9 Reproductor avanzado | 13 | ✅ Terminada |
 | 15 | [Minijuegos de repaso con datos de prueba](done/15_minijuegos_repaso.md) | 10 Repaso | 14 | ✅ Terminada |
 | 16 | [Quizzes por video, copiando y pegando con Claude](done/16_quizzes_por_video.md) | 10 Repaso | 15 | ✅ Terminada |
+| 17 | [Materias: detectarlas y etiquetarlas](pending/17_materias_detectar_y_etiquetar.md) | 11 Ciclos semanales | 16 | ⬜ Pendiente |
+| 18 | [Filtro por materia en el reproductor](pending/18_filtro_por_materia.md) | 11 Ciclos semanales | 17 | ⬜ Pendiente |
 
 ## Cobertura del documento fuente
 
@@ -95,6 +99,9 @@ Documento fuente: [../docs/concepto.md](../docs/concepto.md)
 | Pedido 2026-12-11: mejora de voces, fase 2 (supresión de ruido) | 14 |
 | Pedido 2026-12-14: minijuegos para repasar las clases | 15 |
 | Pedido 2026-12-14: un quiz por video, copiando y pegando con Claude | 16 |
+| Pedido 2026-12-20: ciclo con carpetas por semana, sin formato nuevo de carga | 17 |
+| Pedido 2026-12-20: etiquetar las clases por materia | 17 |
+| Pedido 2026-12-20: filtrar por materia sin perder las demás clases | 18 |
 
 ## Diagrama de dependencias
 
@@ -102,7 +109,7 @@ Documento fuente: [../docs/concepto.md](../docs/concepto.md)
 01 → 02 → 03 ─┬→ 04 ─┬→ 06
               └→ 05 ─┘
 02 → 07 → 08 → 09 ─┬→ 10
-                   └→ 11 → 12 → 13 → 14 → 15 → 16
+                   └→ 11 → 12 → 13 → 14 → 15 → 16 → 17 → 18
 ```
 
 08 depende de 07 solo porque las dos tocan `Library.tsx` y la barra de la biblioteca; así no chocan.
@@ -110,3 +117,5 @@ Documento fuente: [../docs/concepto.md](../docs/concepto.md)
 09 depende de 08 solo para partir de su rama (también toca la `.appbar`). 10 y 11 dependen de 09 porque usan su registro de estudio; entre ellas son independientes. 12 depende de 11 porque usa su bandeja y sus ajustes en segundo plano.
 
 13 depende de 12 solo para partir de su rama, que además lleva sin commitear las notas MD, las marcas de tiempo y los botones ±10 s del reproductor, que la 13 toca. 14 amplía la cadena de audio de la 13.
+
+17 depende de 16 solo para partir de su rama. 18 usa la materia de cada clase que calcula la 17.
