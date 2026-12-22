@@ -49,6 +49,7 @@ export default function Sidebar({
   onClose,
 }: Props) {
   const [query, setQuery] = useState("");
+  const [showTypes, setShowTypes] = useState(false);
   const [extension, setExtension] = useState<string | null>(null);
   const [menu, setMenu] = useState<LectureMenuTarget | null>(null);
   const [sectionMenu, setSectionMenu] = useState<SectionMenuTarget | null>(null);
@@ -131,16 +132,28 @@ export default function Sidebar({
         </button>
       </header>
 
-      <label className="sidebar__search">
-        <Icon name="search" size={16} />
-        <input
-          type="search"
-          placeholder="Buscar clase o extensión (pdf, html…)"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-        />
-      </label>
-      <ExtensionFilter extensions={extensions} active={activeExtension} onChange={setExtension} />
+      <div className="sidebar__tools">
+        <label className="sidebar__search">
+          <Icon name="search" size={16} />
+          <input
+            type="search"
+            placeholder="Buscar clase o extensión"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </label>
+        {extensions.length > 1 && (
+          <button
+            className="sidebar__types"
+            aria-expanded={showTypes}
+            onClick={() => setShowTypes(!showTypes)}
+            title="Filtrar por tipo de archivo"
+          >
+            {activeExtension ?? "Tipo"} <Icon name="chevronDown" size={14} />
+          </button>
+        )}
+      </div>
+      <ExtensionFilter extensions={extensions} expanded={showTypes} active={activeExtension} onChange={setExtension} />
 
       {subjects.list.length > 0 && (
         <SubjectFilter

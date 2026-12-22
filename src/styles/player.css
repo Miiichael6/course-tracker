@@ -290,6 +290,13 @@
   right: 60px;
 }
 
+/* Video.js moves the display controls to the top right in narrow players. */
+@container (max-width: 600px) {
+  .media-skin--video:not(:fullscreen) .note-overlay {
+    top: 60px;
+  }
+}
+
 /* The course button isn't in fullscreen (it lives outside the player), so the note takes the corner. */
 .media-skin:fullscreen .note-overlay {
   top: 16px;
@@ -841,6 +848,7 @@
 }
 
 .media-skin--video {
+  container-type: inline-size;
   height: 100%;
 }
 
@@ -1077,13 +1085,38 @@
   font-size: 16px;
 }
 
+.sidebar__tools {
+  display: flex;
+  gap: 8px;
+  margin: 0 16px 12px;
+}
+
+.sidebar__types {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.sidebar__types:hover,
+.sidebar__types[aria-expanded="true"] {
+  background: var(--surface-alt);
+  border-color: var(--accent-ink);
+}
+
 .sidebar__search {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 0 16px 12px;
+  flex: 1;
+  min-width: 0;
   padding: 0 12px;
-  border: 1px solid var(--edge);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
   color: var(--muted);
 }
@@ -1223,7 +1256,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  border: 1px solid var(--edge);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
 }
 
@@ -1395,13 +1428,9 @@
   width: 100%;
   padding: 14px 16px;
   border: none;
-  background: var(--surface-alt);
+  background: color-mix(in srgb, var(--surface-alt) 48%, var(--surface));
   text-align: left;
   cursor: pointer;
-}
-
-.section-item__header .progress-ring {
-  flex: none;
 }
 
 .section-item__heading {
@@ -1461,7 +1490,8 @@
 
 .lecture-row--current,
 .lecture-row--current:hover {
-  background: var(--accent-soft);
+  box-shadow: inset 3px 0 var(--accent);
+  background: color-mix(in srgb, var(--accent-soft) 65%, var(--surface));
 }
 
 .lecture-row__ring {

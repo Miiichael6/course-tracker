@@ -12,7 +12,6 @@ import LectureThumbnail from "./LectureThumbnail";
 import QuizButton from "./QuizButton";
 import ResourceMenu from "./ResourceMenu";
 
-const SECTION_RING_SIZE = 36;
 const LECTURE_RING_SIZE = 20;
 
 interface Props {
@@ -96,13 +95,6 @@ export default function SectionItem({
         onContextMenu={(event) => onSectionMenu(section, event)}
         aria-expanded={expanded}
       >
-        <ProgressRing
-          circular
-          value={stats.total > 0 ? stats.done / stats.total : 0}
-          size={SECTION_RING_SIZE}
-          done={stats.total > 0 && stats.done === stats.total}
-          showLabel
-        />
         <span className="section-item__heading">
           <strong>
             Sección {section.index}: {section.title}
@@ -161,7 +153,7 @@ export default function SectionItem({
                       <span className="lecture-row__meta">
                         <Icon name={LECTURE_KIND_ICONS[lecture.kind]} size={14} />
                         {duration ? formatClock(duration) : lecture.ext.toUpperCase()}
-                        {subject && (
+                        {subject && subject.localeCompare(lecture.title, "es", { sensitivity: "base" }) !== 0 && (
                           <SubjectChip name={subject} color={subjectColors.get(subject)} onClick={() => onSelect(lecture)} />
                         )}
                         {!hasResources && quizButton}

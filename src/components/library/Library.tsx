@@ -190,8 +190,9 @@ export default function Library({
         {items && items.length === 0 && (
           <button className="empty-drop" onClick={pickFolder} disabled={opening}>
             <Icon name="folder" size={48} />
-            <strong>Aún no tienes cursos</strong>
-            <span>Arrastra aquí la carpeta de un curso o haz clic para elegirla.</span>
+            <strong>Agrega tu primer curso</strong>
+            <span>Arrastra aquí la carpeta del curso o elígela en tu equipo.</span>
+            <span className="button">Elegir carpeta</span>
             <span className="muted">Cada subcarpeta se convierte en una sección y cada video en una clase.</span>
           </button>
         )}
@@ -205,21 +206,35 @@ export default function Library({
         )}
 
         {items && items.length > 0 && (
-          <div className="tab-strip library__tabs" role="tablist">
-            {LIBRARY_VIEWS.map((option) => (
-              <button
-                key={option}
-                role="tab"
-                id={`library-tab-${option}`}
-                aria-selected={option === view}
-                aria-controls="library-tab-panel"
-                className={`tab-strip__tab ${option === view ? "is-selected" : ""}`}
-                onClick={() => setView(option)}
-              >
-                {VIEW_LABELS[option]}
-                {option === "recent" && recent.length > 0 && <span className="tab-strip__count">{recent.length}</span>}
-              </button>
-            ))}
+          <div className="library__navigation">
+            <div className="tab-strip library__tabs" role="tablist">
+              {LIBRARY_VIEWS.map((option) => (
+                <button
+                  key={option}
+                  role="tab"
+                  id={`library-tab-${option}`}
+                  aria-selected={option === view}
+                  aria-controls="library-tab-panel"
+                  className={`tab-strip__tab ${option === view ? "is-selected" : ""}`}
+                  onClick={() => setView(option)}
+                >
+                  {VIEW_LABELS[option]}
+                  {option === "recent" && recent.length > 0 && <span className="tab-strip__count">{recent.length}</span>}
+                </button>
+              ))}
+            </div>
+            {view === "courses" && (
+              <div className="library__filters">
+                <button
+                  className={`chip ${favoritesOnly ? "is-selected" : ""}`}
+                  aria-pressed={favoritesOnly}
+                  onClick={() => setFavoritesOnly(!favoritesOnly)}
+                >
+                  <Icon name="star" size={14} /> Favoritos
+                  <span className="chip__count">{favoriteCount}</span>
+                </button>
+              </div>
+            )}
           </div>
         )}
 
@@ -227,19 +242,6 @@ export default function Library({
           <section key="recent" id="library-tab-panel" role="tabpanel" aria-labelledby="library-tab-recent">
             <RecentList items={recent} onOpen={(item) => onOpen(item.root, { lectureId: item.lectureId })} />
           </section>
-        )}
-
-        {items && items.length > 0 && view === "courses" && (
-          <div className="library__filters">
-            <button
-              className={`chip ${favoritesOnly ? "is-selected" : ""}`}
-              aria-pressed={favoritesOnly}
-              onClick={() => setFavoritesOnly(!favoritesOnly)}
-            >
-              <Icon name="star" size={14} /> Favoritos
-              <span className="chip__count">{favoriteCount}</span>
-            </button>
-          </div>
         )}
 
         {items && items.length > 0 && view === "courses" && shownCourses.length === 0 && (

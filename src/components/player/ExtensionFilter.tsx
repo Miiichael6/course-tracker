@@ -4,6 +4,7 @@ import Icon from "../Icon";
 interface Props {
   /** File extensions to choose from; with fewer than two there is nothing to filter and the row folds away. */
   extensions: string[];
+  expanded: boolean;
   active: string | null;
   onChange: (extension: string | null) => void;
 }
@@ -12,8 +13,8 @@ interface Props {
 const PAGE = 0.8;
 
 /** One-line carousel of file type chips. The row, and each chip, animate in and out. */
-export default function ExtensionFilter({ extensions, active, onChange }: Props) {
-  const open = extensions.length > 1;
+export default function ExtensionFilter({ extensions, expanded, active, onChange }: Props) {
+  const open = expanded && extensions.length > 1;
   // What is drawn: the current chips plus the ones still playing their exit.
   const [chips, setChips] = useState(open ? extensions : []);
   const next = open ? withLeaving(chips, extensions) : chips;

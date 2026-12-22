@@ -51,8 +51,9 @@ export default function CourseCard({ item, order, onOpen, onRemove, onPickCover,
       <div className="course-card__media">
         <button
           className="course-card__cover"
-          style={{ background: `hsl(${hue} 60% 30%)` }}
+          style={{ background: `hsl(${hue} 36% 31%)` }}
           onClick={() => onOpen(item)}
+          aria-label={`Abrir ${item.title}`}
           disabled={!item.exists}
           title={item.exists ? "Abrir curso" : "La carpeta ya no existe"}
         >
@@ -78,12 +79,10 @@ export default function CourseCard({ item, order, onOpen, onRemove, onPickCover,
       </div>
 
       <div className="course-card__body">
-        <h3 className="course-card__title" title={item.title}>
+        <h3 className="course-card__title" title={item.title + "\n" + item.root}>
           {item.title}
         </h3>
-        <p className="course-card__path" title={item.root}>
-          {item.root}
-        </p>
+        {!item.exists && <p className="course-card__path" title={item.root}>{item.root}</p>}
 
         {item.exists ? (
           <>
@@ -112,8 +111,8 @@ export default function CourseCard({ item, order, onOpen, onRemove, onPickCover,
               <Icon name="trash" size={16} />
             </button>
             {item.exists && (
-              <button className="button button--small" onClick={() => onOpen(item)}>
-                {started ? "Continuar" : "Empezar"}
+              <button className="button button--small button--ghost" onClick={() => onOpen(item)}>
+                {started && item.completed === item.totalLectures ? "Repasar" : started ? "Continuar" : "Empezar"}
               </button>
             )}
           </div>

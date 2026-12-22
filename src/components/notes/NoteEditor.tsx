@@ -173,7 +173,7 @@ export default function NoteEditor({ heading, note, onChange, compact = false, a
               title={`Escribir el minuto actual del vídeo (${MARK_SHORTCUT})`}
             >
               <Icon name="clock" size={12} />
-              Marca
+              Marcar minuto
             </button>
           )}
         </div>
