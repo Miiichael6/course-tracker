@@ -6,11 +6,12 @@ import type { CourseQuizzes } from "../../utils/review/quiz";
 import Icon from "../Icon";
 import { LECTURE_KIND_ICONS } from "../lectureKindIcons";
 import ProgressRing from "../ProgressRing";
+import HoverTooltip from "./HoverTooltip";
+import SubjectChip from "./SubjectChip";
 import LectureThumbnail from "./LectureThumbnail";
 import QuizButton from "./QuizButton";
 import ResourceMenu from "./ResourceMenu";
 
-const SECTION_RING_SIZE = 36;
 const LECTURE_RING_SIZE = 20;
 
 interface Props {
@@ -23,8 +24,10 @@ interface Props {
   quizzes: CourseQuizzes;
   /** Subject of each lecture that has one, by lecture id. */
   subjects: Map<string, string>;
-  /** Searching or filtering keeps every matching section expanded. */
-  forceOpen: boolean;
+  /** Color slot by subject name. */
+  subjectColors: Map<string, number>;
+  /** Identifies the active search and filters, null without any. Each new one unfolds the matching sections. */
+  filterKey: string | null;
   onSelect: (lecture: Lecture) => void;
   onPlayQuiz: (lecture: Lecture) => void;
   onToggleComplete: (lecture: Lecture) => void;
@@ -43,7 +46,8 @@ export default function SectionItem({
   currentId,
   quizzes,
   subjects,
-  forceOpen,
+  subjectColors,
+  filterKey,
   onSelect,
   onPlayQuiz,
   onToggleComplete,
@@ -53,13 +57,21 @@ export default function SectionItem({
 }: Props) {
   const containsCurrent = section.lectures.some((lecture) => lecture.id === currentId);
   const [open, setOpen] = useState(containsCurrent);
+  // The filter this section was folded under: apart from `open`, which comes back when the filter is cleared.
+  const [foldedFilter, setFoldedFilter] = useState<string | null>(null);
 
   // Moving to a lecture of a collapsed section unfolds it.
   useEffect(() => {
-    if (containsCurrent) setOpen(true);
+    if (!containsCurrent) return;
+    setOpen(true);
+    setFoldedFilter(null);
   }, [containsCurrent]);
 
-  const expanded = open || forceOpen;
+  const expanded = filterKey === null ? open : foldedFilter !== filterKey;
+  const toggle = () => {
+    if (filterKey === null) setOpen(!expanded);
+    else setFoldedFilter(expanded ? filterKey : null);
+  };
   // The list stays mounted while it folds away, and gets "is-open" a frame after mounting
   // so its height animates from zero in both directions.
   const [mounted, setMounted] = useState(expanded);
@@ -79,16 +91,10 @@ export default function SectionItem({
     <section className="section-item">
       <button
         className="section-item__header"
-        onClick={() => setOpen(!expanded)}
+        onClick={toggle}
         onContextMenu={(event) => onSectionMenu(section, event)}
         aria-expanded={expanded}
       >
-        <ProgressRing
-          value={stats.total > 0 ? stats.done / stats.total : 0}
-          size={SECTION_RING_SIZE}
-          done={stats.total > 0 && stats.done === stats.total}
-          showLabel
-        />
         <span className="section-item__heading">
           <strong>
             Sección {section.index}: {section.title}
@@ -134,18 +140,22 @@ export default function SectionItem({
                         : `${Math.round(watched * 100)}% visto · pulsa para marcarla completada`
                     }
                   >
-                    <ProgressRing value={watched} size={LECTURE_RING_SIZE} done={isDone} />
+                    <ProgressRing circular value={watched} size={LECTURE_RING_SIZE} done={isDone} />
                   </button>
                   <div className="lecture-row__main">
                     {lecture.kind === "video" && <LectureThumbnail src={thumbnails[lecture.id]} />}
                     <span className="lecture-row__text">
                       <button className="lecture-row__title" onClick={() => onSelect(lecture)}>
-                        {lecture.index}. {lecture.title}
+                        <HoverTooltip className="lecture-row__title-text" tooltip={lecture.title}>
+                          {lecture.index}. {lecture.title}
+                        </HoverTooltip>
                       </button>
                       <span className="lecture-row__meta">
                         <Icon name={LECTURE_KIND_ICONS[lecture.kind]} size={14} />
                         {duration ? formatClock(duration) : lecture.ext.toUpperCase()}
-                        {subject && <span className="subject-chip">{subject}</span>}
+                        {subject && subject.localeCompare(lecture.title, "es", { sensitivity: "base" }) !== 0 && (
+                          <SubjectChip name={subject} color={subjectColors.get(subject)} onClick={() => onSelect(lecture)} />
+                        )}
                         {!hasResources && quizButton}
                         {quiz?.status === "none" && <span title={quiz.reason}>· Sin quiz</span>}
                       </span>

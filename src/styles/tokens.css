@@ -33,7 +33,9 @@
   --danger: #c4302b;
   --danger-soft: #fdecea;
 
+  /* The player rounds both (player.css). --radius-small is for chips and boxes under ~28 px. */
   --radius: 2px;
+  --radius-small: 2px;
   /* Everything is cast down and to the left. Solid offset blocks, never blurred, under small things. Cards,
      panels and dialogs cast the shadow the user chose instead (hatch.css). */
   --shadow-small: -3px 3px 0 var(--block);

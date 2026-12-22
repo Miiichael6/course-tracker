@@ -10,7 +10,9 @@ import {
   knownSubjects,
   neighborsInSubjects,
   normalizeSubject,
+  subjectColors,
   subjectFromName,
+  SUBJECT_COLORS,
   withSubject,
 } from "./subjects.ts";
 
@@ -72,6 +74,19 @@ test("groups names regardless of accents and case", () => {
     section("Semana 3", ["Matemáticas semana 3.mp4"]),
   ]);
   assert.deepEqual(courseSubjects(mixed, {}).list, [{ name: "Matemáticas", lectures: 3 }]);
+});
+
+test("groups names that differ in filler words, plurals or a duration", () => {
+  const variants = [
+    ["Sistemas de Gestión de Datos", "Sistema Gestion de datos"],
+    ["Matemática Aplicada a la Ciencia de Datos", "Matematica aplicada a ciencia de datos"],
+    ["Técnicas Analíticas para Negocios", "Técnicas Analíticas para los Negocios"],
+  ];
+  for (const [one, other] of variants) assert.equal(normalizeSubject(one), normalizeSubject(other));
+  assert.notEqual(normalizeSubject("Sistemas de Información"), normalizeSubject("Sistemas de Gestión de Datos"));
+  assert.notEqual(normalizeSubject("Química A"), normalizeSubject("Química B"));
+  assert.equal(subjectFromName("Sistemas de Gestión de Datos 00m00s 1h27m29s"), "Sistemas de Gestión de Datos");
+  assert.equal(subjectFromName("Metodología 5S"), "Metodología 5S");
 });
 
 test("a cycle gets the subject of every lecture", () => {
@@ -168,4 +183,13 @@ test("a saved filter keeps only the subjects the course still has", () => {
   const { list } = courseSubjects(cycle(), {});
   assert.deepEqual(knownSubjects(["matematicas", "Historia"], list), ["Matemáticas"]);
   assert.deepEqual(knownSubjects(["Historia"], list), []);
+});
+
+test("subjectColors: distintos mientras alcancen, y estables al agregar otra materia", () => {
+  const names = ["Matemáticas", "Comunicación", "Ciencia", "Historia", "Inglés", "Física", "Química", "Arte"];
+  const colors = subjectColors(names);
+  assert.equal(new Set(colors.values()).size, SUBJECT_COLORS);
+  for (const [name, color] of subjectColors(names.slice(0, 4))) assert.equal(colors.get(name), color);
+  assert.equal(subjectColors(["matematicas"]).get("matematicas"), subjectColors(["Matemáticas"]).get("Matemáticas"));
+  assert.equal(subjectColors([...names, "Música"]).size, 9);
 });

@@ -77,7 +77,7 @@ export default function CoursePlayer({ course, options, onBack }: Props) {
   // The lecture the app opens with waits for play; the ones the user moves to start by themselves.
   const [autoStart, setAutoStart] = useState(options.autoPlay ?? false);
   const [nextUp, setNextUp] = useState<Lecture | null>(null);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(() => window.innerWidth >= 1050);
   const [theater, setTheater] = useState(false);
   const [sidebarWidth, setSidebarWidth] = useState(() => clampSidebarWidth(loadSidebarWidth(), window.innerWidth));
   const [preview, setPreview] = useState<{ resource: Resource; kind: PreviewKind } | null>(null);
@@ -220,6 +220,8 @@ export default function CoursePlayer({ course, options, onBack }: Props) {
                 onDuration={(seconds) => setDuration(current.lecture.id, seconds)}
                 onComplete={() => setComplete(current.lecture.id, true)}
                 onEnded={() => next && setNextUp(next.lecture)}
+                // Going back after the end means staying: the next lecture is no longer announced.
+                onSeek={() => setNextUp(null)}
                 onRateChange={(playbackRate) => updatePreferences({ playbackRate })}
                 onPlayingChange={(playing) => setPlayingId(playing ? current.lecture.id : null)}
                 theater={canTheater ? { active: inTheater, onToggle: toggleTheater } : undefined}

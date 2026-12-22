@@ -28,6 +28,7 @@ export default function SubjectMenu({ target, subjects, overrides, onSetSubject,
     ...subjects.list.map(
       ({ name, lectures }): ContextMenuItem => ({
         icon: allHave(name) ? "check" : "tag",
+        dot: allHave(name) ? undefined : subjects.colors.get(name),
         label: `${name} (${lectures})`,
         onSelect: () => set(name),
       }),

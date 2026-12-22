@@ -76,7 +76,7 @@ export default function ContinueHero({ target, onContinue, onShortSession }: Pro
         <span className="continue-hero__remaining">{remainingLabel(target.remaining)}</span>
         <div className="continue-hero__actions">
           <button className="button" onClick={() => onContinue(target)}>
-            <Icon name="play" size={16} /> Continuar
+            <Icon name="play" size={16} /> {target.position > 0 ? `Retomar · ${formatClock(target.position)}` : "Continuar"}
           </button>
           <button className="button button--ghost" onClick={() => onShortSession(target)}>
             Solo {SHORT_SESSION_MINUTES} minutos

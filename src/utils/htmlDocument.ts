@@ -41,10 +41,10 @@ const BASE_STYLE = `
   --color-border-warning: #f0c987;
   --color-border-danger: #f2aaa3;
 
-  --border-radius-sm: 2px;
-  --border-radius-md: 2px;
-  --border-radius-lg: 2px;
-  --border-radius-xl: 2px;
+  --border-radius-sm: 5px;
+  --border-radius-md: 8px;
+  --border-radius-lg: 8px;
+  --border-radius-xl: 8px;
 }
 :where(html) {
   background: var(--color-background-primary);
@@ -69,12 +69,11 @@ const BASE_STYLE = `
 [data-pct-card] { display: flex !important; flex-direction: column !important; }
 [data-pct-card] > :last-child { margin-top: auto; }
 [data-pct-clickable] {
-  transition: transform 0.22s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.22s ease,
+  transition: transform 0.22s cubic-bezier(0.2, 0.7, 0.2, 1),
     border-color 0.15s ease, background-color 0.15s ease !important;
 }
 [data-pct-clickable]:hover {
-  transform: translate(3px, -3px);
-  box-shadow: -6px 6px 0 #111111;
+  transform: translateY(-3px);
 }
 [data-pct-clickable]:hover svg:last-child { transform: translateX(3px); }
 [data-pct-clickable] svg { transition: transform 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }

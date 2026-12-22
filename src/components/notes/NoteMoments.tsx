@@ -16,7 +16,7 @@ export default function NoteMoments({ note, canSeek, onSeek }: Props) {
   if (moments.length === 0) {
     return (
       <p className="note-moments__empty">
-        Aún no hay momentos. Usa <Icon name="clock" size={12} /> Marca (Ctrl+M) mientras ves el vídeo.
+        Aún no hay momentos. Usa <Icon name="clock" size={12} /> Marcar minuto (Ctrl+M) mientras ves el vídeo.
       </p>
     );
   }

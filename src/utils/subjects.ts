@@ -23,6 +23,12 @@ const NUMBERED_MARKER = new RegExp(
 );
 /** A number on its own ("1", "03"), not part of a word like "2D". */
 const LONE_NUMBER = new RegExp(`(?<!${LETTER_OR_DIGIT})\\d+(?!${LETTER_OR_DIGIT})`, "gu");
+/** The length of a recording left in the name: "00m00s", "1h27m29s". One unit alone ("5S") is not one. */
+const DURATION = new RegExp(`(?<!${LETTER_OR_DIGIT})(?:\\d+[hms]){2,}(?!${LETTER_OR_DIGIT})`, "giu");
+/** Words that don't tell two subjects apart: "Técnicas para los Negocios" = "Técnicas para Negocios". */
+const FILLER_WORDS = new Set(["de", "del", "el", "la", "las", "los", "en", "para", "por"]);
+/** How many subject colors there are (.subject-dot in player.css). */
+export const SUBJECT_COLORS = 8;
 const SEPARATORS = /[\s_\-–—.,:;()[\]#]+/g;
 
 export interface SubjectCount {
@@ -35,19 +41,33 @@ export interface CourseSubjects {
   byLecture: Map<string, string>;
   /** Every subject in order of first appearance, with how many lectures it has. */
   list: SubjectCount[];
+  /** Color slot of each subject, by name. */
+  colors: Map<string, number>;
 }
 
 /** Manual subjects by lecture id: a name, or "" for a lecture with no subject. */
 export type SubjectOverrides = Record<string, string>;
 
-/** Key to group names regardless of accents, case and spacing: "matematicas" = "Matemáticas". */
+/**
+ * Key to group names regardless of accents, case, spacing, filler words and a final "s":
+ * "Sistema Gestion de datos" = "Sistemas de Gestión de Datos".
+ */
 export function normalizeSubject(name: string): string {
-  return name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
+  const words = name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim().split(/\s+/);
+  const telling = words.filter((word) => !FILLER_WORDS.has(word));
+  return (telling.length > 0 ? telling : words)
+    .map((word) => (word.length > 3 ? word.replace(/s$/, "") : word))
+    .join(" ");
 }
 
 /** "Comunicación semana 1" → "Comunicación"; null when nothing is left ("Semana 1"). */
 export function subjectFromName(raw: string): string | null {
-  const name = raw.replace(NUMBERED_MARKER, " ").replace(LONE_NUMBER, " ").replace(SEPARATORS, " ").trim();
+  const name = raw
+    .replace(DURATION, " ")
+    .replace(NUMBERED_MARKER, " ")
+    .replace(LONE_NUMBER, " ")
+    .replace(SEPARATORS, " ")
+    .trim();
   return name === "" ? null : name.charAt(0).toUpperCase() + name.slice(1);
 }
 
@@ -130,7 +150,28 @@ export function courseSubjects(course: Course, overrides: SubjectOverrides): Cou
     byLecture.set(lectureId, name);
     counts.set(name, (counts.get(name) ?? 0) + 1);
   }
-  return { byLecture, list: [...counts].map(([name, lectures]) => ({ name, lectures })) };
+  return {
+    byLecture,
+    list: [...counts].map(([name, lectures]) => ({ name, lectures })),
+    colors: subjectColors([...counts.keys()]),
+  };
+}
+
+/**
+ * A color slot per subject. The name picks it, so a subject keeps its color when others come and
+ * go; if another subject already took it, the next free one. They only repeat past SUBJECT_COLORS.
+ */
+export function subjectColors(names: string[]): Map<string, number> {
+  const colors = new Map<string, number>();
+  let taken = new Set<number>();
+  for (const name of names) {
+    if (taken.size === SUBJECT_COLORS) taken = new Set();
+    let slot = [...normalizeSubject(name)].reduce((hash, char) => (hash * 31 + char.codePointAt(0)!) >>> 0, 0) % SUBJECT_COLORS;
+    while (taken.has(slot)) slot = (slot + 1) % SUBJECT_COLORS;
+    taken.add(slot);
+    colors.set(name, slot);
+  }
+  return colors;
 }
 
 /** Overrides with these lectures set to `subject` ("" = no subject), or back to the detection when null. */
