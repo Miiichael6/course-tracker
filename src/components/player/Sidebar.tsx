@@ -5,6 +5,7 @@ import { filterSections, lectureExtensions, sectionStats } from "../../utils/cou
 import { completedBySubject, filterBySubjects, type CourseSubjects } from "../../utils/subjects";
 import Icon from "../Icon";
 import type { QuizActions } from "../review/quizActions";
+import ExtensionFilter from "./ExtensionFilter";
 import LectureContextMenu, { type LectureMenuTarget } from "./LectureContextMenu";
 import SectionContextMenu, { type SectionMenuTarget } from "./SectionContextMenu";
 import SectionItem from "./SectionItem";
@@ -90,6 +91,10 @@ export default function Sidebar({
 
   const completed = useMemo(() => new Set(progress.completed), [progress.completed]);
   const completedPerSubject = useMemo(() => completedBySubject(subjects.byLecture, completed), [subjects.byLecture, completed]);
+  const totalCompleted = useMemo(
+    () => course.sections.flatMap((section) => section.lectures).filter((lecture) => completed.has(lecture.id)).length,
+    [course.sections, completed],
+  );
   const extensions = useMemo(() => lectureExtensions(subjectSections), [subjectSections]);
   // The chosen subjects may have no files of the chosen type, whose chip is then gone.
   const activeExtension = extension !== null && extensions.includes(extension) ? extension : null;
@@ -104,6 +109,7 @@ export default function Sidebar({
     [subjectSections, completed, progress.durations],
   );
   const filtering = query.trim() !== "" || activeExtension !== null || subjectFilter.selected.length > 0;
+  const filterKey = filtering ? JSON.stringify([query.trim(), activeExtension, subjectFilter.selected]) : null;
 
   // Keep the current lecture visible when it changes (after its section unfolds).
   useEffect(() => {
@@ -134,28 +140,16 @@ export default function Sidebar({
           onChange={(event) => setQuery(event.target.value)}
         />
       </label>
-      {extensions.length > 1 && (
-        <div className="sidebar__filters" role="group" aria-label="Filtrar por tipo de archivo">
-          {extensions.map((ext) => (
-            <button
-              key={ext}
-              type="button"
-              className={`filter-chip${activeExtension === ext ? " filter-chip--active" : ""}`}
-              aria-pressed={activeExtension === ext}
-              onClick={() => setExtension((current) => (current === ext ? null : ext))}
-            >
-              {ext}
-            </button>
-          ))}
-        </div>
-      )}
+      <ExtensionFilter extensions={extensions} active={activeExtension} onChange={setExtension} />
 
       {subjects.list.length > 0 && (
         <SubjectFilter
           subjects={subjects.list}
+          colors={subjects.colors}
           completed={completedPerSubject}
           filter={subjectFilter}
           totalLectures={course.totalLectures}
+          totalCompleted={totalCompleted}
           hiddenLectures={course.totalLectures - visibleLectures}
         />
       )}
@@ -171,7 +165,8 @@ export default function Sidebar({
             currentId={currentId}
             quizzes={quiz.quizzes}
             subjects={subjects.byLecture}
-            forceOpen={filtering}
+            subjectColors={subjects.colors}
+            filterKey={filterKey}
             onSelect={onSelect}
             onPlayQuiz={(lecture) => quiz.onPlay([lecture])}
             onToggleComplete={onToggleComplete}

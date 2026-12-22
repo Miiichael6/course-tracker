@@ -263,7 +263,7 @@ button {
 .tab-strip__count {
   min-width: 20px;
   padding: 1px 6px;
-  border-radius: var(--radius);
+  border-radius: var(--radius-small);
   background: var(--surface-alt);
   font-size: 12px;
   text-align: center;

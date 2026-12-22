@@ -1,3 +1,40 @@
+/* Rounded corners while a course is open, moderate so that boxes don't turn into pills;
+   only progress rings, switches and the play indicator are round. On the root
+   because menus and toasts are portaled out of .course-player. */
+:root:has(.course-player) {
+  --radius: 8px;
+  --radius-small: 5px;
+  --shadow-small: none;
+}
+
+/* No blocks under menus, dialogs or buttons here: their border already sets them apart, and the
+   textures don't follow rounded corners. Only a chip being dragged keeps one (--shadow-hover). */
+:root:has(.course-player) :is(body, .study-map-dialog, .resource-preview, .review-dialog) {
+  --hatch: none;
+}
+
+:root:has(.course-player) .review-chip:not([data-dragging]) {
+  box-shadow: none;
+}
+
+/* With no block to press into, buttons only sink a little. */
+:root:has(.course-player) .button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+/* Inset, so the highlighted item follows the menu's corners. */
+:root:has(.course-player) .menu-list {
+  padding: 4px;
+}
+
+:root:has(.course-player) .menu-list button {
+  border-radius: var(--radius-small);
+}
+
+.course-player .tab-strip__tab::after {
+  border-radius: 3px 3px 0 0;
+}
+
 .course-player {
   /* Set from the saved width; the clamp also keeps it fitting when the window shrinks. */
   --sidebar-width: 380px;
@@ -68,10 +105,21 @@
   place-items: center;
   width: 30px;
   height: 30px;
-  background:
-    linear-gradient(var(--chrome) 0 0) center / 22px 22px no-repeat,
-    conic-gradient(var(--accent) var(--done), rgb(255 255 255 / 0.22) 0);
+  isolation: isolate;
+  position: relative;
+  border-radius: 50%;
+  background: conic-gradient(var(--accent) var(--done), rgb(255 255 255 / 0.22) 0);
   color: var(--chrome-text);
+}
+
+/* Covers the middle, leaving only the outline. */
+.topbar__ring::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--chrome);
 }
 
 /* Content */
@@ -295,6 +343,7 @@
   width: 8px;
   height: 8px;
   border: 2px solid #111111;
+  border-radius: 50%;
   background: var(--accent);
 }
 
@@ -443,7 +492,7 @@
   position: relative;
   width: 38px;
   height: 20px;
-  border-radius: var(--radius);
+  border-radius: 999px;
   background: var(--surface);
   transition: background var(--duration-fast);
   border: 1px solid var(--edge);
@@ -456,6 +505,7 @@
   left: 2px;
   width: 14px;
   height: 14px;
+  border-radius: 50%;
   background: var(--edge);
   transition: transform var(--duration-fast), background var(--duration-fast);
 }
@@ -525,7 +575,53 @@
   right: -1px;
 }
 
-/* The indicators over the middle of the video (play/pause, and ±10 s on the sides): larger than
+/* While the video catches up with a jump, the bar already shows where it is going (useSeekSteps). */
+.media-stage[data-seek-target] .media-time-slider {
+  --media-slider-fill: var(--seek-target) !important;
+}
+
+/* Seconds jumped, over the seek bar's thumb (SeekControls): grows out of the thumb, as on YouTube. */
+.seek-bubble-slot {
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  pointer-events: none;
+}
+
+.seek-bubble {
+  --seek-bubble-size: 36px;
+  position: absolute;
+  top: 50%;
+  /* Kept inside the bar at both ends of the video. */
+  left: clamp(
+    var(--seek-bubble-size) / 2,
+    var(--media-slider-fill, 0%),
+    100% - var(--seek-bubble-size) / 2
+  );
+  display: grid;
+  place-items: center;
+  min-width: var(--seek-bubble-size);
+  height: var(--seek-bubble-size);
+  padding-inline: 7px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0;
+  translate: -50% -50%;
+  scale: 0.3;
+  transition: scale 160ms cubic-bezier(0.2, 0, 0, 1), opacity 120ms ease;
+}
+
+.seek-bubble--visible {
+  opacity: 1;
+  scale: 1;
+}
+
+/* The indicators over the middle of the video (play/pause, and jumps to a percentage on the sides): larger than
    the skin's, and the seek one gets the same dark backdrop so it reads over light slides. */
 .media-skin--video .media-playback-status-indicator {
   padding: 22px;
@@ -587,7 +683,7 @@
   position: relative;
   width: 28px;
   height: 16px;
-  border-radius: var(--radius);
+  border-radius: 999px;
   background: rgb(255 255 255 / 0.25);
   transition: background-color 150ms ease;
 }
@@ -599,6 +695,7 @@
   left: 2px;
   width: 12px;
   height: 12px;
+  border-radius: 50%;
   background: #fff;
   transition: translate 150ms ease;
 }
@@ -637,6 +734,7 @@
   height: 10px;
   padding: 0;
   border: 0;
+  border-radius: 1px;
   background: var(--accent);
   box-shadow: 0 0 0 1px rgb(0 0 0 / 0.55);
   transform: translate(-50%, -50%);
@@ -728,17 +826,18 @@
   --media-accent-color: var(--accent);
   --media-accent-text-color: var(--on-accent);
   --media-border-radius: 0;
-  --media-control-radius: 2px;
-  --media-popup-radius: 2px;
-  --media-menu-item-radius: 0;
-  --media-dialog-radius: 2px;
+  --media-control-radius: var(--radius-small);
+  --media-controls-radius: var(--radius);
+  --media-popup-radius: var(--radius);
+  --media-menu-item-radius: var(--radius-small);
+  --media-dialog-radius: var(--radius);
   --media-border-color: transparent;
   --media-font-family: var(--font);
   width: 100%;
 }
 
-.media-skin :is(.media-slider, .media-slider-track, .media-playback-status-indicator) {
-  border-radius: 0;
+.media-skin :is(.media-slider, .media-slider-track) {
+  border-radius: var(--radius);
 }
 
 .media-skin--video {
@@ -836,13 +935,6 @@
   border: 1px solid var(--edge);
   border-radius: var(--radius);
   background: var(--surface);
-  box-shadow: none;
-  transition: box-shadow var(--duration-base) var(--ease-out);
-}
-
-.reading-toolbar:hover,
-.reading-toolbar:focus-within {
-  box-shadow: var(--shadow);
 }
 
 .reading-toolbar__error {
@@ -870,7 +962,7 @@
   height: 30px;
   padding: 0 10px 0 12px;
   border: none;
-  border-radius: var(--radius);
+  border-radius: var(--radius-small);
   background: transparent;
   color: var(--text);
   font-size: 13px;
@@ -928,7 +1020,7 @@
   left: 2px;
   width: var(--option-size);
   height: var(--option-size);
-  border-radius: var(--radius);
+  border-radius: var(--radius-small);
   background: var(--accent);
   transform: translateX(calc(var(--active-index) * (var(--option-size) + var(--option-gap))));
   transition: transform var(--duration-slow) var(--ease-spring);
@@ -942,7 +1034,7 @@
   height: var(--option-size);
   padding: 0;
   border: none;
-  border-radius: var(--radius);
+  border-radius: var(--radius-small);
   background: transparent;
   color: var(--muted);
   cursor: pointer;
@@ -1011,40 +1103,236 @@
   font: inherit;
 }
 
-.sidebar__filters {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
-  margin: -4px 16px 12px;
+/* One-line carousel of file types (ExtensionFilter.tsx). The row folds by animating its grid track. */
+.extension-filter {
+  display: grid;
+  flex: none;
+  grid-template-rows: 0fr;
+  margin: 0 16px;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--duration-slow) var(--ease-out),
+    opacity var(--duration-base) var(--ease-out);
 }
 
-/* What the subject filter hides (SubjectFilter.tsx), with a button to remove it. */
-.subject-notice {
+.extension-filter.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.extension-filter__fold {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.extension-filter__carousel {
+  position: relative;
+  margin-bottom: 9px;
+}
+
+.extension-filter__strip {
+  --fade-left: 0px;
+  --fade-right: 0px;
+  overflow-x: auto;
+  /* Room for the focus outline, which the scrolling box would cut. */
+  padding: 4px;
+  scrollbar-width: none;
+  mask-image: linear-gradient(
+    to right,
+    transparent calc(var(--fade-left) / 2),
+    #000 var(--fade-left),
+    #000 calc(100% - var(--fade-right)),
+    transparent calc(100% - var(--fade-right) / 2)
+  );
+}
+
+[data-more-left="true"] > .extension-filter__strip {
+  --fade-left: 48px;
+}
+
+[data-more-right="true"] > .extension-filter__strip {
+  --fade-right: 48px;
+}
+
+.extension-filter__track {
+  display: flex;
+  gap: 6px;
+  width: max-content;
+  margin: 0 auto;
+  interpolate-size: allow-keywords;
+}
+
+.extension-filter__track .filter-chip {
+  flex: none;
+  overflow: hidden;
+  white-space: nowrap;
+  animation: chip-in var(--duration-base) var(--ease-out);
+}
+
+.extension-filter__track .filter-chip.is-leaving {
+  animation: chip-out var(--duration-base) var(--ease-out) forwards;
+}
+
+@keyframes chip-in {
+  from {
+    width: 0;
+    margin-right: -6px;
+    padding-inline: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes chip-out {
+  to {
+    width: 0;
+    margin-right: -6px;
+    padding-inline: 0;
+    opacity: 0;
+  }
+}
+
+.extension-filter__arrow {
+  position: absolute;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  transform: translateY(-50%);
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+
+.extension-filter__arrow:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.extension-filter__arrow--left {
+  left: 0;
+}
+
+.extension-filter__arrow--right {
+  right: 0;
+}
+
+/* Multiple select of subjects (SubjectFilter.tsx). */
+.subject-select {
+  margin: 0 16px 12px;
+}
+
+/* The menu hangs from the box, not from the notice under it, so it doesn't move while choosing. */
+.subject-select__box {
+  position: relative;
   display: flex;
   align-items: center;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+}
+
+.subject-select__box:hover,
+.subject-select__box:has([aria-expanded="true"]) {
+  border-color: var(--accent-ink);
+}
+
+.subject-select__toggle {
+  display: flex;
+  flex: 1;
+  align-items: center;
   gap: 8px;
-  padding: 4px 12px 4px 16px;
-  border-top: 1px solid var(--border);
-  background: var(--surface-alt);
+  min-width: 0;
+  padding: 8px 12px;
+  border: none;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.subject-select__toggle:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+
+.subject-select__dots {
+  display: flex;
+  flex: none;
+  gap: 3px;
+}
+
+.subject-select .subject-dot {
+  margin: 0;
+}
+
+.subject-select__name {
+  flex: 1;
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.subject-select__count {
+  flex: none;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.subject-select__chevron {
+  flex: none;
+  color: var(--muted);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+[aria-expanded="true"] > .subject-select__chevron {
+  transform: rotate(180deg);
+}
+
+.subject-select__notice {
+  margin: 4px 0 0;
   color: var(--muted);
   font-size: 12px;
 }
 
-.subject-notice span {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
+.subject-select__menu {
+  /* Over the box's border, so both edges line up. */
+  right: -1px;
+  left: -1px;
+  overflow-y: auto;
+  width: auto;
+  max-width: none;
+  max-height: min(400px, 50vh);
 }
 
-.subject-notice strong {
+.subject-select__menu button {
   color: var(--text);
+}
+
+.subject-select__menu button[aria-checked="true"] {
+  font-weight: 600;
+}
+
+.subject-select__check {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+}
+
+[aria-checked="true"] > .subject-select__check {
+  border-color: var(--accent-ink);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .filter-chip {
   padding: 3px 10px;
   border: 1px solid var(--edge);
-  border-radius: var(--radius);
+  border-radius: var(--radius-small);
   background: transparent;
   color: var(--muted);
   font: inherit;
@@ -1183,7 +1471,7 @@
   margin: 6px 4px 0 -6px;
   padding: 4px;
   border: none;
-  border-radius: var(--radius);
+  border-radius: 50%;
   background: transparent;
   cursor: pointer;
 }
@@ -1208,6 +1496,8 @@
 }
 
 .lecture-row__title {
+  justify-self: start;
+  max-width: 100%;
   padding: 0;
   border: none;
   background: transparent;
@@ -1221,6 +1511,16 @@
   content: "";
   position: absolute;
   inset: 0;
+}
+
+/* One line, whole in its tooltip. Above that cover, so the tooltip answers to the text alone and not to the whole row. */
+.lecture-row__title-text {
+  position: relative;
+  z-index: 1;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .lecture-row__title:focus-visible {
@@ -1244,7 +1544,7 @@
   margin: -4px -4px -4px auto;
   padding: 3px 8px;
   border: 1px solid var(--edge);
-  border-radius: var(--radius);
+  border-radius: var(--radius-small);
   background: transparent;
   color: var(--text);
   font-size: inherit;
@@ -1293,18 +1593,71 @@
 }
 
 /* The lecture's subject in a "ciclo" (utils/subjects.ts). */
+.subject-dot {
+  --hue: 25;
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: oklch(0.6 0.19 var(--hue));
+  vertical-align: 0;
+}
+
+.subject-dot[data-color="1"] { --hue: 60; }
+.subject-dot[data-color="2"] { --hue: 100; }
+.subject-dot[data-color="3"] { --hue: 145; }
+.subject-dot[data-color="4"] { --hue: 195; }
+.subject-dot[data-color="5"] { --hue: 250; }
+.subject-dot[data-color="6"] { --hue: 295; }
+.subject-dot[data-color="7"] { --hue: 345; }
+
+@media (prefers-color-scheme: dark) {
+  .subject-dot {
+    background: oklch(0.75 0.17 var(--hue));
+  }
+}
+
+/* In a menu it takes the place of a 14 px icon. */
+.context-menu .subject-dot {
+  margin: 0 3px;
+}
+
+/* Above the title's button, which would keep the mouse from reaching it. */
 .subject-chip {
+  position: relative;
+  z-index: 1;
+  cursor: pointer;
   overflow: hidden;
-  max-width: 14ch;
+  max-width: 18ch;
   padding: 0 6px;
   border: 1px solid var(--edge);
-  border-radius: var(--radius);
+  border-radius: var(--radius-small);
   color: var(--text);
   font-size: 11px;
   font-weight: 600;
   line-height: 18px;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* The whole title or subject of a lecture (HoverTooltip.tsx). It waits a little, so crossing the list doesn't flash them. */
+.hover-tooltip {
+  overflow-wrap: anywhere;
+  position: fixed;
+  z-index: 100;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 16px));
+  padding: 6px 10px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-small);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+  animation: rise-in var(--duration-base) var(--ease-out) 150ms backwards;
 }
 
 /* Tabs under the viewer */
@@ -1587,7 +1940,7 @@
 .md-codeblock { color: var(--text); }
 /* No padding: the highlight layer must keep the textarea's exact character widths. */
 .md-time {
-  border-radius: var(--radius);
+  border-radius: var(--radius-small);
   background: color-mix(in srgb, var(--accent) 14%, transparent);
   color: var(--accent-ink);
   font-weight: 600;
@@ -1600,7 +1953,7 @@
   gap: 4px;
   padding: 1px 7px;
   border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
-  border-radius: var(--radius);
+  border-radius: var(--radius-small);
   background: color-mix(in srgb, var(--accent) 10%, transparent);
   color: var(--accent-ink);
   font: 600 11.5px/1.5 ui-monospace, "Cascadia Code", Consolas, monospace;
@@ -1739,7 +2092,7 @@ button.note-time:focus-visible {
   gap: 4px;
   padding: 3px 9px;
   border: 1px solid var(--edge);
-  border-radius: var(--radius);
+  border-radius: var(--radius-small);
   background: var(--surface);
   color: var(--accent-ink);
   font-size: 11.5px;
@@ -1778,7 +2131,7 @@ button.note-time:focus-visible {
   align-items: baseline;
   gap: 10px;
   padding: 6px 10px;
-  border-radius: var(--radius);
+  border-radius: var(--radius-small);
 }
 
 .note-moments__item:hover {
@@ -1902,7 +2255,7 @@ button.note-time:focus-visible {
 
 .note-markdown :not(pre) > code {
   padding: 1px 5px;
-  border-radius: var(--radius);
+  border-radius: var(--radius-small);
   background: var(--surface-alt);
 }
 
@@ -1954,7 +2307,7 @@ button.note-time:focus-visible {
   height: 26px;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: var(--radius);
+  border-radius: var(--radius-small);
   background: transparent;
   color: var(--muted);
   cursor: pointer;
@@ -2174,7 +2527,7 @@ button.note-time:focus-visible {
   gap: 4px;
   padding: 3px 8px;
   border: 1px solid var(--edge);
-  border-radius: var(--radius);
+  border-radius: var(--radius-small);
   background: var(--surface);
   color: var(--text);
   font-size: 12px;
@@ -2263,6 +2616,10 @@ button.note-time:focus-visible {
   font-weight: 700;
 }
 
+.progress-ring--circular {
+  border-radius: 50%;
+}
+
 .progress-ring--done {
   background: var(--accent);
   color: var(--on-accent);
@@ -2298,7 +2655,7 @@ button.note-time:focus-visible {
 
 .subtitle-box span {
   padding: 2px 10px;
-  border-radius: var(--radius);
+  border-radius: var(--radius-small);
   background: rgb(0 0 0 / 0.75);
   color: #fff;
   font-size: clamp(14px, 3.2cqh, 34px);
@@ -2315,6 +2672,7 @@ button.note-time:focus-visible {
 
 .lecture-row__text {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
 }
 
@@ -2324,7 +2682,7 @@ button.note-time:focus-visible {
   width: 72px;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: var(--radius);
+  border-radius: var(--radius-small);
   background: var(--surface-alt);
   color: var(--muted);
 }

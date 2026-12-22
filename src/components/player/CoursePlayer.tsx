@@ -220,6 +220,8 @@ export default function CoursePlayer({ course, options, onBack }: Props) {
                 onDuration={(seconds) => setDuration(current.lecture.id, seconds)}
                 onComplete={() => setComplete(current.lecture.id, true)}
                 onEnded={() => next && setNextUp(next.lecture)}
+                // Going back after the end means staying: the next lecture is no longer announced.
+                onSeek={() => setNextUp(null)}
                 onRateChange={(playbackRate) => updatePreferences({ playbackRate })}
                 onPlayingChange={(playing) => setPlayingId(playing ? current.lecture.id : null)}
                 theater={canTheater ? { active: inTheater, onToggle: toggleTheater } : undefined}

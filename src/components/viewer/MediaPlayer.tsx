@@ -14,7 +14,7 @@ import { reachedCompletion, resumePosition } from "../../utils/playback";
 import { loadVolume, saveVolume } from "../../utils/preferences";
 import NoteMarkers from "./NoteMarkers";
 import NoteOverlay, { type NoteOverlayProps } from "./NoteOverlay";
-import SeekButtons from "./SeekButtons";
+import SeekControls from "./SeekControls";
 import SubtitleOverlay from "./SubtitleOverlay";
 import TheaterButton from "./TheaterButton";
 import UnsupportedMedia from "./UnsupportedMedia";
@@ -34,6 +34,8 @@ interface Props {
   onDuration: (seconds: number) => void;
   onComplete: () => void;
   onEnded: () => void;
+  /** The media was sent somewhere else, also after having ended. */
+  onSeek: () => void;
   onRateChange: (rate: number) => void;
   /** Whether the media is really advancing (not paused, ended or buffering). */
   onPlayingChange: (playing: boolean) => void;
@@ -55,6 +57,7 @@ export default function MediaPlayer({
   onDuration,
   onComplete,
   onEnded,
+  onSeek,
   onRateChange,
   onPlayingChange,
   theater,
@@ -115,6 +118,7 @@ export default function MediaPlayer({
     onPlaying: () => onPlayingChange(true),
     onPause: () => onPlayingChange(false),
     onWaiting: () => onPlayingChange(false),
+    onSeeking: onSeek,
     onEnded: () => {
       onPlayingChange(false);
       onEnded();
@@ -146,7 +150,7 @@ export default function MediaPlayer({
               <Video {...mediaProps} ref={setVideoElement} playsInline />
               <SubtitleOverlay video={videoElement} />
               {note && <NoteOverlay {...note} />}
-              <SeekButtons stage={stage} media={videoElement} />
+              <SeekControls stage={stage} media={videoElement} />
             </VideoSkin>
           </VideoPlayer>
           {note && <NoteMarkers stage={stage} media={videoElement} note={note.text} />}

@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import { createPortal } from "react-dom";
 import { useDismiss } from "../../hooks/useDismiss";
 import Icon, { type IconName } from "../Icon";
+import SubjectDot from "./SubjectDot";
 
 /** Gap kept between the menu and the window edges. */
 const EDGE = 8;
@@ -14,7 +15,7 @@ export interface MenuPoint {
 }
 
 export type ContextMenuItem =
-  | { icon: IconName; label: string; onSelect?: () => void; disabled?: boolean; title?: string }
+  | { icon: IconName; label: string; onSelect?: () => void; disabled?: boolean; title?: string; /** Color slot of a subject, shown as a dot instead of the icon. */ dot?: number }
   | "separator";
 
 interface Props {
@@ -66,15 +67,21 @@ export default function ContextMenu({ at, label, items, footer, onClose }: Props
       .then((unlisten) => (disposed ? unlisten() : (unlistenMoved = unlisten)))
       .catch(() => {});
 
+    // Typing past the end of a field in the menu scrolls the field itself: that isn't the page moving.
+    const onScroll = (event: Event) => {
+      if (event.target instanceof Node && menuRef.current?.contains(event.target)) return;
+      onClose();
+    };
+
     window.addEventListener("resize", onClose);
     window.addEventListener("blur", onClose);
-    document.addEventListener("scroll", onClose, true);
+    document.addEventListener("scroll", onScroll, true);
     return () => {
       disposed = true;
       unlistenMoved?.();
       window.removeEventListener("resize", onClose);
       window.removeEventListener("blur", onClose);
-      document.removeEventListener("scroll", onClose, true);
+      document.removeEventListener("scroll", onScroll, true);
     };
   }, [onClose]);
 
@@ -101,7 +108,7 @@ export default function ContextMenu({ at, label, items, footer, onClose }: Props
                 item.onSelect?.();
               }}
             >
-              <Icon name={item.icon} size={14} />
+              {item.dot === undefined ? <Icon name={item.icon} size={14} /> : <SubjectDot color={item.dot} />}
               <span>{item.label}</span>
             </button>
           </li>
