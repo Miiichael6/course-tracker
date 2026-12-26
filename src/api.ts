@@ -27,6 +27,8 @@ export const api = {
   setCourseCover: (id: string, image: string | null) => invoke<void>("set_course_cover", { id, image }),
   setReadingBackground: (source: string) => invoke<string>("set_reading_background", { source }),
   setCourseFavorite: (id: string, favorite: boolean) => invoke<void>("set_course_favorite", { id, favorite }),
+  /** Null goes back to the folder's name. */
+  setCourseTitle: (id: string, title: string | null) => invoke<void>("set_course_title", { id, title }),
   getProgress: (id: string) => invoke<Progress>("get_progress", { id }),
   saveProgress: (id: string, progress: Progress) => invoke<void>("save_progress", { id, progress }),
   getQuizzes: (id: string) => invoke<CourseQuizzes>("get_quizzes", { id }),

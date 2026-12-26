@@ -5,6 +5,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { api } from "./api";
 import App from "./App";
 import DesktopWidget from "./components/widget/DesktopWidget";
+import { disableNativeContextMenu } from "./utils/nativeContextMenu";
 import { loadColorScheme } from "./utils/preferences";
 import "./styles/tokens.css";
 import "./styles/base.css";
@@ -20,6 +21,9 @@ const WIDGET_WINDOW = "widget";
 const win = getCurrentWindow();
 const isWidget = win.label === WIDGET_WINDOW;
 if (isWidget) document.documentElement.classList.add("is-widget");
+
+// In development it stays, for "Inspect".
+if (import.meta.env.PROD) disableNativeContextMenu();
 
 // Light or dark as the user left it, before the window shows.
 setTheme(loadColorScheme()).catch(() => {});

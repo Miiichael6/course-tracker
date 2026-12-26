@@ -63,8 +63,8 @@ export function useContinueTarget(latest: RecentItem | undefined, refreshKey = 0
     return () => {
       active = false;
     };
-    // Keyed on the lecture, not on the item instance.
-  }, [root, lectureId, refreshKey]);
+    // Keyed on the lecture and the course's name, not on the item instance.
+  }, [root, lectureId, latest?.courseTitle, refreshKey]);
 
   return target;
 }

@@ -110,6 +110,15 @@ export default function Library({
     }
   };
 
+  const renameCourse = async (item: LibraryItem, title: string | null) => {
+    try {
+      await api.setCourseTitle(item.id, title);
+      reload();
+    } catch (e) {
+      setLoadError(String(e));
+    }
+  };
+
   const toggleFavorite = async (item: LibraryItem) => {
     try {
       await api.setCourseFavorite(item.id, !item.favorite);
@@ -262,6 +271,8 @@ export default function Library({
                 onPickCover={pickCover}
                 onResetCover={(i) => changeCover(i, null)}
                 onToggleFavorite={toggleFavorite}
+                onRename={renameCourse}
+                onReveal={(i) => api.revealInFolder(i.root).catch((e) => setLoadError(String(e)))}
               />
             ))}
           </section>

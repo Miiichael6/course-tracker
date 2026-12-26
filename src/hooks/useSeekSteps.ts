@@ -1,5 +1,6 @@
 import { usePlayer } from "@videojs/react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { selectControlsLock } from "../utils/controlsLock";
 import { addSeekStep, IDLE_SEEK, seekTarget, type SeekJump } from "../utils/playback";
 import { SeekQueue } from "../utils/seekQueue";
 import { isTypingTarget, seekSecondsFor } from "../utils/shortcuts";
@@ -17,11 +18,6 @@ const OWN_KEYS = '[role="slider"], [role="menu"], [role="listbox"], [role="separ
 
 /** Dialogs that cover the page, wherever the focus is. */
 const OPEN_DIALOG = '[aria-modal="true"]';
-
-/** Keeps the controls on screen until the returned function is called. */
-type ControlsLock = () => () => void;
-const selectControlsLock = (state: object) =>
-  (state as { requestControlsLock?: ControlsLock }).requestControlsLock;
 
 function belongsToVideo(target: EventTarget | null): boolean {
   // A checkbox (autoplay) keeps the focus after a click, but has no use for these keys.

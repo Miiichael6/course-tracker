@@ -39,7 +39,7 @@ export default function TopBar({
 
       <div className="topbar__progress" data-tauri-drag-region aria-label={`${done}% completado`}>
         <div className="topbar__ring" style={{ "--done": `${done}%` } as React.CSSProperties}>
-          <Icon name="check" size={14} />
+          <Icon name="check" size={12} />
         </div>
         <span data-tauri-drag-region>
           {completed} de {total} clases · {done}%

@@ -56,7 +56,10 @@ export interface Progress {
 
 export interface LibraryItem {
   id: string;
+  /** Name to show: the user's own, or the folder's. */
   title: string;
+  /** The user's own name for the course, if it was renamed. */
+  customTitle: string | null;
   root: string;
   totalLectures: number;
   addedAt: number;

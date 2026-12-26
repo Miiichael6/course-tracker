@@ -647,6 +647,19 @@
   -webkit-box-orient: vertical;
 }
 
+.course-card__title-input {
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 4px 8px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+}
+
 .course-card__path {
   margin: 0 0 6px;
   overflow: hidden;

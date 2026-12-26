@@ -1,9 +1,11 @@
 import { useCourseCover } from "../../hooks/useCourseCover";
-import type { CSSProperties } from "react";
+import { useCallback, useState, type CSSProperties, type MouseEvent } from "react";
 import type { LibraryItem } from "../../types";
 import { formatRelative, percent } from "../../utils/format";
 import { staleDays } from "../../utils/stale";
 import Icon from "../Icon";
+import ContextMenu, { type ContextMenuItem, type MenuPoint } from "../player/ContextMenu";
+import CourseTitleInput from "./CourseTitleInput";
 import CoverMenu from "./CoverMenu";
 import FavoriteToggle from "./FavoriteToggle";
 
@@ -16,6 +18,9 @@ interface Props {
   onPickCover: (item: LibraryItem) => void;
   onResetCover: (item: LibraryItem) => void;
   onToggleFavorite: (item: LibraryItem) => void;
+  /** Null goes back to the folder's name. */
+  onRename: (item: LibraryItem, title: string | null) => void;
+  onReveal: (item: LibraryItem) => void;
 }
 
 const HUE_STEPS = 360;
@@ -36,88 +41,133 @@ function initials(title: string): string {
     .join("");
 }
 
-export default function CourseCard({ item, order, onOpen, onRemove, onPickCover, onResetCover, onToggleFavorite }: Props) {
+export default function CourseCard({
+  item,
+  order,
+  onOpen,
+  onRemove,
+  onPickCover,
+  onResetCover,
+  onToggleFavorite,
+  onRename,
+  onReveal,
+}: Props) {
   const done = percent(item.completed, item.totalLectures);
   const hue = coverHue(item.id);
   const started = item.completed > 0;
   const cover = useCourseCover(item);
   const idleDays = staleDays(item, Date.now() / 1000);
 
+  const [menu, setMenu] = useState<MenuPoint | null>(null);
+  const [renaming, setRenaming] = useState(false);
+  const closeMenu = useCallback(() => setMenu(null), []);
+
+  const openMenu = (event: MouseEvent) => {
+    // The name field keeps the native menu, with cut, copy and paste.
+    if (event.target instanceof HTMLInputElement) return;
+    event.preventDefault();
+    setMenu({ x: event.clientX, y: event.clientY });
+  };
+
+  const menuItems: ContextMenuItem[] = [
+    { icon: "play", label: "Abrir curso", onSelect: () => onOpen(item), disabled: !item.exists },
+    { icon: "folder", label: "Mostrar en la carpeta", onSelect: () => onReveal(item), disabled: !item.exists },
+    "separator",
+    { icon: "pencil", label: "Cambiar nombre", onSelect: () => setRenaming(true) },
+    ...(item.customTitle !== null
+      ? [{ icon: "back", label: "Usar el nombre de la carpeta", onSelect: () => onRename(item, null) } as const]
+      : []),
+    "separator",
+    { icon: "trash", label: "Quitar de la biblioteca", onSelect: () => onRemove(item) },
+  ];
+
   return (
-    <article
-      className={`course-card ${item.exists ? "" : "course-card--missing"}`}
-      style={{ "--stagger": order } as CSSProperties}
-    >
-      <div className="course-card__media">
-        <button
-          className="course-card__cover"
-          style={{ background: `hsl(${hue} 36% 31%)` }}
-          onClick={() => onOpen(item)}
-          aria-label={`Abrir ${item.title}`}
-          disabled={!item.exists}
-          title={item.exists ? "Abrir curso" : "La carpeta ya no existe"}
-        >
-          {cover ? (
-            <img className="course-card__image" src={cover} alt="" />
-          ) : (
-            <span className="course-card__initials">{initials(item.title)}</span>
-          )}
-          {item.exists && (
-            <span className="course-card__play">
-              <Icon name="play" size={26} />
-            </span>
-          )}
-        </button>
-        <FavoriteToggle favorite={item.favorite} onToggle={() => onToggleFavorite(item)} />
-        {item.exists && (
-          <CoverMenu
-            hasCustom={item.coverImage !== null}
-            onPickImage={() => onPickCover(item)}
-            onUseVideoFrame={() => onResetCover(item)}
-          />
-        )}
-      </div>
-
-      <div className="course-card__body">
-        <h3 className="course-card__title" title={item.title + "\n" + item.root}>
-          {item.title}
-        </h3>
-        {!item.exists && <p className="course-card__path" title={item.root}>{item.root}</p>}
-
-        {item.exists ? (
-          <>
-            <div className="progress" aria-label={`${done}% completado`}>
-              <div className="progress__fill" style={{ width: `${done}%` }} />
-            </div>
-            <p className="course-card__meta">
-              {item.completed} de {item.totalLectures} clases · {done}%
-            </p>
-            {idleDays !== null && (
-              <button className="course-card__stale" onClick={() => onOpen(item)} title="Retomar este curso">
-                Hace {idleDays} días · ¿lo retomas?
-              </button>
+    <>
+      <article
+        onContextMenu={openMenu}
+        className={`course-card ${item.exists ? "" : "course-card--missing"}`}
+        style={{ "--stagger": order } as CSSProperties}
+      >
+        <div className="course-card__media">
+          <button
+            className="course-card__cover"
+            style={{ background: `hsl(${hue} 36% 31%)` }}
+            onClick={() => onOpen(item)}
+            aria-label={`Abrir ${item.title}`}
+            disabled={!item.exists}
+            title={item.exists ? "Abrir curso" : "La carpeta ya no existe"}
+          >
+            {cover ? (
+              <img className="course-card__image" src={cover} alt="" />
+            ) : (
+              <span className="course-card__initials">{initials(item.title)}</span>
             )}
-          </>
-        ) : (
-          <p className="course-card__warning">
-            <Icon name="alert" size={14} /> Carpeta no encontrada
-          </p>
-        )}
-
-        <footer className="course-card__footer">
-          <span className="muted">Abierto {formatRelative(item.lastOpened)}</span>
-          <div className="course-card__actions">
-            <button className="icon-button" onClick={() => onRemove(item)} title="Quitar de la biblioteca">
-              <Icon name="trash" size={16} />
-            </button>
             {item.exists && (
-              <button className="button button--small button--ghost" onClick={() => onOpen(item)}>
-                {started && item.completed === item.totalLectures ? "Repasar" : started ? "Continuar" : "Empezar"}
-              </button>
+              <span className="course-card__play">
+                <Icon name="play" size={26} />
+              </span>
             )}
-          </div>
-        </footer>
-      </div>
-    </article>
+          </button>
+          <FavoriteToggle favorite={item.favorite} onToggle={() => onToggleFavorite(item)} />
+          {item.exists && (
+            <CoverMenu
+              hasCustom={item.coverImage !== null}
+              onPickImage={() => onPickCover(item)}
+              onUseVideoFrame={() => onResetCover(item)}
+            />
+          )}
+        </div>
+
+        <div className="course-card__body">
+          {renaming ? (
+            <CourseTitleInput
+              title={item.title}
+              onSave={(title) => onRename(item, title)}
+              onClose={() => setRenaming(false)}
+            />
+          ) : (
+            <h3 className="course-card__title" title={item.title + "\n" + item.root}>
+              {item.title}
+            </h3>
+          )}
+          {!item.exists && <p className="course-card__path" title={item.root}>{item.root}</p>}
+
+          {item.exists ? (
+            <>
+              <div className="progress" aria-label={`${done}% completado`}>
+                <div className="progress__fill" style={{ width: `${done}%` }} />
+              </div>
+              <p className="course-card__meta">
+                {item.completed} de {item.totalLectures} clases · {done}%
+              </p>
+              {idleDays !== null && (
+                <button className="course-card__stale" onClick={() => onOpen(item)} title="Retomar este curso">
+                  Hace {idleDays} días · ¿lo retomas?
+                </button>
+              )}
+            </>
+          ) : (
+            <p className="course-card__warning">
+              <Icon name="alert" size={14} /> Carpeta no encontrada
+            </p>
+          )}
+
+          <footer className="course-card__footer">
+            <span className="muted">Abierto {formatRelative(item.lastOpened)}</span>
+            <div className="course-card__actions">
+              <button className="icon-button" onClick={() => onRemove(item)} title="Quitar de la biblioteca">
+                <Icon name="trash" size={16} />
+              </button>
+              {item.exists && (
+                <button className="button button--small button--ghost" onClick={() => onOpen(item)}>
+                  {started && item.completed === item.totalLectures ? "Repasar" : started ? "Continuar" : "Empezar"}
+                </button>
+              )}
+            </div>
+          </footer>
+        </div>
+      </article>
+      {menu && <ContextMenu at={menu} label={`Opciones de ${item.title}`} items={menuItems} onClose={closeMenu} />}
+    </>
   );
 }

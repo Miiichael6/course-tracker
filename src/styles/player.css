@@ -38,6 +38,7 @@
 .course-player {
   /* Set from the saved width; the clamp also keeps it fitting when the window shrinks. */
   --sidebar-width: 380px;
+  --topbar-height: 40px;
   display: grid;
   /* clip, not hidden: a hidden box can still be scrolled by scrollIntoView, and the syllabus calls it
      while it slides in from past the right edge, which dragged the whole player sideways. */
@@ -57,9 +58,9 @@
   grid-column: 1 / -1;
   display: flex;
   align-items: center;
-  gap: 12px;
-  height: 56px;
-  padding: 0 0 0 12px;
+  gap: 8px;
+  height: var(--topbar-height);
+  padding: 0 0 0 8px;
   background: var(--chrome);
   user-select: none;
   color: var(--chrome-text);
@@ -69,8 +70,8 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   border: none;
   border-radius: var(--radius);
   background: transparent;
@@ -86,7 +87,7 @@
 .topbar__title {
   flex: 1;
   overflow: hidden;
-  font-size: 16px;
+  font-size: 14px;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -95,16 +96,16 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   color: var(--chrome-muted);
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .topbar__ring {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 24px;
+  height: 24px;
   isolation: isolate;
   position: relative;
   border-radius: 50%;
@@ -440,7 +441,7 @@
 .course-player__viewer--html,
 .course-player__viewer--pdf,
 .course-player__viewer--text {
-  height: calc(100vh - 56px - 96px);
+  height: calc(100vh - var(--topbar-height) - 96px);
   background: var(--surface);
   border-bottom: 1px solid var(--edge);
 }
@@ -621,6 +622,16 @@
   translate: -50% -50%;
   scale: 0.3;
   transition: scale 160ms cubic-bezier(0.2, 0, 0, 1), opacity 120ms ease;
+}
+
+/* "2x" while the video is held down (useHoldSpeed): an oval, as on YouTube. */
+.seek-bubble--speed {
+  --seek-bubble-size: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 32px;
 }
 
 .seek-bubble--visible {
