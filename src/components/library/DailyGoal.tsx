@@ -7,6 +7,7 @@ import type { LibraryItem } from "../../types";
 import { formatGoalAmount } from "../../utils/dailyGoal";
 import { localDateKey } from "../../utils/localDate";
 import { currentStreak, dayProgress } from "../../utils/streak";
+import Icon from "../Icon";
 import ProgressRing from "../ProgressRing";
 import DailyGoalSettings from "./DailyGoalSettings";
 import ReminderSettings from "./ReminderSettings";
@@ -51,9 +52,7 @@ export default function DailyGoal({ courses }: Props) {
         <ProgressRing value={progress.fraction} size={RING_SIZE} done={hasCourses && progress.met} />
         {hasCourses ? (
           <span className={`daily-goal__streak ${streak > 0 ? "is-active" : ""}`}>
-            <span className="daily-goal__flame" aria-hidden="true">
-              🔥
-            </span>
+            <Icon name="flame" size={16} className="streak-flame" />
             <span key={streak} className="daily-goal__count">
               {streak}
             </span>

@@ -1,5 +1,4 @@
 .library {
-  --radius: 7px;
   min-height: 100%;
 }
 
@@ -71,28 +70,16 @@
 }
 
 .daily-goal__streak {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--muted);
-}
-
-.daily-goal__streak {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  color: var(--muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .daily-goal__toggle.is-met {
   border-color: var(--accent-ink);
-}
-
-.daily-goal__flame {
-  display: inline-block;
-}
-
-.daily-goal__streak:not(.is-active) .daily-goal__flame {
-  filter: grayscale(1);
-  opacity: 0.6;
 }
 
 .daily-goal__streak.is-active {
@@ -105,7 +92,7 @@
 
 .daily-goal__panel {
   position: absolute;
-  top: calc(100% + 8px);
+  top: calc(100% + 13px);
   /* Centered under its button; `translate` leaves `transform` free for the pop-in animation. */
   left: 50%;
   translate: -50% 0;
@@ -115,7 +102,7 @@
   width: 480px;
   padding: 24px;
   border: 1px solid var(--edge);
-  border-radius: var(--radius);
+  border-radius: var(--radius-panel);
   background: var(--surface);
   user-select: text;
 }
@@ -248,6 +235,7 @@
   align-items: center;
   border: 1px solid var(--edge);
   border-radius: var(--radius);
+  overflow: hidden;
 }
 
 .stepper__button {
@@ -348,6 +336,7 @@
   border-radius: var(--radius);
   background: transparent;
   cursor: pointer;
+  color: var(--accent-ink);
 }
 
 .accent-picker__toggle:hover,
@@ -356,6 +345,7 @@
 }
 
 .accent-picker__menu {
+  top: calc(100% + 13px);
   width: 288px;
   max-height: calc(100vh - 72px);
   padding-bottom: 12px;
@@ -369,7 +359,7 @@
 
 .accent-picker__scheme {
   display: grid;
-  margin: 4px 12px 6px;
+  margin: 4px 10px 6px;
 }
 
 /* Inside a menu, but these are not menu rows: centered, and the hover leaves the highlight visible. */
@@ -389,19 +379,16 @@
 
 .accent-picker__heading {
   margin: 0;
-  padding: 10px 12px 4px;
-  color: var(--muted);
-  font-size: 11px;
+  padding: 10px 10px 4px;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .shadow-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
-  padding: 4px 12px 0;
+  padding: 4px 10px 0;
 }
 
 .menu-list .shadow-grid__tile {
@@ -435,6 +422,7 @@
   width: 34px;
   height: 20px;
   border: 1px solid var(--edge);
+  border-radius: 4px;
 }
 
 .shadow-grid__samples:has(.shadow-grid__sample--big) .shadow-grid__sample {
@@ -445,7 +433,7 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
-  padding: 4px 12px 0;
+  padding: 4px 10px 0;
 }
 
 .menu-list .wallpaper-grid__tile {
@@ -484,14 +472,11 @@
   width: 14px;
   height: 14px;
   background: var(--swatch-light);
-}
-
-.accent-picker__swatch--current {
-  background: var(--accent);
+  border-radius: 4px;
 }
 
 @media (prefers-color-scheme: dark) {
-  .accent-picker__swatch:not(.accent-picker__swatch--current) {
+  .accent-picker__swatch {
     background: var(--swatch-dark);
   }
 }
@@ -521,7 +506,7 @@
   max-width: 840px;
   margin: 8vh auto 0;
   border: 2px dashed var(--edge);
-  border-radius: var(--radius);
+  border-radius: var(--radius-panel);
   background: var(--surface);
   text-align: center;
   cursor: pointer;
@@ -557,22 +542,18 @@
   flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-card);
   background: var(--surface);
   transition: transform var(--duration-base) var(--ease-out);
 }
 
-.course-card:not(.course-card--missing, :hover, :focus-within) .course-card__actions .icon-button {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.course-card__actions .button {
+.course-card__footer .button {
+  flex: none;
   padding: 7px 14px;
   border-color: var(--border);
 }
 
-.course-card__actions .button:not(:hover) {
+.course-card__footer .button:not(:hover) {
   background: var(--surface-alt);
 }
 
@@ -611,7 +592,7 @@
   place-items: center;
   width: 56px;
   height: 56px;
-  border-radius: 12px;
+  border-radius: var(--radius-card);
   background: var(--accent);
   color: var(--on-accent);
   opacity: 0;
@@ -621,7 +602,6 @@
 
 .course-card__play svg {
   fill: currentColor;
-  margin-left: 3px;
 }
 
 .course-card__cover:hover .course-card__play {
@@ -638,7 +618,8 @@
 }
 
 .course-card__title {
-  margin-bottom: 8px;
+  flex: 1;
+  min-width: 0;
   display: -webkit-box;
   overflow: hidden;
   font-size: 16px;
@@ -647,17 +628,24 @@
   -webkit-box-orient: vertical;
 }
 
+/* Its border and padding hang outside, so the text stays where the title was and nothing below moves. */
 .course-card__title-input {
-  width: 100%;
-  margin-bottom: 8px;
-  padding: 4px 8px;
+  field-sizing: content;
+  flex: 1;
+  min-width: 0;
+  max-height: calc(2lh + 8px);
+  margin: -4px -4px -4px -8px;
+  padding: 3px 3px 3px 7px;
+  resize: none;
   border: 1px solid var(--edge);
   border-radius: var(--radius);
   background: transparent;
   color: var(--text);
   font: inherit;
+  font-family: var(--font-display);
   font-size: 16px;
   font-weight: 700;
+  line-height: 1.3;
 }
 
 .course-card__path {
@@ -685,23 +673,25 @@
   font-weight: 600;
 }
 
-/* A soft nudge on started courses left for a while; never louder than the card itself. */
-.course-card__stale {
-  align-self: flex-start;
-  margin: 2px 0 0;
-  padding: 2px 10px;
-  border: 0;
-  border-radius: var(--radius);
-  background: var(--surface-alt);
-  color: var(--muted);
-  font-size: 13px;
-  cursor: pointer;
-  transition: color var(--duration-fast), background var(--duration-fast);
+/* Title and the menu of options, level with its first line. */
+.course-card__heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 8px;
 }
 
-.course-card__stale:hover {
-  background: var(--accent-soft);
-  color: var(--accent-ink);
+.course-card__heading .icon-button {
+  flex: none;
+  margin: -4px -8px 0 0;
+}
+
+.course-card__meta--done {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--success);
+  font-weight: 600;
 }
 
 .course-card__footer {
@@ -711,20 +701,14 @@
   margin-top: auto;
   padding-top: 10px;
   font-size: 12px;
-}
-
-.course-card__actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  gap: 12px;
 }
 
 .course-card--missing .course-card__title {
-  margin-bottom: 8px;
   color: var(--muted);
 }
 
-/* Course cover image and its menu */
+/* Course cover image */
 
 .course-card__media {
   position: relative;
@@ -741,36 +725,6 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-.cover-menu {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  opacity: 0;
-  transition: opacity var(--duration-base);
-}
-
-.course-card:hover .cover-menu,
-.cover-menu.is-open,
-.cover-menu:focus-within {
-  opacity: 1;
-}
-
-.cover-menu__toggle {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border: none;
-  border-radius: var(--radius);
-  background: rgb(17 17 17 / 0.85);
-  color: #fff;
-  cursor: pointer;
-}
-
-.cover-menu__toggle:hover {
-  background: rgb(17 17 17);
 }
 
 /* Favorite star on the cover */
@@ -842,7 +796,7 @@
 .chip.is-selected {
   background: var(--surface-alt);
   color: var(--text);
-  box-shadow: inset 0 -3px 0 var(--favorite);
+  border-color: var(--favorite);
 }
 
 .chip.is-selected svg {
@@ -853,7 +807,8 @@
 .chip__count {
   min-width: 18px;
   padding: 0 5px;
-  border-radius: var(--radius);
+  border-radius: var(--radius-small);
+  font-variant-numeric: tabular-nums;
   background: var(--surface-alt);
   font-size: 12px;
   text-align: center;
@@ -873,7 +828,7 @@
   margin-bottom: 32px;
   padding: 20px;
   border: 1px solid var(--lit-edge);
-  border-radius: var(--radius);
+  border-radius: var(--radius-panel);
   background: var(--surface);
 }
 
@@ -928,7 +883,6 @@
   place-items: center;
   width: 48px;
   height: 48px;
-  padding-left: 3px;
   border: 1px solid #fff;
   border-radius: var(--radius);
   background: rgb(17 17 17 / 0.85);
@@ -1009,19 +963,15 @@
   min-width: 0;
 }
 
-.continue-hero__eyebrow {
-  color: var(--accent-ink);
-  font-size: 14px;
-  font-weight: 600;
-}
-
 .continue-hero__title {
+  display: -webkit-box;
   overflow: hidden;
   font-family: var(--font-display);
   font-size: 22px;
   line-height: 1.25;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-wrap: balance;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
 
 .continue-hero__course {
@@ -1060,6 +1010,79 @@
   margin-top: 8px;
 }
 
+/* The lectures after this one, where the window is wide enough for a third column. */
+.continue-hero__next {
+  display: none;
+  align-self: stretch;
+  align-content: center;
+  gap: 6px;
+  min-width: 0;
+  padding-left: 28px;
+  border-left: 1px solid var(--border);
+}
+
+.continue-hero__next h2 {
+  padding-left: 10px;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.continue-hero__next ol {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.continue-hero__next button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--duration-fast);
+}
+
+.continue-hero__next button:hover {
+  background: var(--surface-alt);
+}
+
+.continue-hero__next svg {
+  color: var(--muted);
+}
+
+.continue-hero__next button > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.continue-hero__next time {
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 1100px) {
+  .continue-hero:has(.continue-hero__next) {
+    grid-template-columns: minmax(220px, 340px) minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+
+  .continue-hero__next {
+    display: grid;
+  }
+}
+
 @media (max-width: 720px) {
   .continue-hero {
     grid-template-columns: 1fr;
@@ -1077,8 +1100,7 @@
 
 .recent-list {
   display: grid;
-  gap: 16px;
-  max-width: 920px;
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1091,8 +1113,8 @@
   gap: 16px;
   width: 100%;
   padding: 10px 16px 10px 10px;
-  border: 1px solid var(--edge);
-  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
   background: var(--surface);
   color: var(--text);
   font: inherit;
@@ -1186,7 +1208,7 @@
 /* Study map: the year of study as a grid of days, opened from the daily goal panel */
 
 .daily-goal__map-button {
-  align-self: flex-start;
+  justify-self: start;
   margin-top: 6px;
 }
 
@@ -1197,7 +1219,7 @@
   max-height: 100%;
   overflow: auto;
   padding: 24px;
-  border-radius: var(--radius);
+  border-radius: var(--radius-panel);
   background: var(--surface);
   user-select: text;
   border: 1px solid var(--edge);
@@ -1244,6 +1266,9 @@
 }
 
 .study-map__change {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   margin: 0 0 2px auto;
   font-size: 13px;
   font-weight: 600;
@@ -1306,6 +1331,7 @@
   height: var(--cell);
   background: var(--surface-alt);
   box-shadow: inset 0 0 0 1px rgb(127 127 127 / 0.12);
+  border-radius: 3px;
 }
 
 .study-map__day--1 {

@@ -18,6 +18,8 @@
   --accent-soft: #fff3b8;
   --accent-ink: #7d5a00;
   --on-accent: #111111;
+  /* Progress and other marks thicker than text: the plain accent wherever it stands out from the page. */
+  --accent-mark: var(--accent-ink);
 
   --scrollbar-thumb: rgb(17 17 17 / 0.28);
   --scrollbar-thumb-hover: rgb(17 17 17 / 0.5);
@@ -27,15 +29,19 @@
   --chrome-text: #ffffff;
   --chrome-muted: #bdbdbd;
 
-  --success: #1e8a5a;
-  --warning: #b4690e;
+  --success: #1b7d51;
+  --warning: #a35d08;
   --favorite: #f5b301;
   --danger: #c4302b;
   --danger-soft: #fdecea;
 
-  /* The player rounds both (player.css). --radius-small is for chips and boxes under ~28 px. */
-  --radius: 2px;
-  --radius-small: 2px;
+  /* --radius is for buttons, fields and boxes inside others; --radius-small, for chips and boxes under
+     ~28 px. Cards, rows, menus and toasts take --radius-card, and the large panels and dialogs
+     --radius-panel: the textured shadows are drawn with those two (shadowPattern.ts). */
+  --radius: 8px;
+  --radius-small: 5px;
+  --radius-card: 12px;
+  --radius-panel: 16px;
   /* Everything is cast down and to the left. Solid offset blocks, never blurred, under small things. Cards,
      panels and dialogs cast the shadow the user chose instead (hatch.css). */
   --shadow-small: -3px 3px 0 var(--block);
@@ -89,8 +95,8 @@
     --danger: #ef6b65;
     --danger-soft: #3a1f1e;
 
-
-    --lit-edge: var(--accent-ink);
+    --accent-mark: var(--accent);
+    --lit-edge: var(--accent);
     --dot: rgb(255 255 255 / 0.3);
     --dot-glow: 0.2;
   }

@@ -17,7 +17,7 @@ body {
   overflow-x: hidden;
 }
 
-/* Scrollbars: thin square thumb on a clear track, darker while hovered or dragged.
+/* Scrollbars: thin rounded thumb on a clear track, darker while hovered or dragged.
    (WebView2 is Chromium; the standard scrollbar-color would switch these pseudo-elements off.) */
 ::-webkit-scrollbar {
   width: var(--scrollbar-size);
@@ -32,6 +32,7 @@ body {
 ::-webkit-scrollbar-thumb {
   /* The transparent border insets the thumb so it floats off the edge. */
   border: 2px solid transparent;
+  border-radius: var(--radius-small);
   background: var(--scrollbar-thumb) padding-box;
 }
 
@@ -111,6 +112,11 @@ html[data-wallpaper] :is(.appbar, .library__title, .library__tabs, .library__loa
 /* The accent ink follows the theme, not the image, so the active tab is marked in the image's ink. */
 html[data-wallpaper] .library__tabs {
   --accent-ink: rgb(var(--wall-ink));
+  --accent-mark: rgb(var(--wall-ink));
+}
+
+html[data-wallpaper] .accent-picker__toggle {
+  color: var(--text);
 }
 
 /* Ghost buttons on the bar let the image through. */
@@ -241,7 +247,8 @@ button {
   right: 0;
   bottom: 0;
   left: 0;
-  height: 4px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
   background: var(--border);
   content: "";
   transform: scaleX(0);
@@ -254,7 +261,7 @@ button {
 }
 
 .tab-strip__tab.is-selected::after {
-  background: var(--accent-ink);
+  background: var(--accent-mark);
 }
 
 .tab-strip__tab.is-selected {
@@ -267,6 +274,7 @@ button {
   border-radius: var(--radius-small);
   background: var(--surface-alt);
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
   text-align: center;
 }
 
@@ -290,6 +298,7 @@ button {
 
 .progress {
   height: 6px;
+  border-radius: 3px;
   background: var(--border);
   overflow: hidden;
 }
@@ -297,8 +306,19 @@ button {
 .progress__fill {
   display: block;
   height: 100%;
-  background: var(--accent-ink);
+  border-radius: inherit;
+  background: var(--accent-mark);
   transition: width var(--duration-slow) var(--ease-out);
+}
+
+/* The streak's flame: lit while there is one. */
+.streak-flame {
+  flex: none;
+}
+
+.is-active > .streak-flame {
+  color: var(--favorite);
+  fill: currentColor;
 }
 
 .alert {
@@ -371,10 +391,11 @@ button {
   min-width: 200px;
   max-width: 300px;
   margin: 0;
-  padding: 4px 0;
+  /* Inset, so the highlighted item follows the menu's corners. */
+  padding: 4px;
   list-style: none;
   border: 1px solid var(--edge);
-  border-radius: var(--radius);
+  border-radius: var(--radius-card);
   background: var(--surface);
 }
 
@@ -388,7 +409,7 @@ button {
 
 .context-menu__separator {
   height: 1px;
-  margin: 4px 0;
+  margin: 4px 8px;
   background: var(--border);
 }
 
@@ -421,8 +442,9 @@ button {
   align-items: center;
   gap: 8px;
   width: 100%;
-  padding: 8px 12px;
+  padding: 8px 10px;
   border: none;
+  border-radius: var(--radius);
   background: transparent;
   font-size: 13px;
   text-align: left;
@@ -431,6 +453,12 @@ button {
 
 .menu-list button:hover {
   background: var(--surface-alt);
+}
+
+/* Red only once it is pointed at: it is one more option until then. */
+.menu-list .is-danger:hover:not(:disabled) {
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 
 .menu-list span {
@@ -459,18 +487,24 @@ button {
   align-items: center;
   gap: 14px;
   max-width: min(520px, calc(100vw - 48px));
-  padding: 12px 14px 12px 16px;
+  padding: 12px 14px 12px 12px;
   border: 1px solid var(--edge);
-  border-radius: var(--radius);
+  border-radius: var(--radius-card);
   background: var(--surface);
   color: var(--text);
   pointer-events: auto;
 }
 
-.celebration__emoji {
+.celebration__icon {
   position: relative;
-  font-size: 28px;
-  line-height: 1;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .celebration__text,
@@ -499,7 +533,7 @@ button {
   gap: 6px;
 }
 
-/* Confetti bursting out of the emoji (left out with reduced motion: utils/motion.ts) */
+/* Confetti bursting out of the icon (left out with reduced motion: utils/motion.ts) */
 .celebration__confetti {
   position: absolute;
   inset: 50%;
@@ -509,6 +543,7 @@ button {
   position: absolute;
   width: 6px;
   height: 6px;
+  border-radius: 2px;
   background: var(--accent);
   opacity: 0;
 }

@@ -1,5 +1,6 @@
 import type { GoalSummary } from "../../types";
 import { formatGoalAmount } from "../../utils/dailyGoal";
+import Icon from "../Icon";
 import ProgressRing from "../ProgressRing";
 
 const RING_SIZE = 40;
@@ -17,7 +18,7 @@ export default function WidgetGoal({ summary }: { summary: GoalSummary }) {
   return (
     <div className="widget__goal">
       <span className={`widget__streak ${summary.streak > 0 ? "is-active" : ""}`}>
-        <span aria-hidden="true">🔥</span>
+        <Icon name="flame" size={20} className="streak-flame" />
         <strong>{summary.streak}</strong>
         <span>{streakLabel(summary.streak)}</span>
       </span>

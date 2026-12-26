@@ -18,7 +18,7 @@ html.is-widget body {
   margin: var(--widget-gap);
   padding: 12px 14px;
   border: 1px solid var(--edge);
-  border-radius: var(--radius);
+  border-radius: var(--radius-card);
   background: var(--surface);
   box-shadow: var(--shadow);
   color: var(--text);
@@ -64,9 +64,8 @@ html.is-widget body {
   color: var(--text);
 }
 
-.widget__streak:not(.is-active) > span:first-child {
-  filter: grayscale(1);
-  opacity: 0.6;
+.widget__streak .streak-flame {
+  align-self: center;
 }
 
 .widget__today {
@@ -114,7 +113,7 @@ html.is-widget body {
   line-height: 1.3;
 }
 
-.widget__eyebrow,
+.widget__course,
 .widget__title,
 .widget__meta {
   overflow: hidden;
@@ -122,11 +121,9 @@ html.is-widget body {
   text-overflow: ellipsis;
 }
 
-.widget__eyebrow {
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--accent-ink);
+.widget__course {
+  color: var(--muted);
+  font-size: 12px;
 }
 
 .widget__title {

@@ -13,10 +13,12 @@ interface Props {
   target: ContinueTarget;
   onContinue: (target: ContinueTarget) => void;
   onShortSession: (target: ContinueTarget) => void;
+  /** Opens another lecture of the same course. */
+  onOpenLecture: (target: ContinueTarget, lectureId: string) => void;
 }
 
 /** Featured card above the courses: the lecture to pick up, one click away. */
-export default function ContinueHero({ target, onContinue, onShortSession }: Props) {
+export default function ContinueHero({ target, onContinue, onShortSession, onOpenLecture }: Props) {
   const { entry, courseId } = target;
   const thumbnails = useRecentThumbnails([{ courseId, lectureId: entry.lecture.id }]);
   const frame = useResumeFrame(entry.lecture, target.position);
@@ -60,7 +62,6 @@ export default function ContinueHero({ target, onContinue, onShortSession }: Pro
       </button>
 
       <div className="continue-hero__body">
-        <span className="continue-hero__eyebrow">Continúa donde lo dejaste</span>
         <strong className="continue-hero__title" title={entry.lecture.title}>
           {entry.lecture.title}
         </strong>
@@ -83,6 +84,23 @@ export default function ContinueHero({ target, onContinue, onShortSession }: Pro
           </button>
         </div>
       </div>
+
+      {target.upcoming.length > 0 && (
+        <div className="continue-hero__next">
+          <h2>A continuación</h2>
+          <ol>
+            {target.upcoming.map(({ entry: next, duration }) => (
+              <li key={next.lecture.id}>
+                <button onClick={() => onOpenLecture(target, next.lecture.id)} title={next.lecture.title}>
+                  <Icon name={LECTURE_KIND_ICONS[next.lecture.kind]} size={16} />
+                  <span>{next.lecture.title}</span>
+                  {duration !== null && <time>{formatClock(duration)}</time>}
+                </button>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
     </section>
   );
 }

@@ -1,7 +1,7 @@
 import { useEffect, type CSSProperties } from "react";
 import type { Milestone } from "../utils/milestones";
 import { prefersReducedMotion } from "../utils/motion";
-import Icon from "./Icon";
+import Icon, { type IconName } from "./Icon";
 
 /** How long the toast stays before leaving by itself. */
 const VISIBLE_MS = 4500;
@@ -12,7 +12,7 @@ interface Props {
   onDone: () => void;
 }
 
-const EMOJI: Record<Milestone["kind"], string> = { course: "🏆", section: "🎉", goal: "🔥" };
+const ICONS: Record<Milestone["kind"], IconName> = { course: "trophy", section: "flag", goal: "flame" };
 
 function headline(milestone: Milestone): string {
   switch (milestone.kind) {
@@ -47,8 +47,8 @@ export default function Celebration({ milestone, onDone }: Props) {
 
   return (
     <div className={`celebration celebration--${milestone.kind}`} role="status">
-      <span className="celebration__emoji" aria-hidden="true">
-        {EMOJI[milestone.kind]}
+      <span className="celebration__icon" aria-hidden="true">
+        <Icon name={ICONS[milestone.kind]} size={22} />
         {confetti && (
           <span className="celebration__confetti">
             {Array.from({ length: CONFETTI_PIECES }, (_, piece) => (

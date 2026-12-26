@@ -5,6 +5,14 @@ import { courseStats, flattenLectures, resumeEntry, watchedFraction, type Lectur
 import { percent } from "../utils/format";
 import { sectionRemaining, type SectionRemaining } from "../utils/remaining";
 
+const UPCOMING_LECTURES = 3;
+
+export interface UpcomingLecture {
+  entry: LectureEntry;
+  /** Seconds, once it has been measured. */
+  duration: number | null;
+}
+
 /** The lecture "Continuar" opens, with what the card shows about it. */
 export interface ContinueTarget {
   courseId: string;
@@ -20,6 +28,8 @@ export interface ContinueTarget {
   sectionCount: number;
   coursePercent: number;
   remaining: SectionRemaining;
+  /** The next lectures still to complete after this one, in course order. */
+  upcoming: UpcomingLecture[];
 }
 
 /**
@@ -45,6 +55,12 @@ export function useContinueTarget(latest: RecentItem | undefined, refreshKey = 0
         const entries = flattenLectures(course);
         const entry = resumeEntry(entries, progress, lectureId);
         if (!active || !entry) return;
+        const completed = new Set(progress.completed);
+        const upcoming = entries
+          .slice(entries.indexOf(entry) + 1)
+          .filter(({ lecture }) => !completed.has(lecture.id))
+          .slice(0, UPCOMING_LECTURES)
+          .map((next) => ({ entry: next, duration: progress.durations[next.lecture.id] ?? null }));
         setTarget({
           courseId: course.id,
           courseTitle: latest.courseTitle,
@@ -56,6 +72,7 @@ export function useContinueTarget(latest: RecentItem | undefined, refreshKey = 0
           sectionCount: course.sections.length,
           coursePercent: percent(courseStats(entries, progress).done, entries.length),
           remaining: sectionRemaining(entry.section, progress),
+          upcoming,
         });
       })
       // Without the card the library still lists the recent lectures.

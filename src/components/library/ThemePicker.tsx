@@ -23,6 +23,9 @@ const SCHEMES: { value: ColorScheme; label: string }[] = [
   { value: "dark", label: "Oscuro" },
 ];
 
+/** Corners of the samples in the shadow picker (`.shadow-grid__sample`), in px. */
+const SAMPLE_RADII = { small: 4, big: 4 };
+
 /** Both tones go to CSS, which shows the one of the current light/dark scheme. */
 const swatchTones = (color: AccentColor) =>
   ({ "--swatch-light": color.light.accent, "--swatch-dark": color.dark.accent }) as CSSProperties;
@@ -55,7 +58,7 @@ export default function ThemePicker({
         aria-haspopup="dialog"
         title="Tema: modo claro u oscuro, color, sombra y fondo"
       >
-        <span className="accent-picker__swatch accent-picker__swatch--current" />
+        <Icon name="palette" size={16} />
       </button>
       {open && (
         <div className="menu-list accent-picker__menu" role="dialog" aria-label="Tema">
@@ -113,7 +116,7 @@ export default function ThemePicker({
                 role="radio"
                 aria-checked={style.id === shadow}
                 title={style.title}
-                style={shadowVariables(style.id, accent, dark) as CSSProperties}
+                style={shadowVariables(style.id, accent, dark, SAMPLE_RADII) as CSSProperties}
                 onClick={() => onShadowChange(style.id)}
               >
                 <span className="shadow-grid__samples">

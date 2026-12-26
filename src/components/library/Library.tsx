@@ -211,6 +211,7 @@ export default function Library({
             target={continueTarget}
             onContinue={(target) => continueWith(target)}
             onShortSession={(target) => continueWith(target, { checkInMinutes: SHORT_SESSION_MINUTES })}
+            onOpenLecture={(target, lectureId) => onOpen(target.root, { lectureId, autoPlay: true })}
           />
         )}
 

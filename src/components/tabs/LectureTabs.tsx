@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Lecture, Progress, Resource } from "../../types";
 import { courseStats, lecturesWithNotes, type LectureEntry } from "../../utils/course";
 import { loadLectureTab, saveLectureTab, LECTURE_TABS, type LectureTab } from "../../utils/preferences";
-import Icon from "../Icon";
 import NotesTab from "./NotesTab";
 import OverviewTab from "./OverviewTab";
 import ResourcesTab from "./ResourcesTab";
@@ -93,7 +92,6 @@ export default function LectureTabs({
             className={`tab-strip__tab ${tab === active ? "is-selected" : ""}`}
             onClick={() => setSelected(tab)}
           >
-            {tab === "notes" && <Icon name="note" size={16} />}
             {TAB_LABELS[tab]}
             {counts[tab] > 0 && <span className="tab-strip__count">{counts[tab]}</span>}
           </button>
