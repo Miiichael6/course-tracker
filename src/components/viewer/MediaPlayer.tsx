@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { fileUrl } from "../../api";
 import { clearActiveMedia, setActiveMedia } from "../../hooks/useActiveMedia";
 import { useFullscreenMotion } from "../../hooks/useFullscreenMotion";
+import { isHoldingSpeed } from "../../hooks/useHoldSpeed";
 import { useSubtitleTracks } from "../../hooks/useSubtitleTracks";
 import { useNoiseSuppression } from "../../hooks/useNoiseSuppression";
 import { useVoiceBoost } from "../../hooks/useVoiceBoost";
@@ -110,7 +111,9 @@ export default function MediaPlayer({
         onComplete();
       }
     },
-    onRateChange: (event: MediaEvent) => onRateChange(event.currentTarget.playbackRate),
+    onRateChange: (event: MediaEvent) => {
+      if (!isHoldingSpeed(stage)) onRateChange(event.currentTarget.playbackRate);
+    },
     onVolumeChange: (event: MediaEvent) => {
       const { volume, muted } = event.currentTarget;
       saveVolume({ volume, muted });

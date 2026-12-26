@@ -29,9 +29,12 @@ const MAX_TEXT_BYTES: u64 = 5 * 1024 * 1024;
 
 #[tauri::command]
 fn open_course(app: AppHandle, store: State<Store>, path: String) -> Result<Course, String> {
-    let course = scanner::scan(Path::new(&path))?;
+    let mut course = scanner::scan(Path::new(&path))?;
     allow_files(&app, &path)?;
     store.touch_course(&course, cover::pick_video(&course))?;
+    if let Some(title) = store.custom_title(&course.id) {
+        course.title = title;
+    }
     Ok(course)
 }
 
@@ -108,6 +111,14 @@ fn set_course_cover(app: AppHandle, store: State<Store>, id: String, image: Opti
 #[tauri::command]
 fn set_course_favorite(store: State<Store>, id: String, favorite: bool) -> Result<(), String> {
     store.set_favorite(&id, favorite)
+}
+
+/// Renames a course in the app only (its folder is untouched); None goes back to the folder's name.
+#[tauri::command]
+fn set_course_title(app: AppHandle, store: State<Store>, id: String, title: Option<String>) -> Result<(), String> {
+    store.set_title(&id, title)?;
+    widget::notify_changed(&app);
+    Ok(())
 }
 
 #[tauri::command]
@@ -287,6 +298,7 @@ pub fn run() {
             set_course_cover,
             set_reading_background,
             set_course_favorite,
+            set_course_title,
             get_progress,
             save_progress,
             get_quizzes,

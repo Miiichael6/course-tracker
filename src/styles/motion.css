@@ -108,7 +108,7 @@
   }
 }
 
-@keyframes emoji-cheer {
+@keyframes icon-cheer {
   0% {
     transform: scale(0.3) rotate(-20deg);
   }
@@ -129,14 +129,6 @@
   100% {
     opacity: 0;
     transform: rotate(calc(var(--piece) / var(--pieces) * 360deg)) translateY(-46px) rotate(220deg);
-  }
-}
-
-/* The textured block (hatch.css) slides out from under a panel once it has appeared. */
-@keyframes block-out {
-  from {
-    border-image-width: 0;
-    border-image-outset: 0;
   }
 }
 
@@ -318,14 +310,11 @@
 
 .celebration,
 .check-in {
-  animation:
-    toast-in var(--duration-slow) var(--ease-spring),
-    block-out var(--duration-base) var(--ease-out) var(--duration-slow) backwards;
+  animation: toast-in var(--duration-slow) var(--ease-spring);
 }
 
-.celebration__emoji {
-  display: inline-block;
-  animation: emoji-cheer 600ms var(--ease-spring);
+.celebration__icon {
+  animation: icon-cheer 600ms var(--ease-spring);
 }
 
 .celebration__confetti span {
@@ -342,9 +331,7 @@
 .resource-preview,
 .study-map-dialog,
 .review-dialog {
-  animation:
-    pop-in var(--duration-base) var(--ease-out),
-    block-out var(--duration-slow) var(--ease-out) 120ms backwards;
+  animation: pop-in var(--duration-base) var(--ease-out);
 }
 
 /* The year fills in week by week from the left */
@@ -367,9 +354,7 @@
 .menu-list,
 .daily-goal__panel {
   transform-origin: top right;
-  animation:
-    pop-in var(--duration-fast) var(--ease-out),
-    block-out var(--duration-base) var(--ease-out) 60ms backwards;
+  animation: pop-in var(--duration-fast) var(--ease-out);
 }
 
 .menu-list button {
@@ -430,12 +415,12 @@
   animation: value-bump var(--duration-base) var(--ease-spring);
 }
 
-.daily-goal__streak.is-active .daily-goal__flame {
+.daily-goal__streak.is-active .streak-flame {
   animation: flame-flicker 2.4s ease-in-out infinite;
   transform-origin: 50% 90%;
 }
 
-.daily-goal__toggle:hover .daily-goal__flame {
+.daily-goal__toggle:hover .streak-flame {
   animation-duration: 0.8s;
 }
 
@@ -541,7 +526,6 @@
 .button,
 .icon-button,
 .topbar__button,
-.cover-menu__toggle,
 .accent-picker__toggle,
 .daily-goal__toggle,
 .stepper__button,
@@ -558,7 +542,6 @@
 
 .icon-button:active:not(:disabled),
 .topbar__button:active,
-.cover-menu__toggle:active,
 .accent-picker__toggle:active,
 .daily-goal__toggle:active,
 .stepper__button:active:not(:disabled),
@@ -638,7 +621,7 @@
     transform: none;
   }
 
-  .daily-goal__streak.is-active .daily-goal__flame {
+  .daily-goal__streak.is-active .streak-flame {
     animation: none;
   }
 }

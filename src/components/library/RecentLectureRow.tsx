@@ -39,7 +39,7 @@ export default function RecentLectureRow({ item, order, thumbnail, onOpen }: Pro
             {item.courseTitle} · {item.section}
           </span>
           {watched > 0 && (
-            <span className="progress recent-row__progress" aria-label={`${watched}% visto`}>
+            <span className="progress recent-row__progress" aria-label={`${watched} % visto`}>
               <span className="progress__fill" style={{ width: `${watched}%` }} />
             </span>
           )}

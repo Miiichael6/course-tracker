@@ -21,7 +21,7 @@ export default function WidgetContinue({ target, onContinue }: Props) {
     return (
       <div className="widget__continue">
         <span className="widget__lecture">
-          <span className="widget__eyebrow">Pirate Course Tracker</span>
+          <span className="widget__course">Pirate Course Tracker</span>
           <strong className="widget__title">Abre un curso para empezar</strong>
         </span>
         <button className="button button--small widget__button" onClick={onContinue}>
@@ -35,7 +35,7 @@ export default function WidgetContinue({ target, onContinue }: Props) {
   return (
     <div className="widget__continue">
       <span className="widget__lecture">
-        <span className="widget__eyebrow" title={target.courseTitle}>
+        <span className="widget__course" title={target.courseTitle}>
           {target.courseTitle}
         </span>
         <strong className="widget__title" title={target.entry.lecture.title}>

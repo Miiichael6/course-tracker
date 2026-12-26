@@ -18,8 +18,8 @@ export interface AccentColor {
 
 /**
  * Accent colors the user can choose. The bright ones carry dark text (`on`) and need a darker `ink`
- * to be read on a light page; the rest carry white text. The first one, yellow, is the default and
- * repeats tokens.css, which applies before this script runs.
+ * to be read on a light page; the rest carry white text and need a lighter `ink` on a dark one. The
+ * first one, yellow, is the default and repeats tokens.css, which applies before this script runs.
  */
 export const ACCENT_COLORS = [
   {
@@ -38,37 +38,37 @@ export const ACCENT_COLORS = [
     id: "blue",
     label: "Azul",
     light: { accent: "#2563eb", hover: "#1d4ed8", soft: "#e6eefe" },
-    dark: { accent: "#5b8def", hover: "#7aa3f3", soft: "#1e2a42" },
+    dark: { accent: "#5b8def", hover: "#7aa3f3", soft: "#1e2a42", ink: "#7aa3f3" },
   },
   {
     id: "violet",
     label: "Violeta",
     light: { accent: "#7c3aed", hover: "#6d28d9", soft: "#efe8fd" },
-    dark: { accent: "#8b5cf6", hover: "#9d78f7", soft: "#2a2142" },
+    dark: { accent: "#8b5cf6", hover: "#9d78f7", soft: "#2a2142", ink: "#a884fa" },
   },
   {
     id: "green",
     label: "Verde",
     light: { accent: "#15803d", hover: "#166534", soft: "#e3f4e9" },
-    dark: { accent: "#23864d", hover: "#2b9558", soft: "#1a3325" },
+    dark: { accent: "#23864d", hover: "#2b9558", soft: "#1a3325", ink: "#45b275" },
   },
   {
     id: "orange",
     label: "Naranja",
     light: { accent: "#c2410c", hover: "#9a3412", soft: "#fdede4" },
-    dark: { accent: "#c9581f", hover: "#d66a30", soft: "#3a261a" },
+    dark: { accent: "#c9581f", hover: "#d66a30", soft: "#3a261a", ink: "#e8834c" },
   },
   {
     id: "pink",
     label: "Rosa",
     light: { accent: "#be185d", hover: "#9d174d", soft: "#fce7f1" },
-    dark: { accent: "#d23f7c", hover: "#dc5a90", soft: "#3b1e2d" },
+    dark: { accent: "#d23f7c", hover: "#dc5a90", soft: "#3b1e2d", ink: "#e8709f" },
   },
   {
     id: "red",
     label: "Rojo",
     light: { accent: "#dc2626", hover: "#b91c1c", soft: "#fdeaea" },
-    dark: { accent: "#dd4b4b", hover: "#e36464", soft: "#3d2121" },
+    dark: { accent: "#dd4b4b", hover: "#e36464", soft: "#3d2121", ink: "#ef7b7b" },
   },
 ] as const satisfies readonly AccentColor[];
 

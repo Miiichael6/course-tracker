@@ -137,10 +137,10 @@ export default function SectionItem({
                     title={
                       isDone
                         ? "Completada · pulsa para desmarcarla"
-                        : `${Math.round(watched * 100)}% visto · pulsa para marcarla completada`
+                        : `${Math.round(watched * 100)} % visto · pulsa para marcarla completada`
                     }
                   >
-                    <ProgressRing circular value={watched} size={LECTURE_RING_SIZE} done={isDone} />
+                    <ProgressRing value={watched} size={LECTURE_RING_SIZE} done={isDone} />
                   </button>
                   <div className="lecture-row__main">
                     {lecture.kind === "video" && <LectureThumbnail src={thumbnails[lecture.id]} />}

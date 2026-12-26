@@ -4,6 +4,7 @@ import type { DailyGoal } from "../../utils/dailyGoal";
 import { formatLength } from "../../utils/format";
 import { dayLabel, monthStarts, studyHeatmap, weeklySummary, type HeatLevel } from "../../utils/heatmap";
 import type { DateKey } from "../../utils/localDate";
+import Icon from "../Icon";
 
 const SECONDS_PER_MINUTE = 60;
 const LEVELS: HeatLevel[] = [0, 1, 2, 3, 4];
@@ -26,7 +27,7 @@ interface Props {
 function changeLabel(changePercent: number | null): string | null {
   if (changePercent === null) return null;
   if (changePercent === 0) return "Igual que la semana pasada";
-  return `${changePercent > 0 ? "▲" : "▼"} ${Math.abs(changePercent)} % frente a la semana pasada`;
+  return `${Math.abs(changePercent)} % ${changePercent > 0 ? "más" : "menos"} que la semana pasada`;
 }
 
 /** The year of study as a grid of days, with this week's summary above it. */
@@ -57,6 +58,7 @@ export default function StudyHeatmap({ log, goal, today }: Props) {
           <p
             className={`study-map__change ${summary.changePercent !== null && summary.changePercent < 0 ? "is-down" : "is-up"}`}
           >
+            {!!summary.changePercent && <Icon name={summary.changePercent > 0 ? "arrowUp" : "arrowDown"} size={14} />}
             {change}
           </p>
         )}

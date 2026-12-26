@@ -31,7 +31,11 @@ pub struct Progress {
 #[serde(rename_all = "camelCase")]
 pub struct LibraryEntry {
     pub id: String,
+    /// Name taken from the folder, refreshed each time the course opens.
     pub title: String,
+    /// Name the user gave the course; it wins over the folder's.
+    #[serde(default)]
+    pub custom_title: Option<String>,
     pub root: String,
     pub total_lectures: usize,
     pub added_at: u64,
@@ -44,6 +48,13 @@ pub struct LibraryEntry {
     pub cover_image: Option<String>,
     #[serde(default)]
     pub favorite: bool,
+}
+
+impl LibraryEntry {
+    /// The name shown everywhere.
+    fn display_title(&self) -> String {
+        self.custom_title.clone().unwrap_or_else(|| self.title.clone())
+    }
 }
 
 #[derive(Serialize)]
@@ -144,6 +155,7 @@ impl Store {
             None => data.library.push(LibraryEntry {
                 id: course.id.clone(),
                 title: course.title.clone(),
+                custom_title: None,
                 root: course.root.clone(),
                 total_lectures: course.total_lectures,
                 added_at: ts,
@@ -163,7 +175,7 @@ impl Store {
             .library
             .iter()
             .map(|e| LibraryItem {
-                entry: e.clone(),
+                entry: LibraryEntry { title: e.display_title(), ..e.clone() },
                 completed: data.progress.get(&e.id).map(|p| p.completed.len()).unwrap_or(0),
                 exists: PathBuf::from(&e.root).is_dir(),
             })
@@ -192,6 +204,18 @@ impl Store {
 
     pub fn set_favorite(&self, id: &str, favorite: bool) -> Result<(), String> {
         self.update_entry(id, |e| e.favorite = favorite)
+    }
+
+    /// Names the course; None, a blank name or the folder's own name go back to the folder's.
+    pub fn set_title(&self, id: &str, title: Option<String>) -> Result<(), String> {
+        self.update_entry(id, |e| {
+            e.custom_title = title.map(|t| t.trim().to_string()).filter(|t| !t.is_empty() && *t != e.title);
+        })
+    }
+
+    /// The user's own name for a course, if it has one.
+    pub fn custom_title(&self, id: &str) -> Option<String> {
+        self.data.lock().unwrap().library.iter().find(|e| e.id == id)?.custom_title.clone()
     }
 
     fn update_entry(&self, id: &str, change: impl FnOnce(&mut LibraryEntry)) -> Result<(), String> {
@@ -230,7 +254,7 @@ impl Store {
                 };
                 Some(RecentItem {
                     lecture: r.clone(),
-                    course_title: course.title.clone(),
+                    course_title: course.display_title(),
                     root: course.root.clone(),
                     exists: PathBuf::from(&course.root).is_dir(),
                     position: lookup(|p| &p.positions),
@@ -332,6 +356,7 @@ mod tests {
         LibraryEntry {
             id: id.into(),
             title: "Curso".into(),
+            custom_title: None,
             root: "C:/no/existe".into(),
             total_lectures: 1,
             added_at: 0,
@@ -367,6 +392,36 @@ mod tests {
     fn favorite_of_an_unknown_course_is_an_error() {
         let (store, path) = store_with("known");
         assert!(store.set_favorite("missing", true).is_err());
+        let _ = fs::remove_file(path);
+    }
+
+    #[test]
+    fn a_renamed_course_keeps_its_name_when_opened_again() {
+        let (store, path) = store_with("rename");
+        store.set_title("rename", Some("  Seguridad  ".into())).unwrap();
+        let course = Course {
+            id: "rename".into(),
+            title: "Grabaciones".into(),
+            root: "C:/no/existe".into(),
+            sections: Vec::new(),
+            total_lectures: 1,
+        };
+        store.touch_course(&course, None).unwrap();
+        let reloaded = Store::load(path.clone());
+        assert_eq!(reloaded.library()[0].entry.title, "Seguridad");
+        assert_eq!(reloaded.custom_title("rename").as_deref(), Some("Seguridad"));
+        reloaded.set_title("rename", None).unwrap();
+        assert_eq!(reloaded.library()[0].entry.title, "Grabaciones");
+        let _ = fs::remove_file(path);
+    }
+
+    #[test]
+    fn a_blank_name_or_the_folders_own_is_not_a_custom_title() {
+        let (store, path) = store_with("blank");
+        for name in ["   ", "Curso"] {
+            store.set_title("blank", Some(name.into())).unwrap();
+            assert_eq!(store.custom_title("blank"), None);
+        }
         let _ = fs::remove_file(path);
     }
 
@@ -426,5 +481,6 @@ mod tests {
         let json = r#"{"id":"a","title":"T","root":"r","totalLectures":1,"addedAt":0,"lastOpened":0}"#;
         let entry: LibraryEntry = serde_json::from_str(json).unwrap();
         assert!(!entry.favorite);
+        assert_eq!(entry.display_title(), "T");
     }
 }

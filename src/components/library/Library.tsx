@@ -3,6 +3,7 @@ import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { api, TRAY_CONTINUE_EVENT } from "../../api";
 import { useContinueTarget, type ContinueTarget } from "../../hooks/useContinueTarget";
 import { useAppEvent } from "../../hooks/useAppEvent";
+import { useDarkScheme } from "../../hooks/useDarkScheme";
 import type { LibraryItem, OpenOptions, RecentItem } from "../../types";
 import type { AccentId } from "../../utils/accentPalette";
 import type { ShadowStyle } from "../../utils/shadowPattern";
@@ -110,6 +111,15 @@ export default function Library({
     }
   };
 
+  const renameCourse = async (item: LibraryItem, title: string | null) => {
+    try {
+      await api.setCourseTitle(item.id, title);
+      reload();
+    } catch (e) {
+      setLoadError(String(e));
+    }
+  };
+
   const toggleFavorite = async (item: LibraryItem) => {
     try {
       await api.setCourseFavorite(item.id, !item.favorite);
@@ -132,6 +142,8 @@ export default function Library({
   // The tray's "Continuar estudiando" does what the "Continuar" card does, when there is one.
   useAppEvent(TRAY_CONTINUE_EVENT, () => continueTarget && continueWith(continueTarget));
 
+  /** The logo contrasts with the bar: the white one on dark, the black one on light. */
+  const dark = useDarkScheme();
   const shownError = error ?? loadError;
   const shownCourses = items ? arrangeLibrary(items, favoritesOnly) : [];
   const favoriteCount = items ? countFavorites(items) : 0;
@@ -140,7 +152,7 @@ export default function Library({
     <div className="library">
       <header className="appbar" data-tauri-drag-region>
         <div className="appbar__brand" data-tauri-drag-region>
-          <img src="/icon.svg" alt="" width={28} height={28} />
+          <img src={dark ? "/icon-light.svg" : "/icon.svg"} alt="" width={28} height={28} />
           <span data-tauri-drag-region>Pirate Course Tracker</span>
         </div>
         <div className="appbar__actions">
@@ -202,6 +214,7 @@ export default function Library({
             target={continueTarget}
             onContinue={(target) => continueWith(target)}
             onShortSession={(target) => continueWith(target, { checkInMinutes: SHORT_SESSION_MINUTES })}
+            onOpenLecture={(target, lectureId) => onOpen(target.root, { lectureId, autoPlay: true })}
           />
         )}
 
@@ -262,6 +275,8 @@ export default function Library({
                 onPickCover={pickCover}
                 onResetCover={(i) => changeCover(i, null)}
                 onToggleFavorite={toggleFavorite}
+                onRename={renameCourse}
+                onReveal={(i) => api.revealInFolder(i.root).catch((e) => setLoadError(String(e)))}
               />
             ))}
           </section>

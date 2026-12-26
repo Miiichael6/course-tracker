@@ -1,5 +1,5 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useDismiss } from "../../hooks/useDismiss";
 import Icon, { type IconName } from "../Icon";
@@ -9,13 +9,25 @@ import SubjectDot from "./SubjectDot";
 const EDGE = 8;
 
 export interface MenuPoint {
-  /** Where the user right-clicked, in viewport coordinates. */
+  /** Where the menu opens, in viewport coordinates. */
   x: number;
   y: number;
+  /** Bottom edge to use when it doesn't fit below `y`, so the menu never covers the button that opened it. */
+  above?: number;
 }
 
 export type ContextMenuItem =
-  | { icon: IconName; label: string; onSelect?: () => void; disabled?: boolean; title?: string; /** Color slot of a subject, shown as a dot instead of the icon. */ dot?: number }
+  | {
+      icon: IconName;
+      label: string;
+      onSelect?: () => void;
+      disabled?: boolean;
+      title?: string;
+      /** Color slot of a subject, shown as a dot instead of the icon. */
+      dot?: number;
+      /** Turns red when pointed at: it removes something. */
+      danger?: boolean;
+    }
   | "separator";
 
 interface Props {
@@ -27,11 +39,39 @@ interface Props {
   onClose: () => void;
 }
 
-/** A right-click menu at the cursor; choosing an item closes it first. */
+/** A menu at the cursor or under a button; choosing an item closes it first. */
 export default function ContextMenu({ at, label, items, footer, onClose }: Props) {
   const menuRef = useRef<HTMLUListElement>(null);
   const [position, setPosition] = useState({ left: at.x, top: at.y });
   useDismiss(true, menuRef, onClose);
+
+  // Closing it gives the focus back to where it was, unless the user already moved it elsewhere.
+  useLayoutEffect(() => {
+    const menu = menuRef.current;
+    const previous = document.activeElement;
+    return () => {
+      if (menu?.contains(document.activeElement) && previous instanceof HTMLElement) {
+        previous.focus({ preventScroll: true });
+      }
+    };
+  }, []);
+
+  /** The arrows, Home and End move between the options, except while typing in the footer. */
+  const moveFocus = (event: KeyboardEvent<HTMLUListElement>) => {
+    if (!(event.target instanceof HTMLButtonElement)) return;
+    const options = [...event.currentTarget.querySelectorAll<HTMLButtonElement>("[role=menuitem]:not(:disabled)")];
+    const current = options.indexOf(event.target);
+    const last = options.length - 1;
+    const next = {
+      ArrowDown: current === last ? 0 : current + 1,
+      ArrowUp: current <= 0 ? last : current - 1,
+      Home: 0,
+      End: last,
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    options[next]?.focus();
+  };
 
   // Opens at the cursor, moved back inside the window when it would overflow.
   useLayoutEffect(() => {
@@ -39,9 +79,11 @@ export default function ContextMenu({ at, label, items, footer, onClose }: Props
     if (!menu) return;
     // Layout size: the opening animation scales the menu, and its bounding rect with it.
     const { offsetWidth: width, offsetHeight: height } = menu;
+    const lowestTop = window.innerHeight - height - EDGE;
+    const flips = at.above !== undefined && at.y > lowestTop && at.above - height >= EDGE;
     setPosition({
       left: Math.max(EDGE, Math.min(at.x, window.innerWidth - width - EDGE)),
-      top: Math.max(EDGE, Math.min(at.y, window.innerHeight - height - EDGE)),
+      top: flips ? at.above! - height : Math.max(EDGE, Math.min(at.y, lowestTop)),
     });
     menu.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus();
   }, [at]);
@@ -92,6 +134,7 @@ export default function ContextMenu({ at, label, items, footer, onClose }: Props
       role="menu"
       aria-label={label}
       style={position}
+      onKeyDown={moveFocus}
       onContextMenu={(event) => event.preventDefault()}
     >
       {items.map((item, index) =>
@@ -101,6 +144,7 @@ export default function ContextMenu({ at, label, items, footer, onClose }: Props
           <li key={`${index}-${item.label}`}>
             <button
               role="menuitem"
+              className={item.danger ? "is-danger" : undefined}
               disabled={item.disabled || !item.onSelect}
               title={item.title}
               onClick={() => {
