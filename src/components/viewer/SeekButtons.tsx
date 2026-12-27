@@ -1,5 +1,6 @@
 import { createPortal } from "react-dom";
 import { usePlayerSlot } from "../../hooks/usePlayerSlot";
+import { tn } from "../../i18n";
 import { LETTER_SECONDS } from "../../utils/shortcuts";
 
 /**
@@ -13,8 +14,8 @@ const SEEK_ICON_PATH =
   "M9 1a7.98 7.98 0 0 1 6.132 2.867l1.441-1.44a.25.25 0 0 1 .427.177V6.75a.25.25 0 0 1-.25.25h-4.146a.25.25 0 0 1-.177-.427L13.71 5.29A5.99 5.99 0 0 0 9 3a6 6 0 0 0-4.242 10.242l-1.415 1.415A8 8 0 0 1 9 1";
 
 const BUTTONS = [
-  { seconds: -LETTER_SECONDS, label: `Retroceder ${LETTER_SECONDS} segundos (J)` },
-  { seconds: LETTER_SECONDS, label: `Adelantar ${LETTER_SECONDS} segundos (L)` },
+  { seconds: -LETTER_SECONDS, label: () => tn("Retroceder {n} segundos (J)", LETTER_SECONDS) },
+  { seconds: LETTER_SECONDS, label: () => tn("Adelantar {n} segundos (L)", LETTER_SECONDS) },
 ];
 
 interface Props {
@@ -44,8 +45,8 @@ export default function SeekButtons({ stage, onSeek }: Props) {
         key={seconds}
         type="button"
         className="media-button media-seek-button"
-        aria-label={label}
-        title={label}
+        aria-label={label()}
+        title={label()}
         onClick={() => onSeek(seconds)}
       >
         <span className="media-seek-button-content">

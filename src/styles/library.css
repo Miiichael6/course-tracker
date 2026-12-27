@@ -1,11 +1,14 @@
+/* The bar stays put and only the content below it scrolls, so the scrollbar starts under the window buttons. */
 .library {
-  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 
 .appbar {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 10;
+  flex: none;
   display: flex;
   align-items: center;
   gap: 16px;
@@ -54,7 +57,7 @@
   align-items: center;
   gap: 6px;
   height: 28px;
-  padding: 0 10px 0 3px;
+  padding: 0 10px 0 8px;
   border: 1px solid var(--edge);
   border-radius: var(--radius);
   background: transparent;
@@ -84,10 +87,6 @@
 
 .daily-goal__streak.is-active {
   color: var(--text);
-}
-
-.daily-goal__hint {
-  color: var(--muted);
 }
 
 .daily-goal__panel {
@@ -352,6 +351,11 @@
   overflow-y: auto;
 }
 
+.accent-picker__menu--languages {
+  width: 200px;
+  padding-bottom: 0;
+}
+
 .accent-picker__colors {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -481,10 +485,14 @@
   }
 }
 
+/* As wide as the window to keep its scrollbar at the edge; the side padding centers the content. */
 .library__main {
-  max-width: 1340px;
-  margin: 0 auto;
-  padding: 32px;
+  --content-width: 1276px;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  padding: 32px max(32px, calc((100% - var(--content-width)) / 2));
 }
 
 .library__title {
@@ -762,6 +770,23 @@
 
 .favorite-toggle.is-active svg {
   fill: currentColor;
+}
+
+.favorite-toggle__sparks {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  pointer-events: none;
+}
+
+.favorite-toggle__sparks span {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  margin: -2px;
+  border-radius: 50%;
+  background: var(--favorite);
+  opacity: 0;
 }
 
 /* Favorites filter */
@@ -1402,4 +1427,112 @@
 
 .study-map__legend-note {
   margin-left: 12px;
+}
+
+/* Guided tour (utils/tour.ts), over driver.js's own styles */
+
+.driver-popover.tour {
+  box-sizing: border-box;
+  width: 340px;
+  max-width: calc(100vw - 32px);
+  padding: 16px 18px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font);
+  box-shadow: none;
+}
+
+.tour .driver-popover-arrow {
+  display: none;
+}
+
+.tour .driver-popover-progress-text {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--accent-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tour .driver-popover-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.tour .driver-popover-description {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.tour .driver-popover-footer {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tour .driver-popover-navigation-btns {
+  gap: 6px;
+}
+
+.tour :is(.driver-popover-close-btn, .driver-popover-footer-btn) {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.tour :is(.driver-popover-close-btn, .driver-popover-footer-btn)[hidden] {
+  display: none;
+}
+
+.tour .driver-popover-prev-btn:hover {
+  background: var(--surface-alt);
+}
+
+.tour .driver-popover-next-btn {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.tour .driver-popover-next-btn:hover {
+  background: var(--accent-hover);
+}
+
+.tour .driver-popover-close-btn {
+  padding-inline: 0;
+  border-color: transparent;
+  background: none;
+  color: var(--muted);
+}
+
+.tour .driver-popover-close-btn:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+.tour :is(.driver-popover-close-btn, .driver-popover-footer-btn):focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+
+/* The star only shows with the pointer on its card, which the tour doesn't ask for. */
+.favorite-toggle.driver-active-element {
+  opacity: 1;
+}
+
+/* Clicks go through the shade: driver.js already turns off the page under it, except the window's own
+   controls (`allowedElements`), which would otherwise be covered. */
+.driver-active .driver-overlay path {
+  pointer-events: none !important;
 }

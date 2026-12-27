@@ -15,6 +15,7 @@ import { useSubjectFilter } from "../../hooks/useSubjectFilter";
 import { useSubjects } from "../../hooks/useSubjects";
 import { useThumbnails } from "../../hooks/useThumbnails";
 import { useWatchHistory } from "../../hooks/useWatchHistory";
+import { t } from "../../i18n";
 import type { Course, Lecture, OpenOptions, Resource } from "../../types";
 import { flattenLectures, initialLectureId, isMediaLecture } from "../../utils/course";
 import { previewKind, type PreviewKind } from "../../utils/fileKinds";
@@ -228,7 +229,7 @@ export default function CoursePlayer({ course, options, onBack }: Props) {
                 note={
                   current.lecture.kind === "video"
                     ? {
-                        title: `Clase ${current.lecture.index}. ${current.lecture.title}`,
+                        title: t("Clase {n}. {title}", { n: current.lecture.index, title: current.lecture.title }),
                         text: progress.notes[current.lecture.id] ?? "",
                         onChange: (text) => setNote(current.lecture.id, text),
                       }
@@ -357,6 +358,6 @@ export default function CoursePlayer({ course, options, onBack }: Props) {
 }
 
 function emptyMessage(loaded: boolean, failed: boolean): string {
-  if (loaded) return "Este curso no tiene clases.";
-  return failed ? "No se pudo cargar el progreso del curso." : "Cargando el curso…";
+  if (loaded) return t("Este curso no tiene clases.");
+  return failed ? t("No se pudo cargar el progreso del curso.") : t("Cargando el curso…");
 }

@@ -667,8 +667,8 @@
 }
 
 .menu-switch-item:is(:hover, :focus-visible) {
-  background-color: var(--media-accent-color);
-  color: var(--media-accent-text-color);
+  background-color: var(--media-accent);
+  color: var(--media-accent-foreground);
 }
 
 .menu-switch-item:is(:hover, :focus-visible) .media-menu-trigger-item-icon,
@@ -706,14 +706,37 @@
   translate: 12px 0;
 }
 
-/* Over the accent-coloured hover the "on" track would vanish, so it takes the text's color there. */
-.menu-switch-item[aria-checked="true"]:is(:hover, :focus-visible) .menu-switch {
+/* Over the audio player's accent-coloured hover the "on" track would vanish, so it takes the text's color there. */
+.media-stage--audio .menu-switch-item[aria-checked="true"]:is(:hover, :focus-visible) .menu-switch {
   background: color-mix(in srgb, var(--media-accent-text-color) 35%, transparent);
 }
 
 /* Theater mode means nothing in fullscreen. */
 .media-skin:fullscreen .theater-slot {
   display: none;
+}
+
+/* Hour the lecture ends, portaled after the time left (EndTime); it goes first when the bar is short. */
+.end-time-slot:empty {
+  display: none;
+}
+
+.end-time {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0.8;
+}
+
+@container media-time (width < 22rem) {
+  .end-time-slot {
+    display: none;
+  }
+}
+
+@container audio-time-controls (width < 22rem) {
+  .end-time-slot {
+    display: none;
+  }
 }
 
 /* Note marks portaled into the Video.js seek bar (NoteMarkers): ticks with what was written. */
@@ -837,9 +860,38 @@
   border-radius: var(--radius);
 }
 
+/* No glass over the video: the controls sit on a dark fade at the bottom, and menus and tooltips are
+   solid, so both read the same over a white slide and over dark code. The accent is left for progress
+   and switches; what is pointed at or open turns a soft grey. */
 .media-skin--video {
+  --media-popover: #141414;
+  --media-popover-foreground: #fff;
+  --media-surface-border: rgb(255 255 255 / 0.12);
+  --media-backdrop-filter-surface: none;
+  --media-accent: rgb(255 255 255 / 0.14);
+  --media-accent-foreground: #fff;
+  --media-controls-gradient: linear-gradient(
+    to top,
+    rgb(0 0 0 / 0.88),
+    rgb(0 0 0 / 0.74) 56px,
+    rgb(0 0 0 / 0.36) 104px,
+    rgb(0 0 0 / 0.1) 148px,
+    transparent 180px
+  );
   container-type: inline-size;
   height: 100%;
+}
+
+/* Below this width Video.js splits the bar into two floating groups, which keep their solid background. */
+@container media-root (width >= 32rem) {
+  .media-skin--video .video-controls-content {
+    background: none;
+    box-shadow: none;
+  }
+
+  .media-skin--video .video-controls-content::after {
+    content: none;
+  }
 }
 
 /* Video.js scales its controls up to 1.75× in fullscreen on wide screens, which makes the bar huge;
@@ -1470,8 +1522,6 @@
   align-items: flex-start;
   gap: 4px;
   padding-left: 16px;
-  /* Scrolling to the current lecture keeps it clear of the pinned section header. */
-  scroll-margin-top: 96px;
 }
 
 .lecture-row:hover {

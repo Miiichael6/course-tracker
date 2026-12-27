@@ -5,6 +5,7 @@ import { useContinueTarget } from "../../hooks/useContinueTarget";
 import { useSharedAccent } from "../../hooks/useSharedAccent";
 import { useWidgetData } from "../../hooks/useWidgetData";
 import { useWidgetPosition } from "../../hooks/useWidgetPosition";
+import { t } from "../../i18n";
 import Icon from "../Icon";
 import WidgetContinue from "./WidgetContinue";
 import WidgetGoal from "./WidgetGoal";
@@ -31,8 +32,8 @@ export default function DesktopWidget() {
   const target = useContinueTarget(latest, version);
 
   return (
-    <main className="widget" onPointerDown={startDrag} aria-label="Widget de estudio">
-      <button className="icon-button widget__close" onClick={hideWidget} title="Ocultar widget">
+    <main className="widget" onPointerDown={startDrag} aria-label={t("Widget de estudio")}>
+      <button className="icon-button widget__close" onClick={hideWidget} title={t("Ocultar widget")}>
         <Icon name="close" size={14} />
       </button>
       {summary && <WidgetGoal summary={summary} />}

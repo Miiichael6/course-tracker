@@ -1,3 +1,4 @@
+import { t } from "../../i18n";
 import type { Lecture } from "../../types";
 import type { Exercise } from "./exercises";
 import { isRecord, parseExercise } from "./parseExercise";
@@ -31,20 +32,28 @@ function endOfObject(source: string, start: number): number {
 function readEntries(reply: string): unknown[] {
   const starts = [...reply.matchAll(REPLY_START)].map((match) => match.index);
   if (starts.length === 0) {
-    throw new Error("No encontré el JSON de los quizzes. Copia la respuesta completa de Claude, con el bloque de código del final.");
+    throw new Error(
+      t("No encontré el JSON de los quizzes. Copia la respuesta completa de Claude, con el bloque de código del final."),
+    );
   }
   return starts.flatMap((start) => {
     const end = endOfObject(reply, start);
     if (end === -1) {
-      throw new Error("El JSON está cortado. Copia la respuesta completa; si Claude se detuvo a la mitad, vuelve a pedirlo con menos videos.");
+      throw new Error(
+        t("El JSON está cortado. Copia la respuesta completa; si Claude se detuvo a la mitad, vuelve a pedirlo con menos videos."),
+      );
     }
     let parsed: { quizzes: unknown };
     try {
       parsed = JSON.parse(reply.slice(start, end));
     } catch (e) {
-      throw new Error(`El JSON tiene un error de formato. Pídele a Claude que lo corrija y pégalo otra vez. (${(e as Error).message})`);
+      throw new Error(
+        t("El JSON tiene un error de formato. Pídele a Claude que lo corrija y pégalo otra vez. ({error})", {
+          error: (e as Error).message,
+        }),
+      );
     }
-    if (!Array.isArray(parsed.quizzes)) throw new Error('"quizzes" debería ser una lista.');
+    if (!Array.isArray(parsed.quizzes)) throw new Error(t('"{field}" debería ser una lista.', { field: "quizzes" }));
     return parsed.quizzes;
   });
 }
@@ -54,7 +63,13 @@ function parseQuestions(questions: unknown[], lecture: Lecture, problems: string
     try {
       return [parseExercise(question, `${lecture.id}#${index + 1}`)];
     } catch (e) {
-      problems.push(`${lecture.title}: se descartó la pregunta ${index + 1} (${(e as Error).message}).`);
+      problems.push(
+        t("{title}: se descartó la pregunta {n} ({error}).", {
+          title: lecture.title,
+          n: index + 1,
+          error: (e as Error).message,
+        }),
+      );
       return [];
     }
   });
@@ -62,11 +77,11 @@ function parseQuestions(questions: unknown[], lecture: Lecture, problems: string
 
 function parseQuiz(entry: Record<string, unknown>, lecture: Lecture, problems: string[]): LectureQuiz | null {
   if (typeof entry.noQuiz === "string") {
-    return { status: "none", reason: entry.noQuiz.trim() || "No hay nada que practicar" };
+    return { status: "none", reason: entry.noQuiz.trim() || t("No hay nada que practicar") };
   }
   const exercises = Array.isArray(entry.questions) ? parseQuestions(entry.questions, lecture, problems) : [];
   if (exercises.length > 0) return { status: "ready", exercises };
-  problems.push(`${lecture.title}: no quedó ninguna pregunta para usar.`);
+  problems.push(t("{title}: no quedó ninguna pregunta para usar.", { title: lecture.title }));
   return null;
 }
 
@@ -83,7 +98,7 @@ export function parseQuizReply(reply: string, lectures: Lecture[], expected: Lec
     const id = isRecord(entry) && typeof entry.video === "string" ? entry.video : "";
     const lecture = byId.get(id.trim().normalize());
     if (!isRecord(entry) || !lecture) {
-      problems.push(`"${id || "sin id"}" no es un video de este curso.`);
+      problems.push(t('"{id}" no es un video de este curso.', { id: id || t("sin id") }));
       continue;
     }
     mentioned.add(lecture.id);
@@ -91,7 +106,7 @@ export function parseQuizReply(reply: string, lectures: Lecture[], expected: Lec
     if (quiz) quizzes[lecture.id] = quiz;
   }
   for (const lecture of expected) {
-    if (!mentioned.has(lecture.id)) problems.push(`${lecture.title}: Claude no lo incluyó en la respuesta.`);
+    if (!mentioned.has(lecture.id)) problems.push(t("{title}: Claude no lo incluyó en la respuesta.", { title: lecture.title }));
   }
   return { quizzes, problems };
 }

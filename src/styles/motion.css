@@ -132,6 +132,21 @@
   }
 }
 
+/* Short trip: the card clips whatever goes past its corner. */
+@keyframes favorite-spark {
+  0% {
+    opacity: 1;
+    transform: rotate(calc(var(--piece) / var(--pieces) * 360deg)) translateY(-6px);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(calc(var(--piece) / var(--pieces) * 360deg)) translateY(-23px) scale(0.4);
+  }
+}
+
 /* Screens */
 
 .library__main,
@@ -178,6 +193,25 @@
 .recent-row .progress__fill {
   animation: bar-fill var(--duration-slow) var(--ease-out) backwards;
   animation-delay: calc(min(var(--stagger, 0), var(--stagger-max)) * var(--stagger-step) + var(--duration-base));
+}
+
+/* A card that changed place glides there (useFlip) without playing its entrance again. */
+.course-card.is-settled,
+.course-card.is-settled :is(.course-card__image, .progress__fill) {
+  animation: none;
+}
+
+/* The new favorite travels over the cards it passes; !important wins over the z-index of the glide. */
+.course-card.is-just-marked {
+  z-index: 2 !important;
+}
+
+.favorite-toggle.is-celebrating > svg {
+  animation: icon-cheer 600ms var(--ease-spring);
+}
+
+.favorite-toggle__sparks span {
+  animation: favorite-spark 600ms var(--ease-out);
 }
 
 /* Viewer: a new lecture fades in instead of cutting */
@@ -426,14 +460,6 @@
 
 .daily-goal__toggle.is-met {
   animation: goal-glow var(--duration-slow) var(--ease-out) 2;
-}
-
-.daily-goal__toggle .progress-ring {
-  transition: transform var(--duration-base) var(--ease-spring);
-}
-
-.daily-goal__toggle:hover .progress-ring {
-  transform: rotate(-12deg) scale(1.06);
 }
 
 /* Review dialogs grow from medium to the whole window, and back */

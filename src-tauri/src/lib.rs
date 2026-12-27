@@ -2,6 +2,7 @@ mod background;
 mod cover;
 mod daily_goal;
 mod history;
+mod i18n;
 mod json_file;
 mod quizzes;
 mod reminder;
@@ -26,6 +27,15 @@ use tauri::{AppHandle, Manager, State, WebviewWindow, WebviewWindowBuilder};
 use tauri_plugin_opener::OpenerExt;
 
 const MAX_TEXT_BYTES: u64 = 5 * 1024 * 1024;
+
+/// The page tells its language on start; it is kept for the next launches, whose tray and reminder
+/// come before any page.
+#[tauri::command]
+fn set_language(app: AppHandle, store: State<Store>, language: String) -> Result<(), String> {
+    i18n::set_language(&language)?;
+    tray::translate(&app);
+    store.set_language(language)
+}
 
 #[tauri::command]
 fn open_course(app: AppHandle, store: State<Store>, path: String) -> Result<Course, String> {
@@ -180,7 +190,7 @@ fn get_study_log(store: State<Store>) -> Vec<StudyDay> {
 fn read_text_file(path: String) -> Result<String, String> {
     let size = fs::metadata(&path).map_err(|e| e.to_string())?.len();
     if size > MAX_TEXT_BYTES {
-        return Err("El archivo es demasiado grande para previsualizarlo".into());
+        return Err(i18n::t("El archivo es demasiado grande para previsualizarlo", &[]));
     }
     let bytes = fs::read(&path).map_err(|e| e.to_string())?;
     let text = String::from_utf8_lossy(&bytes);
@@ -277,7 +287,12 @@ pub fn run() {
         })
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
-            app.manage(Store::load(dir.join("data.json")));
+            let store = Store::load(dir.join("data.json"));
+            if let Some(language) = store.language() {
+                // Best effort: a language no longer available leaves the texts in Spanish.
+                let _ = i18n::set_language(&language);
+            }
+            app.manage(store);
             tray::create(app)?;
             reminder_service::start(app.handle().clone());
             widget::restore(app.handle())?;
@@ -291,6 +306,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            set_language,
             open_course,
             scan_course,
             get_library,

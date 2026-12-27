@@ -1,5 +1,6 @@
 import { createPortal } from "react-dom";
 import { usePlayerSlot } from "../../hooks/usePlayerSlot";
+import { t } from "../../i18n";
 import { SHORTCUT_HINTS } from "../../utils/shortcuts";
 import Icon from "../Icon";
 
@@ -26,7 +27,7 @@ export default function TheaterButton({ stage, active, onToggle }: Props) {
 
   if (!slot) return null;
 
-  const label = `${active ? "Salir del" : "Activar el"} modo cine (${SHORTCUT_HINTS.toggleTheater})`;
+  const label = `${active ? t("Salir del modo cine") : t("Activar el modo cine")} (${SHORTCUT_HINTS.toggleTheater()})`;
   return createPortal(
     <button
       type="button"

@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from "react";
 import { useExerciseRun } from "../../hooks/useExerciseRun";
+import { t } from "../../i18n";
 import type { Lecture } from "../../types";
 import { isPerfect, type Outcome } from "../../utils/review/grading";
 import { quizState, type CourseQuizzes } from "../../utils/review/quiz";
@@ -59,13 +60,13 @@ export default function QuizPlayerDialog({ lectures, quizzes, onResult, onClearR
 
   return (
     <ReviewDialog
-      title={isSession ? "Sesión de quiz" : `Quiz: ${lectures[0].title}`}
-      status={`${solved} de ${exercises.length} resueltas`}
+      title={isSession ? t("Sesión de quiz") : t("Quiz: {title}", { title: lectures[0].title })}
+      status={t("{solved} de {total} resueltas", { solved, total: exercises.length })}
       actions={<SoundToggle />}
       onClose={onClose}
     >
       <ExerciseList
-        label="Preguntas"
+        label={t("Preguntas")}
         groups={played.map((quiz) => ({ title: isSession ? quiz.lecture.title : undefined, exercises: quiz.exercises }))}
         currentId={exercise?.id ?? null}
         results={results}
@@ -79,7 +80,7 @@ export default function QuizPlayerDialog({ lectures, quizzes, onResult, onClearR
           onResult={saveResult}
           onRetry={retry}
           onNext={() => setCurrent(current + 1)}
-          nextLabel={current === exercises.length - 1 ? "Ver resultado" : undefined}
+          nextLabel={current === exercises.length - 1 ? t("Ver resultado") : undefined}
         />
       ) : (
         <QuizSummary played={played} skipped={skipped} results={results} onRestart={startOver} />

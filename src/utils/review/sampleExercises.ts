@@ -4,7 +4,6 @@ import type { Exercise } from "./exercises";
 export const SAMPLE_EXERCISES: Exercise[] = [
   {
     id: "choice",
-    name: "Elegir la correcta",
     kind: "choice",
     prompt: "¿Qué busca un SVM al separar dos clases?",
     options: [
@@ -18,7 +17,6 @@ export const SAMPLE_EXERCISES: Exercise[] = [
   },
   {
     id: "choice-many",
-    name: "Elegir varias",
     kind: "choice",
     prompt: "¿Qué afirmaciones sobre SVM son verdaderas?",
     options: [
@@ -33,7 +31,6 @@ export const SAMPLE_EXERCISES: Exercise[] = [
   },
   {
     id: "output",
-    name: "Predecir la salida",
     kind: "choice",
     prompt: "¿Qué imprime este código?",
     code: {
@@ -46,7 +43,6 @@ export const SAMPLE_EXERCISES: Exercise[] = [
   },
   {
     id: "word-bank",
-    name: "Arrastrar la palabra",
     kind: "word-bank",
     prompt: "Completa el texto con las palabras del banco.",
     segments: [
@@ -61,7 +57,6 @@ export const SAMPLE_EXERCISES: Exercise[] = [
   },
   {
     id: "typed",
-    name: "Escribir la palabra",
     kind: "typed",
     prompt: "Escribe de memoria las palabras que faltan.",
     segments: ["Los puntos más cercanos a la frontera se llaman vectores de ", ". Para separar datos que no son lineales se usa un ", "."],
@@ -70,7 +65,6 @@ export const SAMPLE_EXERCISES: Exercise[] = [
   },
   {
     id: "match",
-    name: "Emparejar",
     kind: "match",
     prompt: "Une cada concepto con su definición.",
     pairs: [
@@ -83,7 +77,6 @@ export const SAMPLE_EXERCISES: Exercise[] = [
   },
   {
     id: "order",
-    name: "Ordenar los pasos",
     kind: "order",
     prompt: "Ordena los pasos para entrenar un SVM.",
     items: [
@@ -97,7 +90,6 @@ export const SAMPLE_EXERCISES: Exercise[] = [
   },
   {
     id: "order-code",
-    name: "Ordenar el código",
     kind: "order",
     prompt: "Ordena las líneas para que el programa funcione.",
     language: "python",
@@ -112,7 +104,6 @@ export const SAMPLE_EXERCISES: Exercise[] = [
   },
   {
     id: "categorize",
-    name: "Clasificar en grupos",
     kind: "categorize",
     prompt: "¿Cada problema es de clasificación o de regresión?",
     groups: [
@@ -123,7 +114,6 @@ export const SAMPLE_EXERCISES: Exercise[] = [
   },
   {
     id: "find-bug",
-    name: "Encontrar el error",
     kind: "find-bug",
     prompt: "Este código se ejecuta, pero prepara mal los datos. Elige la línea del error.",
     code: {
@@ -137,7 +127,6 @@ export const SAMPLE_EXERCISES: Exercise[] = [
   },
   {
     id: "flashcards",
-    name: "Tarjetas de memoria",
     kind: "flashcards",
     prompt: "Intenta recordar la respuesta antes de voltear cada tarjeta.",
     cards: [
@@ -149,7 +138,6 @@ export const SAMPLE_EXERCISES: Exercise[] = [
   },
   {
     id: "explain",
-    name: "Explicar con tus palabras",
     kind: "explain",
     prompt: "¿Para qué sirve un kernel en un SVM? Explícalo como si se lo contaras a un amigo.",
     modelAnswer:

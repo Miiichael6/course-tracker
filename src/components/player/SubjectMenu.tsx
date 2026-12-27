@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { t, tn } from "../../i18n";
 import type { Lecture } from "../../types";
 import type { CourseSubjects, SubjectOverrides } from "../../utils/subjects";
 import ContextMenu, { type ContextMenuItem, type MenuPoint } from "./ContextMenu";
@@ -34,9 +35,9 @@ export default function SubjectMenu({ target, subjects, overrides, onSetSubject,
       }),
     ),
     ...(subjects.list.length > 0 ? ["separator" as const] : []),
-    { icon: "close", label: "Sin materia", onSelect: ids.some((id) => subjects.byLecture.has(id)) ? () => set("") : undefined },
+    { icon: "close", label: t("Sin materia"), onSelect: ids.some((id) => subjects.byLecture.has(id)) ? () => set("") : undefined },
     ...(ids.some((id) => id in overrides)
-      ? [{ icon: "search", label: "Usar la materia detectada", onSelect: () => set(null) } as const]
+      ? [{ icon: "search", label: t("Usar la materia detectada"), onSelect: () => set(null) } as const]
       : []),
   ];
 
@@ -51,14 +52,14 @@ export default function SubjectMenu({ target, subjects, overrides, onSetSubject,
       }}
     >
       <input
-        aria-label="Nueva materia"
-        placeholder="Nueva materia…"
+        aria-label={t("Nueva materia")}
+        placeholder={t("Nueva materia…")}
         value={draft}
         onChange={(event) => setDraft(event.target.value)}
       />
     </form>
   );
 
-  const label = target.lectures.length === 1 ? target.lectures[0].title : `${target.lectures.length} clases`;
-  return <ContextMenu at={target} label={`Materia de ${label}`} items={items} footer={form} onClose={onClose} />;
+  const label = target.lectures.length === 1 ? target.lectures[0].title : tn("{n} clases", target.lectures.length);
+  return <ContextMenu at={target} label={t("Materia de {title}", { title: label })} items={items} footer={form} onClose={onClose} />;
 }

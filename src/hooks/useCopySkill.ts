@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import { api } from "../api";
+import { t } from "../i18n";
 import type { Lecture } from "../types";
 import { transcriptPath } from "../utils/review/quiz";
 import { buildQuizPrompt, countWords } from "../utils/review/quizPrompt";
@@ -39,7 +40,7 @@ export function useCopySkill(durations: Record<string, number>) {
       );
       const usable = read.filter(({ transcript }) => transcript !== "");
       if (usable.length === 0) {
-        setState({ status: "failed", message: "Las transcripciones elegidas están vacías o no se pueden leer." });
+        setState({ status: "failed", message: t("Las transcripciones elegidas están vacías o no se pueden leer.") });
         return;
       }
       const prompt = buildQuizPrompt(
@@ -54,7 +55,7 @@ export function useCopySkill(durations: Record<string, number>) {
           words: countWords(prompt),
         });
       } catch {
-        setState({ status: "failed", message: "No se pudo copiar al portapapeles. Vuelve a intentarlo." });
+        setState({ status: "failed", message: t("No se pudo copiar al portapapeles. Vuelve a intentarlo.") });
       }
     },
     [durations],

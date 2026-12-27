@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { t } from "../../i18n";
 
 const MAX_LENGTH = 120;
 
@@ -26,7 +27,7 @@ export default function CourseTitleInput({ title, onSave, onClose }: Props) {
     <textarea
       rows={1}
       className="course-card__title-input"
-      aria-label="Nombre del curso"
+      aria-label={t("Nombre del curso")}
       autoFocus
       maxLength={MAX_LENGTH}
       value={draft}

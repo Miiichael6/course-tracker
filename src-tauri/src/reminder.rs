@@ -3,12 +3,12 @@
 use chrono::{NaiveDateTime, NaiveTime};
 use serde::{Deserialize, Serialize};
 
+use crate::i18n;
 use crate::daily_goal::{current_streak, date_key, day_progress, DailyGoal, GoalUnit};
 use crate::study_log::StudyDay;
 
 const TIME_FORMAT: &str = "%H:%M";
 const DEFAULT_TIME: &str = "19:00";
-const TITLE: &str = "Hora de estudiar";
 
 /// What the user chose about the reminder and the window living in the tray.
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
@@ -63,27 +63,22 @@ pub fn due_reminder(now: NaiveDateTime, inputs: &ReminderInputs) -> Option<Remin
         return None;
     }
     let streak = current_streak(inputs.log, goal, today);
-    Some(ReminderMessage { title: TITLE.into(), body: reminder_body(streak, progress.remaining(), goal.unit) })
-}
-
-/// "1 clase", "3 clases", "20 min".
-fn amount_text(amount: u32, unit: GoalUnit) -> String {
-    match unit {
-        GoalUnit::Lectures if amount == 1 => "1 clase".into(),
-        GoalUnit::Lectures => format!("{amount} clases"),
-        GoalUnit::Minutes => format!("{amount} min"),
-    }
+    Some(ReminderMessage { title: i18n::t("Hora de estudiar", &[]), body: reminder_body(streak, progress.remaining(), goal.unit) })
 }
 
 /// "Llevas 6 días seguidos 🔥, te falta 1 clase hoy", or without a streak, "Hoy te faltan 3 clases para tu meta".
 fn reminder_body(streak: u32, remaining: u32, unit: GoalUnit) -> String {
-    let lacks = if remaining == 1 && unit == GoalUnit::Lectures { "falta" } else { "faltan" };
-    let amount = amount_text(remaining, unit);
-    match streak {
-        0 => format!("Hoy te {lacks} {amount} para tu meta"),
-        1 => format!("Llevas 1 día de racha 🔥, te {lacks} {amount} hoy"),
-        days => format!("Llevas {days} días seguidos 🔥, te {lacks} {amount} hoy"),
+    if streak == 0 {
+        return match unit {
+            GoalUnit::Lectures => i18n::tn("Hoy te faltan {n} clases para tu meta", remaining),
+            GoalUnit::Minutes => i18n::tn("Hoy te faltan {n} min para tu meta", remaining),
+        };
     }
+    let lacks = match unit {
+        GoalUnit::Lectures => i18n::tn("te faltan {n} clases hoy", remaining),
+        GoalUnit::Minutes => i18n::tn("te faltan {n} min hoy", remaining),
+    };
+    format!("{}, {lacks}", i18n::tn("Llevas {n} días seguidos 🔥", streak))
 }
 
 #[cfg(test)]

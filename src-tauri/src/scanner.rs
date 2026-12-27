@@ -4,6 +4,8 @@ use std::fs;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
+use crate::i18n;
+
 #[derive(Serialize, Clone, Copy, PartialEq)]
 #[serde(rename_all = "lowercase")]
 pub enum LectureKind {
@@ -101,7 +103,7 @@ pub fn course_id(root: &Path) -> String {
 
 pub fn scan(root: &Path) -> Result<Course, String> {
     if !root.is_dir() {
-        return Err(format!("No es una carpeta: {}", root.display()));
+        return Err(i18n::t("No es una carpeta: {path}", &[("path", &root.to_string_lossy())]));
     }
 
     // Skip wrapper folders like "Curso/Curso/<secciones>".
@@ -120,7 +122,7 @@ pub fn scan(root: &Path) -> Result<Course, String> {
     let mut sections = Vec::new();
     let mut counter = 0usize;
 
-    if let Some(section) = build_section("General".into(), "__root__".into(), root_files, root, &mut counter) {
+    if let Some(section) = build_section(i18n::t("General", &[]), "__root__".into(), root_files, root, &mut counter) {
         sections.push(section);
     }
     for dir in dirs {
@@ -201,7 +203,7 @@ fn build_section(
             let rest = stem(&sub).to_lowercase()[stem(p).to_lowercase().len()..]
                 .trim_matches(|c: char| !c.is_alphanumeric())
                 .to_string();
-            let label = if rest.is_empty() { "Subtítulos".to_string() } else { rest };
+            let label = if rest.is_empty() { i18n::t("Subtítulos", &[]) } else { rest };
             lecture.subtitles.push(Subtitle { label, path: sub.to_string_lossy().into_owned() });
         }
     }
@@ -304,7 +306,9 @@ fn to_resource(path: &Path) -> Resource {
 fn list_dir(dir: &Path) -> Result<(Vec<PathBuf>, Vec<PathBuf>), String> {
     let mut dirs = Vec::new();
     let mut files = Vec::new();
-    let entries = fs::read_dir(dir).map_err(|e| format!("No se pudo leer {}: {e}", dir.display()))?;
+    let entries = fs::read_dir(dir).map_err(|e| {
+        i18n::t("No se pudo leer {path}: {error}", &[("path", &dir.to_string_lossy()), ("error", &e.to_string())])
+    })?;
     for entry in entries.flatten() {
         let path = entry.path();
         if file_name(&path).starts_with('.') {

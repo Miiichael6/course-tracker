@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { createPortal } from "react-dom";
 import { useDismiss } from "../../hooks/useDismiss";
+import { t } from "../../i18n";
 import type { StudyDay } from "../../types";
 import type { DailyGoal } from "../../utils/dailyGoal";
 import type { DateKey } from "../../utils/localDate";
@@ -25,8 +26,8 @@ export default function StudyMapDialog({ log, goal, today, onClose }: Props) {
     <div className="modal-backdrop">
       <div className="study-map-dialog" role="dialog" aria-modal="true" aria-labelledby="study-map-title" ref={boxRef}>
         <header className="study-map-dialog__header">
-          <h2 id="study-map-title">Mapa de estudio</h2>
-          <button className="icon-button" onClick={onClose} title="Cerrar" autoFocus>
+          <h2 id="study-map-title">{t("Mapa de estudio")}</h2>
+          <button className="icon-button" onClick={onClose} title={t("Cerrar")} autoFocus>
             <Icon name="close" size={18} />
           </button>
         </header>

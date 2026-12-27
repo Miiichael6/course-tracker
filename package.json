@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
+    "i18n": "node scripts/i18n.mjs",
     "test": "node --test \"src/**/*.test.ts\"",
     "tauri": "tauri",
     "build:app": "tauri build && node scripts/copy-to-app.mjs"
@@ -17,6 +18,7 @@
     "@tauri-apps/plugin-dialog": "^2.8.3",
     "@tauri-apps/plugin-opener": "^2",
     "@videojs/react": "10.2.0",
+    "driver.js": "^1.14.0",
     "highlight.js": "^11.12.0",
     "marked": "^14.1.4",
     "react": "^19.1.0",

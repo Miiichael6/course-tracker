@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { playSound } from "../../../audio/gameSounds";
+import { t } from "../../../i18n";
 import type { ChoiceExercise } from "../../../utils/review/exercises";
 import { gradeChoice } from "../../../utils/review/grading";
 import { shuffledIndexes } from "../../../utils/review/shuffle";
@@ -28,7 +29,7 @@ export default function ChoiceGame({ exercise, checked, onOutcome }: GameProps<C
 
   return (
     <>
-      {many && <p className="review-hint">Marca todas las que correspondan.</p>}
+      {many && <p className="review-hint">{t("Marca todas las que correspondan.")}</p>}
       <div className="review-options" role="group" aria-label={exercise.prompt}>
         {order.map((index) => {
           const state = optionClass(index);
@@ -44,7 +45,7 @@ export default function ChoiceGame({ exercise, checked, onOutcome }: GameProps<C
                 {state !== "" && <Icon name={state === "is-wrong" ? "close" : "check"} size={13} />}
               </span>
               <span>{exercise.options[index]}</span>
-              {state === "is-missed" && <span className="review-solution">Era correcta</span>}
+              {state === "is-missed" && <span className="review-solution">{t("Era correcta")}</span>}
             </button>
           );
         })}

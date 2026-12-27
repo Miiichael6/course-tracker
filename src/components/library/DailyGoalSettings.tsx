@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { t } from "../../i18n";
 import type { LibraryItem } from "../../types";
 import {
   clampGoalAmount,
@@ -25,11 +26,11 @@ export default function DailyGoalSettings({ goal, courses, onChange }: Props) {
   return (
     <div className="daily-goal__settings">
       <div className="daily-goal__row">
-        <span className="daily-goal__label">Medir en</span>
+        <span className="daily-goal__label">{t("Medir en")}</span>
         <div
           className="segmented"
           role="radiogroup"
-          aria-label="Medir la meta en"
+          aria-label={t("Medir la meta en")}
           // The highlight slides under the chosen option.
           style={{ "--options": GOAL_UNITS.length, "--selected": GOAL_UNITS.indexOf(goal.unit) } as CSSProperties}
         >
@@ -41,20 +42,20 @@ export default function DailyGoalSettings({ goal, courses, onChange }: Props) {
               className={`segmented__option ${goal.unit === unit ? "is-selected" : ""}`}
               onClick={() => onChange(withUnit(goal, unit))}
             >
-              {UNIT_RULES[unit].label}
+              {UNIT_RULES[unit].label()}
             </button>
           ))}
         </div>
       </div>
 
       <div className="daily-goal__row">
-        <span className="daily-goal__label">Cada día</span>
+        <span className="daily-goal__label">{t("Cada día")}</span>
         <div className="stepper">
           <button
             className="stepper__button"
             onClick={() => changeAmount(-1)}
             disabled={goal.amount <= rules.min}
-            aria-label="Menos"
+            aria-label={t("Menos")}
           >
             −
           </button>
@@ -66,7 +67,7 @@ export default function DailyGoalSettings({ goal, courses, onChange }: Props) {
             className="stepper__button"
             onClick={() => changeAmount(1)}
             disabled={goal.amount >= rules.max}
-            aria-label="Más"
+            aria-label={t("Más")}
           >
             +
           </button>
@@ -74,9 +75,9 @@ export default function DailyGoalSettings({ goal, courses, onChange }: Props) {
       </div>
 
       <fieldset className="daily-goal__courses">
-        <legend className="daily-goal__label">Cursos que cuentan</legend>
+        <legend className="daily-goal__label">{t("Cursos que cuentan")}</legend>
         {courses.length === 0 ? (
-          <p className="muted">Agrega un curso para poder seguirlo.</p>
+          <p className="muted">{t("Agrega un curso para poder seguirlo.")}</p>
         ) : (
           <div className="daily-goal__course-list">
             {courses.map((course, order) => (

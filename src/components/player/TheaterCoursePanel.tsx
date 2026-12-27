@@ -1,4 +1,5 @@
 import { useEffect, useState, type ComponentProps } from "react";
+import { t } from "../../i18n";
 import Icon from "../Icon";
 import Sidebar from "./Sidebar";
 
@@ -18,6 +19,8 @@ export default function TheaterCoursePanel(sidebarProps: Props) {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [open]);
 
+  const label = open ? t("Ocultar el contenido del curso") : t("Mostrar el contenido del curso");
+
   return (
     <div className={`theater-panel ${open ? "theater-panel--open" : ""}`}>
       <button
@@ -25,8 +28,8 @@ export default function TheaterCoursePanel(sidebarProps: Props) {
         className="theater-panel__toggle"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        aria-label={`${open ? "Ocultar" : "Mostrar"} el contenido del curso`}
-        title={`${open ? "Ocultar" : "Mostrar"} el contenido del curso`}
+        aria-label={label}
+        title={label}
       >
         <Icon name="sidebar" size={18} />
       </button>

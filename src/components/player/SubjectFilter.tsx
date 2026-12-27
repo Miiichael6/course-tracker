@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import { useDismiss } from "../../hooks/useDismiss";
 import type { SubjectFilterState } from "../../hooks/useSubjectFilter";
+import { t, tn } from "../../i18n";
 import type { SubjectCount } from "../../utils/subjects";
 import Icon from "../Icon";
 import SubjectDot from "./SubjectDot";
@@ -43,7 +44,7 @@ export default function SubjectFilter({
   const shownCompleted = filtering
     ? shown.reduce((sum, { name }) => sum + (completed.get(name) ?? 0), 0)
     : totalCompleted;
-  const label = !filtering ? "Todas las materias" : shown.length === 1 ? shown[0].name : `${shown.length} materias`;
+  const label = !filtering ? t("Todas las materias") : shown.length === 1 ? shown[0].name : tn("{n} materias", shown.length);
 
   return (
     <div className="subject-select" ref={rootRef}>
@@ -54,7 +55,7 @@ export default function SubjectFilter({
           onClick={() => setOpen(!open)}
           aria-expanded={open}
           aria-haspopup="menu"
-          title={filtering ? shown.map(({ name }) => name).join(", ") : "Filtrar por materia"}
+          title={filtering ? shown.map(({ name }) => name).join(", ") : t("Filtrar por materia")}
         >
           {filtering && (
             <span className="subject-select__dots">
@@ -74,18 +75,18 @@ export default function SubjectFilter({
             type="button"
             className="icon-button"
             onClick={() => onChange([])}
-            title="Quitar el filtro de materias"
-            aria-label="Quitar el filtro de materias"
+            title={t("Quitar el filtro de materias")}
+            aria-label={t("Quitar el filtro de materias")}
           >
             <Icon name="close" size={14} />
           </button>
         )}
         {open && (
-          <ul className="menu-list subject-select__menu" role="menu" aria-label="Filtrar por materia">
+          <ul className="menu-list subject-select__menu" role="menu" aria-label={t("Filtrar por materia")}>
             <li>
               <button type="button" role="menuitemcheckbox" aria-checked={!filtering} onClick={() => onChange([])}>
                 <CheckBox checked={!filtering} />
-                <span className="subject-select__name">Todas las materias</span>
+                <span className="subject-select__name">{t("Todas las materias")}</span>
                 <span className="subject-select__count">
                   {totalCompleted}/{totalLectures}
                 </span>
@@ -115,7 +116,7 @@ export default function SubjectFilter({
       </div>
       {filtering && (
         <p className="subject-select__notice">
-          {hiddenLectures} de {totalLectures} clases ocultas
+          {tn("{hidden} de {n} clases ocultas", totalLectures, { hidden: hiddenLectures })}
         </p>
       )}
     </div>

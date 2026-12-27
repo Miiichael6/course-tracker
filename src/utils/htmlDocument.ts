@@ -229,5 +229,5 @@ export function buildHtmlDocument(html: string, baseHref: string): string {
   const head = headTags(html, baseHref);
   if (/<head[\s>]/i.test(html)) return html.replace(/<head(\s[^>]*)?>/i, (tag) => tag + head);
   if (/<html[\s>]/i.test(html)) return html.replace(/<html(\s[^>]*)?>/i, (tag) => `${tag}<head>${head}</head>`);
-  return `<!doctype html><html lang="es"><head>${head}</head><body>${html}</body></html>`;
+  return `<!doctype html><html><head>${head}</head><body>${html}</body></html>`;
 }

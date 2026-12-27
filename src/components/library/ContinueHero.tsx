@@ -1,6 +1,7 @@
 import type { ContinueTarget } from "../../hooks/useContinueTarget";
 import { useRecentThumbnails, recentKey } from "../../hooks/useRecentThumbnails";
 import { useResumeFrame } from "../../hooks/useResumeFrame";
+import { t, tn } from "../../i18n";
 import { formatClock } from "../../utils/format";
 import { remainingLabel } from "../../utils/remaining";
 import Icon from "../Icon";
@@ -35,7 +36,7 @@ export default function ContinueHero({ target, onContinue, onShortSession, onOpe
     : null;
 
   return (
-    <section className="continue-hero" aria-label="Continuar donde lo dejaste">
+    <section className="continue-hero" aria-label={t("Continuar donde lo dejaste")}>
       <button className="continue-hero__thumb" onClick={() => onContinue(target)} tabIndex={-1} aria-hidden="true">
         {thumbnail ? (
           <img src={thumbnail} alt="" className={frame ? "is-sharp" : ""} />
@@ -44,10 +45,10 @@ export default function ContinueHero({ target, onContinue, onShortSession, onOpe
         )}
         <span className="continue-hero__place">
           <span>
-            Sección {section.index} de {target.sectionCount}
+            {t("Sección {n} de {total}", { n: section.index, total: target.sectionCount })}
           </span>
           <span>
-            Clase {lectureInSection} de {section.lectures.length}
+            {t("Clase {n} de {total}", { n: lectureInSection, total: section.lectures.length })}
           </span>
         </span>
         {time && <span className="continue-hero__time">{time}</span>}
@@ -72,22 +73,22 @@ export default function ContinueHero({ target, onContinue, onShortSession, onOpe
           <span className="progress" aria-hidden="true">
             <span className="progress__fill" style={{ width: `${target.coursePercent}%` }} />
           </span>
-          <span>{target.coursePercent} % del curso</span>
+          <span>{t("{percent} % del curso", { percent: target.coursePercent })}</span>
         </div>
         <span className="continue-hero__remaining">{remainingLabel(target.remaining)}</span>
         <div className="continue-hero__actions">
           <button className="button" onClick={() => onContinue(target)}>
-            <Icon name="play" size={16} /> {target.position > 0 ? `Retomar · ${formatClock(target.position)}` : "Continuar"}
+            <Icon name="play" size={16} /> {target.position > 0 ? t("Retomar · {time}", { time: formatClock(target.position) }) : t("Continuar")}
           </button>
           <button className="button button--ghost" onClick={() => onShortSession(target)}>
-            Solo {SHORT_SESSION_MINUTES} minutos
+            {tn("Solo {n} minutos", SHORT_SESSION_MINUTES)}
           </button>
         </div>
       </div>
 
       {target.upcoming.length > 0 && (
         <div className="continue-hero__next">
-          <h2>A continuación</h2>
+          <h2>{t("A continuación")}</h2>
           <ol>
             {target.upcoming.map(({ entry: next, duration }) => (
               <li key={next.lecture.id}>

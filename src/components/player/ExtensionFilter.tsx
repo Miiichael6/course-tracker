@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { t } from "../../i18n";
 import Icon from "../Icon";
 
 interface Props {
@@ -68,7 +69,7 @@ export default function ExtensionFilter({ extensions, expanded, active, onChange
       <div className="extension-filter__fold">
         <div className="extension-filter__carousel" data-more-left={more.left} data-more-right={more.right}>
           <div className="extension-filter__strip" ref={stripRef}>
-            <div className="extension-filter__track" ref={trackRef} role="group" aria-label="Filtrar por tipo de archivo">
+            <div className="extension-filter__track" ref={trackRef} role="group" aria-label={t("Filtrar por tipo de archivo")}>
               {chips.map((ext) => {
                 const leaving = open && !extensions.includes(ext);
                 return (
@@ -97,7 +98,7 @@ export default function ExtensionFilter({ extensions, expanded, active, onChange
             className="icon-button extension-filter__arrow extension-filter__arrow--left"
             disabled={!more.left}
             onClick={() => page(-1)}
-            title="Tipos anteriores"
+            title={t("Tipos anteriores")}
           >
             <Icon name="back" size={14} />
           </button>
@@ -106,7 +107,7 @@ export default function ExtensionFilter({ extensions, expanded, active, onChange
             className="icon-button extension-filter__arrow extension-filter__arrow--right"
             disabled={!more.right}
             onClick={() => page(1)}
-            title="Más tipos"
+            title={t("Más tipos")}
           >
             <Icon name="forward" size={14} />
           </button>

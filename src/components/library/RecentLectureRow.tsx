@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { t } from "../../i18n";
 import type { RecentItem } from "../../types";
 import { formatRelative } from "../../utils/format";
 import { recentFraction } from "../../utils/recent";
@@ -23,7 +24,7 @@ export default function RecentLectureRow({ item, order, thumbnail, onOpen }: Pro
         className="recent-row"
         onClick={() => onOpen(item)}
         disabled={!item.exists}
-        title={item.exists ? "Seguir con esta clase" : "La carpeta del curso ya no existe"}
+        title={item.exists ? t("Seguir con esta clase") : t("La carpeta del curso ya no existe")}
       >
         <span className="recent-row__thumb">
           {thumbnail ? <img src={thumbnail} alt="" /> : <Icon name={LECTURE_KIND_ICONS[item.kind]} size={22} />}
@@ -39,7 +40,7 @@ export default function RecentLectureRow({ item, order, thumbnail, onOpen }: Pro
             {item.courseTitle} · {item.section}
           </span>
           {watched > 0 && (
-            <span className="progress recent-row__progress" aria-label={`${watched} % visto`}>
+            <span className="progress recent-row__progress" aria-label={t("{percent} % visto", { percent: watched })}>
               <span className="progress__fill" style={{ width: `${watched}%` }} />
             </span>
           )}
@@ -47,7 +48,7 @@ export default function RecentLectureRow({ item, order, thumbnail, onOpen }: Pro
         <span className="recent-row__when muted">
           {item.completed ? (
             <span className="recent-row__done">
-              <Icon name="check" size={14} /> Completada
+              <Icon name="check" size={14} /> {t("Completada")}
             </span>
           ) : (
             formatRelative(item.watchedAt)

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { playSound, type GameSound } from "../../audio/gameSounds";
+import { t } from "../../i18n";
 import type { Exercise } from "../../utils/review/exercises";
 import { isPerfect, NOT_ANSWERED, verdictOf, type Outcome, type Verdict } from "../../utils/review/grading";
 import Icon from "../Icon";
@@ -16,17 +17,17 @@ interface Props {
   nextLabel?: string;
 }
 
-const CHECK_LABELS: Partial<Record<Exercise["kind"], string>> = {
-  flashcards: "Terminar",
-  explain: "Comparar mi respuesta",
+const CHECK_LABELS: Partial<Record<Exercise["kind"], () => string>> = {
+  flashcards: () => t("Terminar"),
+  explain: () => t("Comparar mi respuesta"),
 };
 
 function verdict(exercise: Exercise, outcome: Outcome): string {
-  const score = `${outcome.hits} de ${outcome.total}`;
-  if (exercise.kind === "explain") return `Mencionaste ${score} ideas`;
-  if (exercise.kind === "flashcards") return `Recordaste ${score}`;
-  if (isPerfect(outcome)) return "¡Correcto!";
-  return outcome.hits > 0 ? `Casi: ${score}` : "Todavía no";
+  const { hits, total } = outcome;
+  if (exercise.kind === "explain") return t("Mencionaste {hits} de {total} ideas", { hits, total });
+  if (exercise.kind === "flashcards") return t("Recordaste {hits} de {total}", { hits, total });
+  if (isPerfect(outcome)) return t("¡Correcto!");
+  return hits > 0 ? t("Casi: {hits} de {total}", { hits, total }) : t("Todavía no");
 }
 
 const VERDICT_SOUNDS: Record<Verdict, GameSound> = { right: "right", partial: "almost", wrong: "wrong" };
@@ -37,7 +38,7 @@ function verdictSound(exercise: Exercise, outcome: Outcome): GameSound {
 }
 
 /** One exercise from its question to its result. Remount it (key) to start over. */
-export default function ExerciseCard({ exercise, onResult, onRetry, onNext, nextLabel = "Siguiente" }: Props) {
+export default function ExerciseCard({ exercise, onResult, onRetry, onNext, nextLabel = t("Siguiente") }: Props) {
   const [outcome, setOutcome] = useState<Outcome>(NOT_ANSWERED);
   const [checked, setChecked] = useState(false);
 
@@ -85,7 +86,7 @@ export default function ExerciseCard({ exercise, onResult, onRetry, onNext, next
         {checked ? (
           <>
             <button className="button button--ghost" onClick={leave(onRetry)}>
-              Reintentar
+              {t("Reintentar")}
             </button>
             {onNext && (
               <button className="button" onClick={leave(onNext)} autoFocus>
@@ -95,7 +96,7 @@ export default function ExerciseCard({ exercise, onResult, onRetry, onNext, next
           </>
         ) : (
           <button className="button" disabled={!outcome.ready} onClick={check}>
-            {CHECK_LABELS[exercise.kind] ?? "Comprobar"}
+            {CHECK_LABELS[exercise.kind]?.() ?? t("Comprobar")}
           </button>
         )}
       </footer>

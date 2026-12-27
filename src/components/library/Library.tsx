@@ -4,6 +4,9 @@ import { api, TRAY_CONTINUE_EVENT } from "../../api";
 import { useContinueTarget, type ContinueTarget } from "../../hooks/useContinueTarget";
 import { useAppEvent } from "../../hooks/useAppEvent";
 import { useDarkScheme } from "../../hooks/useDarkScheme";
+import { useFlip } from "../../hooks/useFlip";
+import { useTour } from "../../hooks/useTour";
+import { t } from "../../i18n";
 import type { LibraryItem, OpenOptions, RecentItem } from "../../types";
 import type { AccentId } from "../../utils/accentPalette";
 import type { ShadowStyle } from "../../utils/shadowPattern";
@@ -20,6 +23,7 @@ import {
 } from "../../utils/preferences";
 import Icon from "../Icon";
 import WindowControls from "../window/WindowControls";
+import LanguagePicker from "./LanguagePicker";
 import ThemePicker from "./ThemePicker";
 import ContinueHero, { SHORT_SESSION_MINUTES } from "./ContinueHero";
 import CourseCard from "./CourseCard";
@@ -29,9 +33,15 @@ import RecentList from "./RecentList";
 /** Minigame gallery, only in development: the build drops the import and everything behind it. */
 const MiniGamesDevButton = import.meta.env.DEV ? lazy(() => import("../review/MiniGamesDevButton")) : null;
 
-const VIEW_LABELS: Record<LibraryView, string> = {
-  courses: "Cursos",
-  recent: "Últimos vistos",
+/** Switch to see the library as a new user does, only in development too. */
+const EmptyStartDevButton = import.meta.env.DEV ? lazy(() => import("./EmptyStartDevButton")) : null;
+
+/** The streak button of the bar, which opens the daily goal, the reminder and the tray settings. Hidden for now. */
+const SHOW_DAILY_GOAL: boolean = false;
+
+const VIEW_LABELS: Record<LibraryView, () => string> = {
+  courses: () => t("Cursos"),
+  recent: () => t("Últimos vistos"),
 };
 
 interface Props {
@@ -60,12 +70,17 @@ export default function Library({
   wallpaper,
   onWallpaperChange,
 }: Props) {
-  const [items, setItems] = useState<LibraryItem[] | null>(null);
+  const [savedItems, setItems] = useState<LibraryItem[] | null>(null);
+  const [previewEmpty, setPreviewEmpty] = useState(false);
+  /** The courses to show: the user's own, or none while a developer looks at the first opening. */
+  const items = previewEmpty ? savedItems && [] : savedItems;
   const [recent, setRecent] = useState<RecentItem[]>([]);
   const [view, setView] = useState(loadLibraryView);
   const [favoritesOnly, setFavoritesOnly] = useState(loadFavoritesOnly);
   const [loadError, setLoadError] = useState<string | null>(null);
   const continueTarget = useContinueTarget(recent[0]);
+  /** Favorites go first: the cards glide to their new place instead of jumping. */
+  const { boardRef: gridRef, capture: captureGrid } = useFlip<HTMLElement>();
 
   const reload = useCallback(() => {
     // The library goes first: it opens file access for the covers and the recent thumbnails' courses.
@@ -83,15 +98,22 @@ export default function Library({
   useEffect(() => saveLibraryView(view), [view]);
   useEffect(() => saveFavoritesOnly(favoritesOnly), [favoritesOnly]);
 
+  const tour = !items || opening ? null : items.length === 0 ? "welcome" : "library";
+  const showTour = useTour(tour, () => {
+    setView("courses");
+    // With no favorites the filter leaves no course to point at.
+    if (items && countFavorites(items) === 0) setFavoritesOnly(false);
+  });
+
   const pickFolder = async () => {
-    const dir = await open({ directory: true, title: "Elige la carpeta del curso" });
+    const dir = await open({ directory: true, title: t("Elige la carpeta del curso") });
     if (typeof dir === "string") onOpen(dir);
   };
 
   const removeCourse = async (item: LibraryItem) => {
     const confirmed = await ask(
-      `¿Quitar "${item.title}" de tu biblioteca?\nSe borran su progreso y sus quizzes; los archivos del curso no se tocan.`,
-      { title: "Quitar curso", kind: "warning", okLabel: "Quitar", cancelLabel: "Cancelar" },
+      `${t('¿Quitar "{title}" de tu biblioteca?', { title: item.title })}\n${t("Se borran su progreso y sus quizzes; los archivos del curso no se tocan.")}`,
+      { title: t("Quitar curso"), kind: "warning", okLabel: t("Quitar"), cancelLabel: t("Cancelar") },
     );
     if (!confirmed) return;
     try {
@@ -123,6 +145,7 @@ export default function Library({
   const toggleFavorite = async (item: LibraryItem) => {
     try {
       await api.setCourseFavorite(item.id, !item.favorite);
+      captureGrid();
       setItems((current) => current && withFavorite(current, item.id, !item.favorite));
     } catch (e) {
       setLoadError(String(e));
@@ -131,8 +154,8 @@ export default function Library({
 
   const pickCover = async (item: LibraryItem) => {
     const image = await open({
-      title: `Portada de "${item.title}"`,
-      filters: [{ name: "Imágenes", extensions: PICKABLE_IMAGE_EXTENSIONS }],
+      title: t('Portada de "{title}"', { title: item.title }),
+      filters: [{ name: t("Imágenes"), extensions: PICKABLE_IMAGE_EXTENSIONS }],
     });
     if (typeof image === "string") changeCover(item, image);
   };
@@ -161,7 +184,13 @@ export default function Library({
               <MiniGamesDevButton />
             </Suspense>
           )}
-          <DailyGoal courses={items ?? []} />
+          {EmptyStartDevButton && (
+            <Suspense>
+              <EmptyStartDevButton active={previewEmpty} onChange={setPreviewEmpty} />
+            </Suspense>
+          )}
+          {SHOW_DAILY_GOAL && <DailyGoal courses={items ?? []} />}
+          <LanguagePicker />
           <ThemePicker
             accent={accent}
             onAccentChange={onAccentChange}
@@ -170,15 +199,25 @@ export default function Library({
             wallpaper={wallpaper}
             onWallpaperChange={onWallpaperChange}
           />
-          <button className="button button--small" onClick={pickFolder} disabled={opening}>
-            <Icon name="plus" size={16} /> Agregar curso
+          <button
+            className="accent-picker__toggle"
+            data-tour="help"
+            onClick={showTour}
+            disabled={!tour}
+            aria-label={t("Ver la guía")}
+            title={t("Ver la guía")}
+          >
+            <Icon name="help" size={16} />
+          </button>
+          <button className="button button--small" data-tour="add" onClick={pickFolder} disabled={opening}>
+            <Icon name="plus" size={16} /> {t("Agregar curso")}
           </button>
         </div>
         <WindowControls />
       </header>
 
       <main className="library__main">
-        <h1 className="library__title">Mi aprendizaje</h1>
+        <h1 className="library__title">{t("Mi aprendizaje")}</h1>
 
         {shownError && (
           <div className="alert" role="alert">
@@ -190,22 +229,22 @@ export default function Library({
                 onDismissError();
                 setLoadError(null);
               }}
-              title="Cerrar"
+              title={t("Cerrar")}
             >
               <Icon name="close" size={16} />
             </button>
           </div>
         )}
 
-        {!items && !loadError && <p className="library__loading muted">Cargando tu biblioteca…</p>}
+        {!items && !loadError && <p className="library__loading muted">{t("Cargando tu biblioteca…")}</p>}
 
         {items && items.length === 0 && (
           <button className="empty-drop" onClick={pickFolder} disabled={opening}>
             <Icon name="folder" size={48} />
-            <strong>Agrega tu primer curso</strong>
-            <span>Arrastra aquí la carpeta del curso o elígela en tu equipo.</span>
-            <span className="button">Elegir carpeta</span>
-            <span className="muted">Cada subcarpeta se convierte en una sección y cada video en una clase.</span>
+            <strong>{t("Agrega tu primer curso")}</strong>
+            <span>{t("Arrastra aquí la carpeta del curso o elígela en tu equipo.")}</span>
+            <span className="button">{t("Elegir carpeta")}</span>
+            <span className="muted">{t("Cada subcarpeta se convierte en una sección y cada video en una clase.")}</span>
           </button>
         )}
 
@@ -231,7 +270,7 @@ export default function Library({
                   className={`tab-strip__tab ${option === view ? "is-selected" : ""}`}
                   onClick={() => setView(option)}
                 >
-                  {VIEW_LABELS[option]}
+                  {VIEW_LABELS[option]()}
                   {option === "recent" && recent.length > 0 && <span className="tab-strip__count">{recent.length}</span>}
                 </button>
               ))}
@@ -239,11 +278,12 @@ export default function Library({
             {view === "courses" && (
               <div className="library__filters">
                 <button
+                  data-tour="favorites"
                   className={`chip ${favoritesOnly ? "is-selected" : ""}`}
                   aria-pressed={favoritesOnly}
                   onClick={() => setFavoritesOnly(!favoritesOnly)}
                 >
-                  <Icon name="star" size={14} /> Favoritos
+                  <Icon name="star" size={14} /> {t("Favoritos")}
                   <span className="chip__count">{favoriteCount}</span>
                 </button>
               </div>
@@ -259,12 +299,18 @@ export default function Library({
 
         {items && items.length > 0 && view === "courses" && shownCourses.length === 0 && (
           <p className="library__empty-filter muted">
-            Aún no tienes favoritos. Marca la estrella de un curso para encontrarlo aquí.
+            {t("Aún no tienes favoritos. Marca la estrella de un curso para encontrarlo aquí.")}
           </p>
         )}
 
         {items && items.length > 0 && view === "courses" && shownCourses.length > 0 && (
-          <section className="course-grid" id="library-tab-panel" role="tabpanel" aria-labelledby="library-tab-courses">
+          <section
+            ref={gridRef}
+            className="course-grid"
+            id="library-tab-panel"
+            role="tabpanel"
+            aria-labelledby="library-tab-courses"
+          >
             {shownCourses.map((item, order) => (
               <CourseCard
                 key={item.id}
@@ -286,7 +332,7 @@ export default function Library({
       {opening && (
         <div className="busy-overlay">
           <div className="spinner" />
-          <p>Leyendo el curso…</p>
+          <p>{t("Leyendo el curso…")}</p>
         </div>
       )}
     </div>

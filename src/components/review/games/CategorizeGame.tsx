@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useChipPlacement } from "../../../hooks/useChipPlacement";
+import { t } from "../../../i18n";
 import type { CategorizeExercise } from "../../../utils/review/exercises";
 import { gradeParts } from "../../../utils/review/grading";
 import { chipsIn } from "../../../utils/review/placement";
@@ -23,7 +24,7 @@ export default function CategorizeGame({ exercise, checked, onOutcome }: GamePro
 
   return (
     <div ref={chips.boardRef}>
-      <p className="review-hint">Arrastra cada ficha a su grupo, o haz clic en ella y luego en el grupo.</p>
+      <p className="review-hint">{t("Arrastra cada ficha a su grupo, o haz clic en ella y luego en el grupo.")}</p>
       <div className="review-groups">
         {groups.map(({ name }) => (
           <section
@@ -42,7 +43,7 @@ export default function CategorizeGame({ exercise, checked, onOutcome }: GamePro
               return (
                 <span className="review-group__item" key={item}>
                   <Chip id={item} label={item} chips={chips} disabled={checked} className={markClass(checked, correct)} />
-                  {checked && !correct && <span className="review-solution">Va en {groupOf.get(item)}</span>}
+                  {checked && !correct && <span className="review-solution">{t("Va en {place}", { place: groupOf.get(item) ?? "" })}</span>}
                 </span>
               );
             })}

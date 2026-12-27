@@ -46,3 +46,18 @@ export function seekLabel(total: number): string {
   if (seconds === 0) return "0";
   return `${total < 0 ? "−" : "+"}${seconds}`;
 }
+
+/** Clock time (ms) at which the media ends if it plays on from here; null when there is nothing left to play. */
+export function endsAt(now: number, position: number, duration: number, rate: number): number | null {
+  if (!Number.isFinite(duration) || position >= duration || rate <= 0) return null;
+  return now + ((duration - position) / rate) * 1000;
+}
+
+/** Differences this small are the video clock's jitter, not a pause or a jump. */
+const END_JITTER_MS = 1500;
+
+/** Keeps the previous end time through the jitter, so the minute shown doesn't flicker back and forth. */
+export function steadyEnd(previous: number | null, next: number | null): number | null {
+  if (previous === null || next === null) return next;
+  return Math.abs(next - previous) < END_JITTER_MS ? previous : next;
+}

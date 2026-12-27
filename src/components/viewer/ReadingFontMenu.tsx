@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 import { useDismiss } from "../../hooks/useDismiss";
+import { t } from "../../i18n";
 import { findReadingFont, READING_FONTS, type ReadingFontId } from "../../utils/readingStyle";
 import Icon from "../Icon";
 
@@ -28,13 +29,13 @@ export default function ReadingFontMenu({ font, onChange }: Props) {
         onClick={() => setOpen(!open)}
         aria-expanded={open}
         aria-haspopup="menu"
-        title="Fuente del texto"
+        title={t("Fuente del texto")}
       >
         <span style={{ fontFamily: current.stack }}>{current.label}</span>
         <Icon name="chevronDown" size={14} className="reading-font__chevron" />
       </button>
       {open && (
-        <ul className="menu-list reading-font__menu" role="menu" aria-label="Fuente del texto">
+        <ul className="menu-list reading-font__menu" role="menu" aria-label={t("Fuente del texto")}>
           {READING_FONTS.map((option) => (
             <li key={option.id}>
               <button role="menuitemradio" aria-checked={option.id === font} onClick={() => choose(option.id)}>

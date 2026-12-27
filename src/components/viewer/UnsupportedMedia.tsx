@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { api } from "../../api";
+import { t } from "../../i18n";
 import type { Lecture } from "../../types";
 import Icon from "../Icon";
 
@@ -12,10 +13,10 @@ export default function UnsupportedMedia({ lecture }: { lecture: Lecture }) {
   return (
     <div className="unsupported-media" role="alert">
       <Icon name="alert" size={32} />
-      <strong>No se puede reproducir este archivo aquí</strong>
-      <span>El formato .{lecture.ext} no es compatible con el reproductor de la app.</span>
+      <strong>{t("No se puede reproducir este archivo aquí")}</strong>
+      <span>{t("El formato .{ext} no es compatible con el reproductor de la app.", { ext: lecture.ext })}</span>
       <button className="button" onClick={openExternally}>
-        <Icon name="external" /> Abrir con el reproductor del sistema
+        <Icon name="external" /> {t("Abrir con el reproductor del sistema")}
       </button>
       {error && <span className="unsupported-media__error">{error}</span>}
     </div>

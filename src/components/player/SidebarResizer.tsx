@@ -1,4 +1,5 @@
 import { useRef, type KeyboardEvent, type PointerEvent } from "react";
+import { t } from "../../i18n";
 import {
   DEFAULT_SIDEBAR_WIDTH,
   MIN_SIDEBAR_WIDTH,
@@ -51,11 +52,11 @@ export default function SidebarResizer({ width, onResize, onCommit }: Props) {
       className="sidebar-resizer"
       role="separator"
       aria-orientation="vertical"
-      aria-label="Ancho del contenido del curso"
+      aria-label={t("Ancho del contenido del curso")}
       aria-valuenow={width}
       aria-valuemin={MIN_SIDEBAR_WIDTH}
       tabIndex={0}
-      title="Arrastra para cambiar el ancho · doble clic para restablecerlo"
+      title={t("Arrastra para cambiar el ancho · doble clic para restablecerlo")}
       onPointerDown={startDrag}
       onPointerMove={moveDrag}
       onPointerUp={endDrag}

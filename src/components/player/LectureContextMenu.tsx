@@ -1,3 +1,4 @@
+import { t } from "../../i18n";
 import type { Lecture } from "../../types";
 import { isMediaLecture } from "../../utils/course";
 import { quizState } from "../../utils/review/quiz";
@@ -29,20 +30,20 @@ function quizItems(lecture: Lecture, quiz: QuizActions): ContextMenuItem[] {
   switch (state.status) {
     case "ready":
       return [
-        { icon: "gamepad", label: "Ver quiz", onSelect: () => quiz.onPlay([lecture]) },
-        create("Crear el quiz de nuevo"),
+        { icon: "gamepad", label: t("Ver quiz"), onSelect: () => quiz.onPlay([lecture]) },
+        create(t("Crear el quiz de nuevo")),
         "separator",
       ];
     case "none":
       return [
-        { icon: "gamepad", label: "Este video no tiene quiz", title: state.reason },
-        create("Crear el quiz de nuevo"),
+        { icon: "gamepad", label: t("Este video no tiene quiz"), title: state.reason },
+        create(t("Crear el quiz de nuevo")),
         "separator",
       ];
     case "no-transcript":
-      return [{ icon: "gamepad", label: "Sin quiz: falta la transcripción" }, "separator"];
+      return [{ icon: "gamepad", label: t("Sin quiz: falta la transcripción") }, "separator"];
     case "pending":
-      return [create("Crear quiz"), "separator"];
+      return [create(t("Crear quiz")), "separator"];
   }
 }
 
@@ -65,28 +66,28 @@ export default function LectureContextMenu({
   const items: ContextMenuItem[] = [
     {
       icon: completed ? "close" : "check",
-      label: completed ? "Desmarcar como completada" : "Marcar como completada",
+      label: completed ? t("Desmarcar como completada") : t("Marcar como completada"),
       onSelect: () => onToggleComplete(lecture),
     },
-    { icon: "check", label: "Marcar como completado hasta aquí", onSelect: () => onCompleteUpTo(lecture) },
+    { icon: "check", label: t("Marcar como completado hasta aquí"), onSelect: () => onCompleteUpTo(lecture) },
     "separator",
     ...quizItems(lecture, quiz),
-    { icon: "tag", label: "Materia…", onSelect: () => onPickSubject([lecture]) },
+    { icon: "tag", label: t("Materia…"), onSelect: () => onPickSubject([lecture]) },
     "separator",
-    { icon: "folder", label: "Mostrar en la carpeta", onSelect: () => onReveal(lecture.path) },
+    { icon: "folder", label: t("Mostrar en la carpeta"), onSelect: () => onReveal(lecture.path) },
     ...(lecture.transcript
-      ? [{ icon: "file", label: "Mostrar la transcripción", title: lecture.transcript, onSelect: () => onReveal(lecture.transcript!) } as const]
+      ? [{ icon: "file", label: t("Mostrar la transcripción"), title: lecture.transcript, onSelect: () => onReveal(lecture.transcript!) } as const]
       : []),
     ...subtitles.map(
       (subtitle) =>
         ({
           icon: "file",
-          label: `Mostrar los subtítulos${several ? ` (${subtitle.label})` : ""}`,
+          label: several ? t("Mostrar los subtítulos ({label})", { label: subtitle.label }) : t("Mostrar los subtítulos"),
           title: subtitle.path,
           onSelect: () => onReveal(subtitle.path),
         }) as const,
     ),
   ];
 
-  return <ContextMenu at={target} label={`Opciones de ${lecture.title}`} items={items} onClose={onClose} />;
+  return <ContextMenu at={target} label={t("Opciones de {title}", { title: lecture.title })} items={items} onClose={onClose} />;
 }

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
+import { t } from "../../i18n";
 import { noteMoments } from "../../utils/timestamps";
 
 /**
@@ -80,7 +81,7 @@ export default function NoteMarkers({ stage, media, note }: Props) {
           className="note-marker"
           data-side={side}
           style={{ left: `${percent}%` }}
-          aria-label={`Ir a ${moment.label}${moment.text ? `: ${moment.text}` : ""}`}
+          aria-label={t("Ir a {time}", { time: moment.text ? `${moment.label}: ${moment.text}` : moment.label })}
           onClick={(event) => {
             event.stopPropagation();
             media.currentTime = moment.seconds;

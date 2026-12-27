@@ -2,6 +2,7 @@ import { useCallback, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useDialogSize } from "../../hooks/useDialogSize";
 import { useDismiss } from "../../hooks/useDismiss";
+import { t } from "../../i18n";
 import Icon from "../Icon";
 import { CloseDialogContext } from "./closeDialog";
 import DialogSizeToggle from "./DialogSizeToggle";
@@ -43,7 +44,7 @@ export default function ReviewDialog({ title, status, className = "", actions, o
           {status && <span className="muted">{status}</span>}
           {actions}
           <DialogSizeToggle />
-          <button className="icon-button" onClick={close} title="Cerrar" autoFocus>
+          <button className="icon-button" onClick={close} title={t("Cerrar")} autoFocus>
             <Icon name="close" size={18} />
           </button>
         </header>

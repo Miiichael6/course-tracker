@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addSeekStep, IDLE_SEEK, seekLabel, seekTarget } from "./playback.ts";
+import { addSeekStep, endsAt, IDLE_SEEK, seekLabel, seekTarget, steadyEnd } from "./playback.ts";
 
 test("los saltos no se salen del video", () => {
   assert.equal(seekTarget(20, 5, 100), 25);
@@ -35,4 +35,19 @@ test("el salto se muestra con su signo", () => {
   assert.equal(seekLabel(-15), "−15");
   assert.equal(seekLabel(-2.7), "−3");
   assert.equal(seekLabel(0), "0");
+});
+
+test("la hora de término cuenta lo que falta y la velocidad", () => {
+  assert.equal(endsAt(1000, 0, 600, 1), 601_000);
+  assert.equal(endsAt(1000, 300, 600, 1), 301_000);
+  assert.equal(endsAt(1000, 300, 600, 2), 151_000);
+  assert.equal(endsAt(1000, 600, 600, 1), null);
+  assert.equal(endsAt(1000, 0, NaN, 1), null);
+});
+
+test("la hora de término ignora el temblor del reloj, pero no una pausa larga", () => {
+  assert.equal(steadyEnd(60_000, 60_400), 60_000);
+  assert.equal(steadyEnd(60_000, 62_000), 62_000);
+  assert.equal(steadyEnd(null, 62_000), 62_000);
+  assert.equal(steadyEnd(60_000, null), null);
 });

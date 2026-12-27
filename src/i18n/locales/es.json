@@ -1,0 +1,126 @@
+{
+  "{done} de {n} clases · {percent} %": {
+    "other": "{done} de {n} clases · {percent} %",
+    "one": "{done} de {n} clase · {percent} %"
+  },
+  "{hidden} de {n} clases ocultas": {
+    "other": "{hidden} de {n} clases ocultas",
+    "one": "{hidden} de {n} clase oculta"
+  },
+  "{length} (faltan {n} por leer)": {
+    "other": "{length} (faltan {n} por leer)",
+    "one": "{length} (falta {n} por leer)"
+  },
+  "{n} clases": {
+    "other": "{n} clases",
+    "one": "{n} clase"
+  },
+  "{n} días": {
+    "other": "{n} días",
+    "one": "{n} día"
+  },
+  "{n} materias": {
+    "other": "{n} materias",
+    "one": "{n} materia"
+  },
+  "{n} min de lectura": {
+    "other": "{n} min de lectura",
+    "one": "{n} min de lectura"
+  },
+  "{n} palabras": {
+    "other": "{n} palabras",
+    "one": "{n} palabra"
+  },
+  "{n} resultados": {
+    "other": "{n} resultados",
+    "one": "{n} resultado"
+  },
+  "{n} sin responder": {
+    "other": "{n} sin responder",
+    "one": "{n} sin responder"
+  },
+  "{n} videos": {
+    "other": "{n} videos",
+    "one": "{n} video"
+  },
+  "Adelantar {n} segundos (L)": {
+    "other": "Adelantar {n} segundos (L)",
+    "one": "Adelantar {n} segundo (L)"
+  },
+  "clases completadas": {
+    "other": "clases completadas",
+    "one": "clase completada"
+  },
+  "Completado · {n} clases": {
+    "other": "Completado · {n} clases",
+    "one": "Completado · {n} clase"
+  },
+  "días": {
+    "other": "días",
+    "one": "día"
+  },
+  "días estudiados en el año": {
+    "other": "días estudiados en el año",
+    "one": "día estudiado en el año"
+  },
+  "Empezar los {n} quizzes": {
+    "other": "Empezar los {n} quizzes",
+    "one": "Empezar el quiz"
+  },
+  "Hace {n} días · ¿lo retomas?": {
+    "other": "Hace {n} días · ¿lo retomas?",
+    "one": "Hace {n} día · ¿lo retomas?"
+  },
+  "Hoy te faltan {n} clases para tu meta": {
+    "other": "Hoy te faltan {n} clases para tu meta",
+    "one": "Hoy te falta {n} clase para tu meta"
+  },
+  "Hoy te faltan {n} min para tu meta": {
+    "other": "Hoy te faltan {n} min para tu meta",
+    "one": "Hoy te falta {n} min para tu meta"
+  },
+  "Llevas {n} días seguidos 🔥": {
+    "other": "Llevas {n} días seguidos 🔥",
+    "one": "Llevas {n} día de racha 🔥"
+  },
+  "Mapa de estudio: {n} días estudiados en el año": {
+    "other": "Mapa de estudio: {n} días estudiados en el año",
+    "one": "Mapa de estudio: {n} día estudiado en el año"
+  },
+  "Quiz listo · {n} preguntas": {
+    "other": "Quiz listo · {n} preguntas",
+    "one": "Quiz listo · {n} pregunta"
+  },
+  "Racha de {n} días": {
+    "other": "Racha de {n} días",
+    "one": "Racha de {n} día"
+  },
+  "Retroceder {n} segundos (J)": {
+    "other": "Retroceder {n} segundos (J)",
+    "one": "Retroceder {n} segundo (J)"
+  },
+  "Se copian las instrucciones y la transcripción de {n} videos.": {
+    "other": "Se copian las instrucciones y la transcripción de {n} videos.",
+    "one": "Se copian las instrucciones y la transcripción de {n} video."
+  },
+  "Solo {n} minutos": {
+    "other": "Solo {n} minutos",
+    "one": "Solo {n} minuto"
+  },
+  "te faltan {n} clases hoy": {
+    "other": "te faltan {n} clases hoy",
+    "one": "te falta {n} clase hoy"
+  },
+  "Te faltan {n} clases para terminar la sección": {
+    "other": "Te faltan {n} clases para terminar la sección",
+    "one": "Te falta {n} clase para terminar la sección"
+  },
+  "te faltan {n} min hoy": {
+    "other": "te faltan {n} min hoy",
+    "one": "te falta {n} min hoy"
+  },
+  "Ya llevas {n} minutos. ¿Sigues?": {
+    "other": "Ya llevas {n} minutos. ¿Sigues?",
+    "one": "Ya llevas {n} minuto. ¿Sigues?"
+  }
+}

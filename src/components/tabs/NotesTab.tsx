@@ -1,5 +1,6 @@
 import { seekActiveMedia } from "../../hooks/useActiveMedia";
 import { useNoteFormat } from "../../hooks/useNoteFormat";
+import { t } from "../../i18n";
 import type { Lecture } from "../../types";
 import type { NoteEntry } from "../../utils/course";
 import { renderNoteMarkdown } from "../../utils/noteMarkdown";
@@ -39,16 +40,16 @@ export default function NotesTab({ lecture, note, allNotes, onChange, onSelect, 
           heading={
             <h3 className="tab-heading notes-tab__title">
               <Icon name="note" size={18} />
-              Nota de la clase {lecture.index}. {lecture.title}
+              {t("Nota de la clase {n}. {title}", { n: lecture.index, title: lecture.title })}
             </h3>
           }
         />
       </section>
 
       <section>
-        <h3 className="tab-heading">Todas las notas del curso ({allNotes.length})</h3>
+        <h3 className="tab-heading">{t("Todas las notas del curso ({count})", { count: allNotes.length })}</h3>
         {allNotes.length === 0 ? (
-          <p className="muted">Aún no has escrito ninguna nota.</p>
+          <p className="muted">{t("Aún no has escrito ninguna nota.")}</p>
         ) : (
           <ul className="notes-tab__list">
             {allNotes.map((entry) => {
@@ -61,7 +62,11 @@ export default function NotesTab({ lecture, note, allNotes, onChange, onSelect, 
                 >
                   <span className="note-card__where muted">
                     <Icon name="note" size={13} />
-                    Sección {entry.section.index} · Clase {entry.lecture.index}. {entry.lecture.title}
+                    {t("Sección {section} · Clase {n}. {title}", {
+                      section: entry.section.index,
+                      n: entry.lecture.index,
+                      title: entry.lecture.title,
+                    })}
                   </span>
                   {format === "md" ? (
                     <span
@@ -73,14 +78,14 @@ export default function NotesTab({ lecture, note, allNotes, onChange, onSelect, 
                   )}
                 </button>
                 {moments.length > 0 && (
-                  <div className="note-card__moments" aria-label="Momentos de la nota">
+                  <div className="note-card__moments" aria-label={t("Momentos de la nota")}>
                     {moments.slice(0, CARD_MOMENTS).map((moment, index) => (
                       <button
                         key={`${moment.seconds}-${index}`}
                         type="button"
                         className="note-time"
                         onClick={() => jumpTo(entry.lecture, moment.seconds)}
-                        title={moment.text ? `Ir a ${moment.label}: ${moment.text}` : `Ir a ${moment.label}`}
+                        title={t("Ir a {time}", { time: moment.text ? `${moment.label}: ${moment.text}` : moment.label })}
                       >
                         <Icon name="clock" size={11} />
                         {moment.label}

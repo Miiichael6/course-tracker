@@ -1,3 +1,4 @@
+import { t } from "../../i18n";
 import type { Lecture, Section } from "../../types";
 import { SHORTCUT_HINTS } from "../../utils/shortcuts";
 import Icon from "../Icon";
@@ -35,7 +36,7 @@ export default function LectureToolbar({
     <div className="lecture-toolbar">
       <div className="lecture-toolbar__heading">
         <p className="muted">
-          Sección {section.index}: {section.title}
+          {t("Sección {n}: {title}", { n: section.index, title: section.title })}
         </p>
         <h2>
           {lecture.index}. {lecture.title}
@@ -43,28 +44,28 @@ export default function LectureToolbar({
       </div>
 
       <div className="lecture-toolbar__actions">
-        <button className="button button--ghost" onClick={onPrevious} disabled={!hasPrevious} title={`Clase anterior (${SHORTCUT_HINTS.previous})`}>
-          <Icon name="back" /> Anterior
+        <button className="button button--ghost" onClick={onPrevious} disabled={!hasPrevious} title={t("Clase anterior ({shortcut})", { shortcut: SHORTCUT_HINTS.previous() })}>
+          <Icon name="back" /> {t("Anterior")}
         </button>
-        <button className="button button--ghost" onClick={onNext} disabled={!hasNext} title={`Clase siguiente (${SHORTCUT_HINTS.next})`}>
-          Siguiente <Icon name="forward" />
+        <button className="button button--ghost" onClick={onNext} disabled={!hasNext} title={t("Clase siguiente ({shortcut})", { shortcut: SHORTCUT_HINTS.next() })}>
+          {t("Siguiente")} <Icon name="forward" />
         </button>
         <button
           className={`button button--ghost ${completed ? "is-done" : ""}`}
           onClick={onToggleComplete}
           aria-pressed={completed}
         >
-          <Icon name="check" /> {completed ? "Completada" : "Marcar completada"}
+          <Icon name="check" /> {completed ? t("Completada") : t("Marcar completada")}
         </button>
         {isMedia && (
-          <button className="icon-button" onClick={onOpenExternally} title="Abrir con el reproductor del sistema">
+          <button className="icon-button" onClick={onOpenExternally} title={t("Abrir con el reproductor del sistema")}>
             <Icon name="external" />
           </button>
         )}
-        <label className="switch" title="Pasar sola a la siguiente clase al terminar">
+        <label className="switch" title={t("Pasar sola a la siguiente clase al terminar")}>
           <input type="checkbox" checked={autoplay} onChange={(event) => onAutoplayChange(event.target.checked)} />
           <span className="switch__track" />
-          Reproducción automática
+          {t("Reproducción automática")}
         </label>
       </div>
     </div>

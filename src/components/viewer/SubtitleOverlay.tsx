@@ -1,5 +1,6 @@
 import { useRef, useState, type PointerEvent } from "react";
 import { useActiveCues } from "../../hooks/useActiveCues";
+import { t } from "../../i18n";
 import { loadSubtitlePosition, saveSubtitlePosition } from "../../utils/preferences";
 import { DEFAULT_SUBTITLE_POSITION, moveSubtitlePosition, type SubtitlePosition } from "../../utils/subtitlePosition";
 
@@ -51,7 +52,7 @@ export default function SubtitleOverlay({ video }: { video: HTMLVideoElement | n
           className="subtitle-box"
           data-interactive
           style={{ left: `${position.x * 100}%`, top: `${position.y * 100}%` }}
-          title="Arrastra para mover los subtítulos · doble clic para devolverlos abajo"
+          title={t("Arrastra para mover los subtítulos · doble clic para devolverlos abajo")}
           onPointerDown={startDrag}
           onPointerMove={moveDrag}
           onPointerUp={endDrag}

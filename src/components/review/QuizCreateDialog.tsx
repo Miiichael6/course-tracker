@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useCopySkill } from "../../hooks/useCopySkill";
+import { t } from "../../i18n";
 import type { Course, Lecture } from "../../types";
 import { isMediaLecture } from "../../utils/course";
 import { quizState, transcriptPath, type CourseQuizzes } from "../../utils/review/quiz";
@@ -41,7 +42,7 @@ export default function QuizCreateDialog({ course, durations, quizzes, suggested
   const chosen = lectures.filter((lecture) => selected.has(lecture.id));
 
   return (
-    <ReviewDialog title="Crear quizzes con Claude" className="review-dialog--create" onClose={onClose}>
+    <ReviewDialog title={t("Crear quizzes con Claude")} className="review-dialog--create" onClose={onClose}>
       <VideoPicker sections={sections} quizzes={quizzes} selected={selected} onChange={setSelected} />
       <div className="quiz-steps">
         <CopySkillStep chosen={chosen} state={copyState} onCopy={() => copy(chosen)} />

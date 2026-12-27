@@ -1,11 +1,12 @@
 import type { CSSProperties } from "react";
+import { t } from "../../i18n";
 import { TEXT_THEMES, type TextTheme } from "../../utils/readingStyle";
 import Icon, { type IconName } from "../Icon";
 
-const OPTIONS: Record<TextTheme, { icon: IconName; label: string }> = {
-  light: { icon: "sun", label: "Fondo claro" },
-  dark: { icon: "moon", label: "Fondo oscuro" },
-  image: { icon: "image", label: "Fondo con tu imagen" },
+const OPTIONS: Record<TextTheme, { icon: IconName; label: () => string }> = {
+  light: { icon: "sun", label: () => t("Fondo claro") },
+  dark: { icon: "moon", label: () => t("Fondo oscuro") },
+  image: { icon: "image", label: () => t("Fondo con tu imagen") },
 };
 
 interface Props {
@@ -25,13 +26,13 @@ export default function ReadingThemeSwitch({ theme, hasBackground, onChange, onP
   };
 
   const titleOf = (option: TextTheme) =>
-    option === "image" && theme === "image" ? "Cambiar la imagen de fondo" : OPTIONS[option].label;
+    option === "image" && theme === "image" ? t("Cambiar la imagen de fondo") : OPTIONS[option].label();
 
   return (
     <div
       className="reading-theme"
       role="radiogroup"
-      aria-label="Fondo del texto"
+      aria-label={t("Fondo del texto")}
       style={{ "--active-index": TEXT_THEMES.indexOf(theme) } as CSSProperties}
     >
       <span className="reading-theme__thumb" aria-hidden="true" />

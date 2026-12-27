@@ -1,3 +1,4 @@
+import { t, tn } from "../../i18n";
 import type { Lecture } from "../../types";
 import type { Exercise } from "../../utils/review/exercises";
 import { isPerfect, type Outcome } from "../../utils/review/grading";
@@ -25,7 +26,8 @@ function score(exercises: Exercise[], results: Record<string, Outcome>): string 
   const answered = exercises.filter(({ id }) => results[id]);
   const solved = answered.filter(({ id }) => isPerfect(results[id])).length;
   const unanswered = exercises.length - answered.length;
-  return `${solved} de ${exercises.length} resueltas${unanswered > 0 ? ` · ${unanswered} sin responder` : ""}`;
+  const summary = t("{solved} de {total} resueltas", { solved, total: exercises.length });
+  return unanswered > 0 ? `${summary} · ${tn("{n} sin responder", unanswered)}` : summary;
 }
 
 /** How each video's quiz went, and why the others had none. */
@@ -34,7 +36,7 @@ export default function QuizSummary({ played, skipped, results, onRestart }: Pro
   return (
     <section className="review-card">
       <div className="review-card__body">
-        <h3 className="review-card__prompt">Resultado</h3>
+        <h3 className="review-card__prompt">{t("Resultado")}</h3>
         <dl className="quiz-results">
           {played.map(({ lecture, exercises }) => (
             <div key={lecture.id}>
@@ -45,7 +47,7 @@ export default function QuizSummary({ played, skipped, results, onRestart }: Pro
         </dl>
         {skipped.length > 0 && (
           <>
-            <h4 className="quiz-results__heading">Videos sin quiz</h4>
+            <h4 className="quiz-results__heading">{t("Videos sin quiz")}</h4>
             <dl className="quiz-results quiz-results--skipped">
               {skipped.map(({ lecture, state }) => (
                 <div key={lecture.id}>
@@ -59,10 +61,10 @@ export default function QuizSummary({ played, skipped, results, onRestart }: Pro
       </div>
       <footer className="review-card__footer">
         <button className="button button--ghost" onClick={onRestart}>
-          Empezar de nuevo
+          {t("Empezar de nuevo")}
         </button>
         <button className="button" onClick={close} autoFocus>
-          Terminar
+          {t("Terminar")}
         </button>
       </footer>
     </section>

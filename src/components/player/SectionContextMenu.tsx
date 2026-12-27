@@ -1,3 +1,4 @@
+import { t } from "../../i18n";
 import type { Lecture, Section } from "../../types";
 import { isMediaLecture } from "../../utils/course";
 import { quizState } from "../../utils/review/quiz";
@@ -29,10 +30,10 @@ function quizItems(section: Section, quiz: QuizActions): ContextMenuItem[] {
   const videos = section.lectures.filter(isMediaLecture);
   const states = new Set(videos.map((lecture) => quizState(lecture, quiz.quizzes).status));
   const items: ContextMenuItem[] = [];
-  if (states.has("ready")) items.push({ icon: "gamepad", label: "Sesión de quiz", onSelect: () => quiz.onPlay(videos) });
-  else if (!states.has("pending")) items.push({ icon: "gamepad", label: "Esta sección no tiene quiz" });
+  if (states.has("ready")) items.push({ icon: "gamepad", label: t("Sesión de quiz"), onSelect: () => quiz.onPlay(videos) });
+  else if (!states.has("pending")) items.push({ icon: "gamepad", label: t("Esta sección no tiene quiz") });
   if (states.has("ready") || states.has("pending") || states.has("none")) {
-    items.push({ icon: "copy", label: "Crear quizzes de la sección", onSelect: () => quiz.onCreate(videos) });
+    items.push({ icon: "copy", label: t("Crear quizzes de la sección"), onSelect: () => quiz.onCreate(videos) });
   }
   return items;
 }
@@ -57,32 +58,32 @@ export default function SectionContextMenu({
   const items: ContextMenuItem[] = [
     {
       icon: "play",
-      label: pending.length > 0 ? "Continuar la sección" : "Ver la sección desde el inicio",
+      label: pending.length > 0 ? t("Continuar la sección") : t("Ver la sección desde el inicio"),
       onSelect: section.lectures.length > 0 ? () => onSelect(pending[0] ?? section.lectures[0]) : undefined,
     },
     "separator",
     {
       icon: "check",
-      label: "Marcar la sección como completada",
+      label: t("Marcar la sección como completada"),
       onSelect: pending.length > 0 ? () => onSetComplete(section.lectures, true) : undefined,
     },
     {
       icon: "close",
-      label: "Desmarcar toda la sección",
+      label: t("Desmarcar toda la sección"),
       onSelect: anyDone ? () => onSetComplete(section.lectures, false) : undefined,
     },
-    { icon: "check", label: "Marcar como completado hasta aquí", onSelect: () => onCompleteUpTo(section) },
+    { icon: "check", label: t("Marcar como completado hasta aquí"), onSelect: () => onCompleteUpTo(section) },
     "separator",
     ...quizItems(section, quiz),
     "separator",
     {
       icon: "tag",
-      label: "Materia de toda la sección…",
+      label: t("Materia de toda la sección…"),
       onSelect: section.lectures.length > 0 ? () => onPickSubject(section.lectures) : undefined,
     },
     "separator",
-    { icon: "folder", label: "Mostrar en la carpeta", onSelect: folder ? () => onReveal(folder) : undefined },
+    { icon: "folder", label: t("Mostrar en la carpeta"), onSelect: folder ? () => onReveal(folder) : undefined },
   ];
 
-  return <ContextMenu at={target} label={`Opciones de la sección ${section.title}`} items={items} onClose={onClose} />;
+  return <ContextMenu at={target} label={t("Opciones de la sección {title}", { title: section.title })} items={items} onClose={onClose} />;
 }

@@ -1,4 +1,6 @@
 import { useMemo } from "react";
+import { t } from "../../i18n";
+import { rich } from "../../i18n/rich";
 import { noteMoments } from "../../utils/timestamps";
 import Icon from "../Icon";
 
@@ -16,7 +18,9 @@ export default function NoteMoments({ note, canSeek, onSeek }: Props) {
   if (moments.length === 0) {
     return (
       <p className="note-moments__empty">
-        Aún no hay momentos. Usa <Icon name="clock" size={12} /> Marcar minuto (Ctrl+M) mientras ves el vídeo.
+        {rich("Aún no hay momentos. Usa {icon} Marcar minuto (Ctrl+M) mientras ves el vídeo.", {
+          icon: <Icon name="clock" size={12} />,
+        })}
       </p>
     );
   }
@@ -30,7 +34,7 @@ export default function NoteMoments({ note, canSeek, onSeek }: Props) {
               type="button"
               className="note-time"
               onClick={() => onSeek(moment.seconds)}
-              title={`Ir a ${moment.label}`}
+              title={t("Ir a {time}", { time: moment.label })}
             >
               <Icon name="clock" size={11} />
               {moment.label}
@@ -41,7 +45,7 @@ export default function NoteMoments({ note, canSeek, onSeek }: Props) {
               {moment.label}
             </span>
           )}
-          <span className="note-moments__text">{moment.text || "Sin texto"}</span>
+          <span className="note-moments__text">{moment.text || t("Sin texto")}</span>
         </li>
       ))}
     </ol>

@@ -1,6 +1,7 @@
 import { open } from "@tauri-apps/plugin-dialog";
 import { useState } from "react";
 import { api } from "../api";
+import { t } from "../i18n";
 import { PICKABLE_IMAGE_EXTENSIONS } from "../utils/fileKinds";
 import {
   loadReadingBackground,
@@ -44,8 +45,8 @@ export function useReadingStyle() {
   /** Asks for an image, copies it into the app and shows it behind the text. */
   const pickBackground = async () => {
     const source = await open({
-      title: "Imagen de fondo para las clases de texto",
-      filters: [{ name: "Imágenes", extensions: PICKABLE_IMAGE_EXTENSIONS }],
+      title: t("Imagen de fondo para las clases de texto"),
+      filters: [{ name: t("Imágenes"), extensions: PICKABLE_IMAGE_EXTENSIONS }],
     });
     if (typeof source !== "string") return;
     try {

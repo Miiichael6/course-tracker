@@ -2,6 +2,7 @@ import { createPortal } from "react-dom";
 import { useNoiseSuppression } from "../../hooks/useNoiseSuppression";
 import { usePlayerSlot } from "../../hooks/usePlayerSlot";
 import { useVoiceBoost } from "../../hooks/useVoiceBoost";
+import { t } from "../../i18n";
 import MenuSwitchItem from "./MenuSwitchItem";
 
 /**
@@ -35,16 +36,16 @@ export default function VoiceSwitches({ stage }: Props) {
     <>
       <MenuSwitchItem
         icon="voice"
-        label="Voz clara"
-        description="Realza la voz e iguala el volumen"
+        label={t("Voz clara")}
+        description={t("Realza la voz e iguala el volumen")}
         checked={voiceBoost.enabled}
         onToggle={voiceBoost.toggle}
       />
       {noiseSuppression.available && (
         <MenuSwitchItem
           icon="denoise"
-          label="Quitar ruido"
-          description="Quita el ruido de fondo constante: aire acondicionado, ventilador, soplido del micrófono"
+          label={t("Quitar ruido")}
+          description={t("Quita el ruido de fondo constante: aire acondicionado, ventilador, soplido del micrófono")}
           checked={noiseSuppression.enabled}
           onToggle={noiseSuppression.toggle}
         />

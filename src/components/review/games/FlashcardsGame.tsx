@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { playSound } from "../../../audio/gameSounds";
+import { t } from "../../../i18n";
 import type { FlashcardsExercise } from "../../../utils/review/exercises";
 import { gradeParts } from "../../../utils/review/grading";
 import Icon from "../../Icon";
@@ -46,7 +47,7 @@ export default function FlashcardsGame({ exercise, onOutcome }: GameProps<Flashc
   return (
     <div className="review-flashcards">
       <p className="review-hint">
-        Tarjeta {known.length + 1} de {cards.length}
+        {t("Tarjeta {n} de {total}", { n: known.length + 1, total: cards.length })}
       </p>
       {/* Keyed so the next card comes in on its front instead of flipping back with its answer in view. */}
       <button
@@ -57,7 +58,7 @@ export default function FlashcardsGame({ exercise, onOutcome }: GameProps<Flashc
         <span className="review-flashcard__inner">
           <span className="review-flashcard__face" aria-hidden={flipped}>
             {card.front}
-            <small>Haz clic para voltearla</small>
+            <small>{t("Haz clic para voltearla")}</small>
           </span>
           <span className="review-flashcard__face review-flashcard__face--back" aria-hidden={!flipped}>
             {card.back}
@@ -66,10 +67,10 @@ export default function FlashcardsGame({ exercise, onOutcome }: GameProps<Flashc
       </button>
       <div className={`review-flashcards__actions ${flipped ? "" : "is-hidden"}`}>
         <button className="button button--ghost" onClick={() => answer(false)}>
-          No la recordaba
+          {t("No la recordaba")}
         </button>
         <button className="button" onClick={() => answer(true)}>
-          La sabía
+          {t("La sabía")}
         </button>
       </div>
     </div>

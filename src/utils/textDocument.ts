@@ -1,4 +1,5 @@
 import { marked } from "marked";
+import { t } from "../i18n";
 import { escapeHtml, linkifyText, readableUrl, soleUrl } from "./linkify";
 import { findReadingFont, type ReadingFontId, type TextTheme } from "./readingStyle";
 
@@ -58,10 +59,10 @@ export function isMarkdown(ext: string): boolean {
 function linkCard(url: URL): string {
   const { host, path } = readableUrl(url);
   return `<a class="link-card" href="${escapeHtml(url.href)}">
-    <span class="link-card__label">Enlace externo</span>
+    <span class="link-card__label">${escapeHtml(t("Enlace externo"))}</span>
     <span class="link-card__host">${escapeHtml(host)}</span>
     ${path ? `<span class="link-card__path">${escapeHtml(path)}</span>` : ""}
-    <span class="link-card__action">Abrir en el navegador</span>
+    <span class="link-card__action">${escapeHtml(t("Abrir en el navegador"))}</span>
   </a>`;
 }
 
@@ -82,5 +83,5 @@ export function buildTextDocument(text: string, ext: string, baseHref: string, l
   const variables = `--reading-font: ${findReadingFont(look.font).stack};${
     look.backgroundUrl ? ` --reading-background: url("${look.backgroundUrl}");` : ""
   }`;
-  return `<!doctype html><html lang="es" data-theme="${theme}" style="${escapeHtml(variables)}"><head><meta charset="utf-8"><base href="${baseHref}" target="_blank"><style>${DOCUMENT_STYLE}</style></head><body>${body}</body></html>`;
+  return `<!doctype html><html data-theme="${theme}" style="${escapeHtml(variables)}"><head><meta charset="utf-8"><base href="${baseHref}" target="_blank"><style>${DOCUMENT_STYLE}</style></head><body>${body}</body></html>`;
 }

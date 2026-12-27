@@ -1,3 +1,4 @@
+import { t, tn } from "../i18n";
 import type { Progress, Section } from "../types";
 import { formatLength } from "./format";
 
@@ -25,9 +26,7 @@ export function sectionRemaining(section: Section, progress: Progress): SectionR
 
 /** "Te faltan 12 min para terminar la sección", in lectures when the time isn't known. */
 export function remainingLabel({ lectures, seconds }: SectionRemaining): string {
-  if (lectures === 0) return "Sección terminada";
-  if (seconds >= SECONDS_PER_MINUTE) return `Te faltan ${formatLength(seconds)} para terminar la sección`;
-  return lectures === 1
-    ? "Te falta 1 clase para terminar la sección"
-    : `Te faltan ${lectures} clases para terminar la sección`;
+  if (lectures === 0) return t("Sección terminada");
+  if (seconds >= SECONDS_PER_MINUTE) return t("Te faltan {time} para terminar la sección", { time: formatLength(seconds) });
+  return tn("Te faltan {n} clases para terminar la sección", lectures);
 }

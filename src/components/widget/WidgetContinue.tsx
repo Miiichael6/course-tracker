@@ -1,4 +1,5 @@
 import type { ContinueTarget } from "../../hooks/useContinueTarget";
+import { t } from "../../i18n";
 import { formatClock } from "../../utils/format";
 import Icon from "../Icon";
 
@@ -6,7 +7,7 @@ import Icon from "../Icon";
 function timeLabel(target: ContinueTarget): string | null {
   if (!target.duration) return null;
   if (target.position <= 0) return formatClock(target.duration);
-  return `quedan ${formatClock(target.duration - target.position)}`;
+  return t("quedan {time}", { time: formatClock(target.duration - target.position) });
 }
 
 interface Props {
@@ -22,10 +23,10 @@ export default function WidgetContinue({ target, onContinue }: Props) {
       <div className="widget__continue">
         <span className="widget__lecture">
           <span className="widget__course">Pirate Course Tracker</span>
-          <strong className="widget__title">Abre un curso para empezar</strong>
+          <strong className="widget__title">{t("Abre un curso para empezar")}</strong>
         </span>
         <button className="button button--small widget__button" onClick={onContinue}>
-          Abrir
+          {t("Abrir")}
         </button>
       </div>
     );
@@ -42,12 +43,17 @@ export default function WidgetContinue({ target, onContinue }: Props) {
           {target.entry.lecture.title}
         </strong>
         <span className="widget__meta">
-          Sección {target.entry.section.index} · {target.coursePercent} % del curso
-          {time && ` · ${time}`}
+          {[
+            t("Sección {n}", { n: target.entry.section.index }),
+            t("{percent} % del curso", { percent: target.coursePercent }),
+            time,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
         </span>
       </span>
       <button className="button button--small widget__button" onClick={onContinue}>
-        <Icon name="play" size={14} /> Continuar
+        <Icon name="play" size={14} /> {t("Continuar")}
       </button>
     </div>
   );

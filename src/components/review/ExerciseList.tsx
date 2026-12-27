@@ -1,6 +1,7 @@
 import { Fragment } from "react";
 import { playSound } from "../../audio/gameSounds";
 import type { Exercise } from "../../utils/review/exercises";
+import { gameName } from "../../utils/review/gameTypes";
 import { isPerfect, verdictOf, type Outcome, type Verdict } from "../../utils/review/grading";
 import Icon from "../Icon";
 import ExerciseGroupFold from "./ExerciseGroupFold";
@@ -40,7 +41,8 @@ export default function ExerciseList({ label, groups, currentId, results, checke
     <div className="review-dialog__side">
       <nav className="review-dialog__list" aria-label={label}>
         {groups.map(({ title, exercises }) => {
-          const buttons = exercises.map(({ id, name }, index) => {
+          const buttons = exercises.map((exercise, index) => {
+            const { id } = exercise;
             const result = results[id];
             const solved = result !== undefined && isPerfect(result);
             const state = result ? (solved ? "is-right" : "is-wrong") : "";
@@ -57,7 +59,7 @@ export default function ExerciseList({ label, groups, currentId, results, checke
                 <span className={`review-dialog__mark ${state}`}>
                   {result ? <Icon name={solved ? "check" : "close"} size={12} /> : index + 1}
                 </span>
-                {name}
+                {gameName(exercise)}
               </button>
             );
           });

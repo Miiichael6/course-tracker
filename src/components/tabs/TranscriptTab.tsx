@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { api } from "../../api";
+import { t, tn } from "../../i18n";
 import Icon from "../Icon";
 import { subtitlePlainText, transcriptParagraphs } from "../../utils/transcript";
 
@@ -41,9 +42,9 @@ export default function TranscriptTab({ path }: { path: string }) {
   const pattern = needle ? new RegExp(`(${escapeRegExp(needle)})`, "gi") : null;
   const matches = pattern ? (text.match(pattern)?.length ?? 0) : 0;
 
-  if (status.kind === "loading") return <p className="tab-empty muted">Cargando transcripción…</p>;
+  if (status.kind === "loading") return <p className="tab-empty muted">{t("Cargando transcripción…")}</p>;
   if (status.kind === "error") return <p className="tab-empty">{status.message}</p>;
-  if (paragraphs.length === 0) return <p className="tab-empty muted">La transcripción está vacía.</p>;
+  if (paragraphs.length === 0) return <p className="tab-empty muted">{t("La transcripción está vacía.")}</p>;
 
   const copy = () =>
     navigator.clipboard.writeText(text).then(() => {
@@ -58,18 +59,18 @@ export default function TranscriptTab({ path }: { path: string }) {
           <Icon name="search" size={16} />
           <input
             type="search"
-            placeholder="Buscar en la transcripción"
+            placeholder={t("Buscar en la transcripción")}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
-          {needle && <span className="muted">{matches === 1 ? "1 resultado" : `${matches} resultados`}</span>}
+          {needle && <span className="muted">{tn("{n} resultados", matches)}</span>}
         </label>
         <span className="transcript-tab__meta muted">
-          {words.toLocaleString("es")} palabras · {Math.max(1, Math.round(words / 200))} min de lectura
+          {tn("{n} palabras", words)} · {tn("{n} min de lectura", Math.max(1, Math.round(words / 200)))}
         </span>
         <button className="button button--ghost button--small" onClick={copy}>
           <Icon name={copied ? "check" : "file"} size={16} />
-          {copied ? "Copiada" : "Copiar"}
+          {copied ? t("Copiada") : t("Copiar")}
         </button>
       </div>
       <div className="transcript-tab__text">

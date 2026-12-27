@@ -1,13 +1,14 @@
+import { t } from "../i18n";
 import { findAccent, type AccentId } from "./accentPalette";
 
 /** Shadows the user can choose for cards, panels and dialogs. The first one is the default. */
 export const SHADOW_STYLES = [
-  { id: "mixed", label: "Mixta", title: "Puntos en lo pequeño y rayas en los paneles grandes" },
-  { id: "dots", label: "Puntos", title: "Puntos en todas las sombras" },
-  { id: "bars", label: "Rayas", title: "Rayas diagonales en todas las sombras" },
-  { id: "grid", label: "Rejilla", title: "Líneas cruzadas en todas las sombras" },
-  { id: "plain", label: "Plana", title: "Color plano, sin trama" },
-  { id: "none", label: "Ninguna", title: "Sin sombras" },
+  { id: "mixed", label: () => t("Mixta"), title: () => t("Puntos en lo pequeño y rayas en los paneles grandes") },
+  { id: "dots", label: () => t("Puntos"), title: () => t("Puntos en todas las sombras") },
+  { id: "bars", label: () => t("Rayas"), title: () => t("Rayas diagonales en todas las sombras") },
+  { id: "grid", label: () => t("Rejilla"), title: () => t("Líneas cruzadas en todas las sombras") },
+  { id: "plain", label: () => t("Plana"), title: () => t("Color plano, sin trama") },
+  { id: "none", label: () => t("Ninguna"), title: () => t("Sin sombras") },
 ] as const;
 
 export type ShadowStyle = (typeof SHADOW_STYLES)[number]["id"];

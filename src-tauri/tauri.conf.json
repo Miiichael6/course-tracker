@@ -52,7 +52,14 @@
     "windows": {
       "nsis": {
         "languages": [
-          "Spanish"
+          "Spanish",
+          "English",
+          "PortugueseBR",
+          "French",
+          "Italian",
+          "Russian",
+          "Indonesian",
+          "Vietnamese"
         ],
         "installMode": "currentUser"
       }

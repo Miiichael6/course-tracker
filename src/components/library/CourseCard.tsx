@@ -1,5 +1,6 @@
 import { useCourseCover } from "../../hooks/useCourseCover";
 import { useCallback, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { t, tn } from "../../i18n";
 import type { LibraryItem } from "../../types";
 import { formatRelative, percent } from "../../utils/format";
 import { staleDays } from "../../utils/stale";
@@ -64,6 +65,19 @@ export default function CourseCard({
   const [renaming, setRenaming] = useState(false);
   const closeMenu = useCallback(() => setMenu(null), []);
 
+  // React moves the cards in the page when they change order, which would replay their entrance.
+  const [firstOrder] = useState(order);
+  const [settled, setSettled] = useState(false);
+  if (!settled && order !== firstOrder) setSettled(true);
+
+  // The star celebrates only when the course becomes a favorite, not when the library opens.
+  const [wasFavorite, setWasFavorite] = useState(item.favorite);
+  const [justMarked, setJustMarked] = useState(false);
+  if (item.favorite !== wasFavorite) {
+    setWasFavorite(item.favorite);
+    setJustMarked(item.favorite);
+  }
+
   const openMenu = (event: MouseEvent) => {
     // The name field keeps the native menu, with cut, copy and paste.
     if (event.target instanceof HTMLTextAreaElement) return;
@@ -81,38 +95,39 @@ export default function CourseCard({
   };
 
   const menuItems: ContextMenuItem[] = [
-    { icon: "play", label: "Abrir curso", onSelect: () => onOpen(item), disabled: !item.exists },
-    { icon: "folder", label: "Mostrar en la carpeta", onSelect: () => onReveal(item), disabled: !item.exists },
+    { icon: "play", label: t("Abrir curso"), onSelect: () => onOpen(item), disabled: !item.exists },
+    { icon: "folder", label: t("Mostrar en la carpeta"), onSelect: () => onReveal(item), disabled: !item.exists },
     {
       icon: "star",
-      label: item.favorite ? "Quitar de favoritos" : "Marcar como favorito",
+      label: item.favorite ? t("Quitar de favoritos") : t("Marcar como favorito"),
       onSelect: () => onToggleFavorite(item),
     },
     "separator",
-    { icon: "pencil", label: "Cambiar nombre", onSelect: () => setRenaming(true) },
+    { icon: "pencil", label: t("Cambiar nombre"), onSelect: () => setRenaming(true) },
     ...(item.customTitle !== null
-      ? [{ icon: "back", label: "Usar el nombre de la carpeta", onSelect: () => onRename(item, null) } as const]
+      ? [{ icon: "back", label: t("Usar el nombre de la carpeta"), onSelect: () => onRename(item, null) } as const]
       : []),
-    { icon: "image", label: "Elegir una portada…", onSelect: () => onPickCover(item), disabled: !item.exists },
+    { icon: "image", label: t("Elegir una portada…"), onSelect: () => onPickCover(item), disabled: !item.exists },
     ...(item.coverImage !== null
       ? [
           {
             icon: "video",
-            label: "Usar un fotograma del curso",
+            label: t("Usar un fotograma del curso"),
             onSelect: () => onResetCover(item),
             disabled: !item.exists,
           } as const,
         ]
       : []),
     "separator",
-    { icon: "trash", label: "Quitar de la biblioteca", onSelect: () => onRemove(item), danger: true },
+    { icon: "trash", label: t("Quitar de la biblioteca"), onSelect: () => onRemove(item), danger: true },
   ];
 
   return (
     <>
       <article
         onContextMenu={openMenu}
-        className={`course-card ${item.exists ? "" : "course-card--missing"}`}
+        data-flip={item.id}
+        className={`course-card ${item.exists ? "" : "course-card--missing"} ${settled ? "is-settled" : ""} ${justMarked ? "is-just-marked" : ""}`}
         style={{ "--stagger": order } as CSSProperties}
       >
         <div className="course-card__media">
@@ -120,9 +135,9 @@ export default function CourseCard({
             className="course-card__cover"
             style={{ background: `hsl(${hue} 36% 31%)` }}
             onClick={() => onOpen(item)}
-            aria-label={`Abrir ${item.title}`}
+            aria-label={t("Abrir {title}", { title: item.title })}
             disabled={!item.exists}
-            title={item.exists ? "Abrir curso" : "La carpeta ya no existe"}
+            title={item.exists ? t("Abrir curso") : t("La carpeta ya no existe")}
           >
             {cover ? (
               <img className="course-card__image" src={cover} alt="" />
@@ -135,7 +150,12 @@ export default function CourseCard({
               </span>
             )}
           </button>
-          <FavoriteToggle favorite={item.favorite} onToggle={() => onToggleFavorite(item)} />
+          <FavoriteToggle
+            favorite={item.favorite}
+            celebrating={justMarked}
+            onToggle={() => onToggleFavorite(item)}
+            onCelebrated={() => setJustMarked(false)}
+          />
         </div>
 
         <div className="course-card__body">
@@ -157,8 +177,8 @@ export default function CourseCard({
               onClick={toggleMenu}
               aria-haspopup="menu"
               aria-expanded={menu !== null}
-              aria-label={`Opciones de ${item.title}`}
-              title="Opciones"
+              aria-label={t("Opciones de {title}", { title: item.title })}
+              title={t("Opciones")}
             >
               <Icon name="more" size={18} />
             </button>
@@ -167,42 +187,44 @@ export default function CourseCard({
 
           {item.exists ? (
             <>
-              <div className="progress" aria-label={`${done} % completado`}>
+              <div className="progress" aria-label={t("{percent} % completado", { percent: done })}>
                 <div className="progress__fill" style={{ width: `${done}%` }} />
               </div>
               {finished ? (
                 <p className="course-card__meta course-card__meta--done">
-                  <Icon name="check" size={14} /> Completado · {item.totalLectures} clases
+                  <Icon name="check" size={14} /> {tn("Completado · {n} clases", item.totalLectures)}
                 </p>
               ) : (
                 <p className="course-card__meta">
-                  {item.completed} de {item.totalLectures} clases · {done} %
+                  {tn("{done} de {n} clases · {percent} %", item.totalLectures, { done: item.completed, percent: done })}
                 </p>
               )}
             </>
           ) : (
             <p className="course-card__warning">
-              <Icon name="alert" size={14} /> Carpeta no encontrada
+              <Icon name="alert" size={14} /> {t("Carpeta no encontrada")}
             </p>
           )}
 
           <footer className="course-card__footer">
             <span className="muted">
-              {idleDays !== null ? `Hace ${idleDays} días · ¿lo retomas?` : `Abierto ${formatRelative(item.lastOpened)}`}
+              {idleDays !== null
+                ? tn("Hace {n} días · ¿lo retomas?", idleDays)
+                : t("Abierto {when}", { when: formatRelative(item.lastOpened) })}
             </span>
             {item.exists ? (
               <button className="button button--small button--ghost" onClick={() => onOpen(item)}>
-                {finished ? "Repasar" : started ? "Continuar" : "Empezar"}
+                {finished ? t("Repasar") : started ? t("Continuar") : t("Empezar")}
               </button>
             ) : (
               <button className="button button--small button--ghost" onClick={() => onRemove(item)}>
-                Quitar
+                {t("Quitar")}
               </button>
             )}
           </footer>
         </div>
       </article>
-      {menu && <ContextMenu at={menu} label={`Opciones de ${item.title}`} items={menuItems} onClose={closeMenu} />}
+      {menu && <ContextMenu at={menu} label={t("Opciones de {title}", { title: item.title })} items={menuItems} onClose={closeMenu} />}
     </>
   );
 }

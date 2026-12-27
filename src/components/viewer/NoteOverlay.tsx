@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { t } from "../../i18n";
 import Icon from "../Icon";
 import NoteEditor from "../notes/NoteEditor";
 
@@ -29,7 +30,7 @@ export default function NoteOverlay({ title, text, onChange }: NoteOverlayProps)
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [open]);
 
-  const label = `${open ? "Ocultar" : "Mostrar"} la nota de la clase`;
+  const label = open ? t("Ocultar la nota de la clase") : t("Mostrar la nota de la clase");
   const hasNote = text.trim().length > 0;
 
   return (

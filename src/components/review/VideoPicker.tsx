@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { t, tn } from "../../i18n";
 import type { Lecture, Section } from "../../types";
 import { quizState, transcriptPath, type CourseQuizzes, type QuizState } from "../../utils/review/quiz";
 import Icon from "../Icon";
@@ -16,11 +17,11 @@ const hasTranscript = (lecture: Lecture) => transcriptPath(lecture) !== null;
 function stateLabel(state: QuizState): string | null {
   switch (state.status) {
     case "ready":
-      return `Quiz listo · ${state.exercises.length} ${state.exercises.length === 1 ? "pregunta" : "preguntas"}`;
+      return tn("Quiz listo · {n} preguntas", state.exercises.length);
     case "none":
-      return `Sin quiz: ${state.reason}`;
+      return t("Sin quiz: {reason}", { reason: state.reason });
     case "no-transcript":
-      return "Sin transcripción";
+      return t("Sin transcripción");
     case "pending":
       return null;
   }
@@ -56,7 +57,7 @@ export default function VideoPicker({ sections, quizzes, selected, onChange }: P
 
   return (
     <div className="quiz-picker">
-      <GroupCheckbox label="Todos los videos" lectures={all} selected={selected} onToggle={toggle} />
+      <GroupCheckbox label={t("Todos los videos")} lectures={all} selected={selected} onToggle={toggle} />
       <div className="quiz-picker__list">
         {sections.map((section) => (
           <section key={section.id}>
@@ -72,8 +73,8 @@ export default function VideoPicker({ sections, quizzes, selected, onChange }: P
                 className="icon-button"
                 onClick={() => toggleFold(section.id)}
                 aria-expanded={unfolded.has(section.id)}
-                aria-label={`Videos de ${section.title}`}
-                title={unfolded.has(section.id) ? "Plegar" : "Desplegar"}
+                aria-label={t("Videos de {title}", { title: section.title })}
+                title={unfolded.has(section.id) ? t("Plegar") : t("Desplegar")}
               >
                 <Icon name="chevronDown" className={`fold-chevron ${unfolded.has(section.id) ? "is-open" : ""}`} />
               </button>
@@ -130,7 +131,7 @@ function GroupCheckbox({ label, lectures, selected, onToggle }: GroupCheckboxPro
       />
       <span>{label}</span>
       <small>
-        {count} de {lectures.length}
+        {t("{done} de {total}", { done: count, total: lectures.length })}
       </small>
     </label>
   );

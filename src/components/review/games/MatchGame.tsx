@@ -1,4 +1,5 @@
 import { slotZone, useSlotGame } from "../../../hooks/useSlotGame";
+import { t } from "../../../i18n";
 import type { MatchExercise } from "../../../utils/review/exercises";
 import ChipBank from "./ChipBank";
 import ChipSlot from "./ChipSlot";
@@ -11,7 +12,7 @@ export default function MatchGame({ exercise, checked, onOutcome }: GameProps<Ma
 
   return (
     <div ref={chips.boardRef}>
-      <p className="review-hint">Arrastra cada definición a su concepto, o haz clic en ella y luego en el espacio.</p>
+      <p className="review-hint">{t("Arrastra cada definición a su concepto, o haz clic en ella y luego en el espacio.")}</p>
       <dl className="review-pairs">
         {pairs.map((pair, index) => (
           <div className="review-pair" key={pair.term}>
@@ -19,8 +20,8 @@ export default function MatchGame({ exercise, checked, onOutcome }: GameProps<Ma
             <dd>
               <ChipSlot
                 zone={slotZone(index)}
-                name={`Definición de ${pair.term}`}
-                placeholder="Suelta aquí su definición"
+                name={t("Definición de {term}", { term: pair.term })}
+                placeholder={t("Suelta aquí su definición")}
                 answer={pair.definition}
                 chips={chips}
                 labelOf={labelOf}

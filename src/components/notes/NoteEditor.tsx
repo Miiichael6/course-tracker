@@ -9,6 +9,7 @@ import {
 } from "react";
 import { seekActiveMedia, useActiveMedia } from "../../hooks/useActiveMedia";
 import { useNoteFormat } from "../../hooks/useNoteFormat";
+import { t } from "../../i18n";
 import { highlightMarkdown } from "../../utils/markdownHighlight";
 import { iconSvg, renderNoteMarkdown } from "../../utils/noteMarkdown";
 import { NOTE_FORMATS, type NoteFormat, type NoteView } from "../../utils/preferences";
@@ -17,10 +18,10 @@ import Icon, { type IconName } from "../Icon";
 import NoteMoments from "./NoteMoments";
 
 const FORMAT_LABELS: Record<NoteFormat, string> = { txt: "TXT", md: "MD" };
-const VIEW_OPTIONS: Record<NoteView, { label: string; icon: IconName }> = {
-  edit: { label: "Escribir", icon: "pencil" },
-  preview: { label: "Vista previa", icon: "eye" },
-  moments: { label: "Momentos", icon: "clock" },
+const VIEW_OPTIONS: Record<NoteView, { label: () => string; icon: IconName }> = {
+  edit: { label: () => t("Escribir"), icon: "pencil" },
+  preview: { label: () => t("Vista previa"), icon: "eye" },
+  moments: { label: () => t("Momentos"), icon: "clock" },
 };
 
 /** Preview only exists for markdown; plain text is written or listed by moments. */
@@ -60,14 +61,14 @@ function handlePreviewClick(event: MouseEvent<HTMLElement>) {
     button.classList.add(icon === "check" ? "is-copied" : "is-failed");
     setTimeout(() => {
       button.innerHTML = iconSvg("copy", 14);
-      button.title = "Copiar código";
-      button.setAttribute("aria-label", "Copiar código");
+      button.title = t("Copiar código");
+      button.setAttribute("aria-label", t("Copiar código"));
       button.classList.remove("is-copied", "is-failed");
     }, COPIED_FOR_MS);
   };
   navigator.clipboard.writeText(code).then(
-    () => show("check", "¡Copiado!"),
-    () => show("alert", "No se pudo copiar"),
+    () => show("check", t("¡Copiado!")),
+    () => show("alert", t("No se pudo copiar")),
   );
 }
 
@@ -128,7 +129,7 @@ export default function NoteEditor({ heading, note, onChange, compact = false, a
           <div
             className="segmented segmented--small"
             role="radiogroup"
-            aria-label="Modo de la nota"
+            aria-label={t("Modo de la nota")}
             style={{ "--options": views.length, "--selected": views.indexOf(view) } as CSSProperties}
           >
             {views.map((option) => (
@@ -141,14 +142,14 @@ export default function NoteEditor({ heading, note, onChange, compact = false, a
                 onClick={() => setView(option)}
               >
                 <Icon name={VIEW_OPTIONS[option].icon} size={12} />
-                {VIEW_OPTIONS[option].label}
+                {VIEW_OPTIONS[option].label()}
               </button>
             ))}
           </div>
           <div
             className="segmented segmented--small"
             role="radiogroup"
-            aria-label="Formato de la nota"
+            aria-label={t("Formato de la nota")}
             style={{ "--options": NOTE_FORMATS.length, "--selected": NOTE_FORMATS.indexOf(format) } as CSSProperties}
           >
             {NOTE_FORMATS.map((option) => (
@@ -159,7 +160,7 @@ export default function NoteEditor({ heading, note, onChange, compact = false, a
                 aria-checked={format === option}
                 className={`segmented__option ${format === option ? "is-selected" : ""}`}
                 onClick={() => setFormat(option)}
-                title={option === "md" ? "Markdown: **negrita**, # títulos, - listas…" : "Texto plano"}
+                title={option === "md" ? t("Markdown: **negrita**, # títulos, - listas…") : t("Texto plano")}
               >
                 {FORMAT_LABELS[option]}
               </button>
@@ -170,10 +171,10 @@ export default function NoteEditor({ heading, note, onChange, compact = false, a
               type="button"
               className="note-editor__mark"
               onClick={insertMark}
-              title={`Escribir el minuto actual del vídeo (${MARK_SHORTCUT})`}
+              title={t("Escribir el minuto actual del vídeo ({shortcut})", { shortcut: MARK_SHORTCUT })}
             >
               <Icon name="clock" size={12} />
-              Marcar minuto
+              {t("Marcar minuto")}
             </button>
           )}
         </div>
@@ -189,13 +190,13 @@ export default function NoteEditor({ heading, note, onChange, compact = false, a
             onDoubleClick={(event) => {
               if (!(event.target as HTMLElement).closest(".note-code__bar, [data-seek]")) setView("edit");
             }}
-            title="Doble clic para editar"
+            title={t("Doble clic para editar")}
             // Rendered by utils/noteMarkdown: raw html escaped, only safe links.
             dangerouslySetInnerHTML={{ __html: preview }}
           />
         ) : (
           <p className="note-editor__preview note-editor__preview--empty muted">
-            Nada que mostrar todavía. Pasa a «Escribir» para empezar tu nota.
+            {t("Nada que mostrar todavía. Pasa a «Escribir» para empezar tu nota.")}
           </p>
         )
       ) : (
@@ -222,8 +223,8 @@ export default function NoteEditor({ heading, note, onChange, compact = false, a
             }}
             placeholder={
               markdown
-                ? `Escribe en Markdown: # Título, **negrita**, - lista, \`código\`… ${MARK_SHORTCUT} marca el minuto. Se guarda solo.`
-                : `Escribe aquí tus apuntes de esta clase. ${MARK_SHORTCUT} marca el minuto del vídeo. Se guardan solos.`
+                ? t("Escribe en Markdown: # Título, **negrita**, - lista, `código`… {shortcut} marca el minuto. Se guarda solo.", { shortcut: MARK_SHORTCUT })
+                : t("Escribe aquí tus apuntes de esta clase. {shortcut} marca el minuto del vídeo. Se guardan solos.", { shortcut: MARK_SHORTCUT })
             }
             spellCheck={!markdown}
             autoFocus={autoFocus}

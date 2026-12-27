@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties } from "react";
+import { language, t } from "../../i18n";
 import type { Lecture, Progress, Resource, Section } from "../../types";
 import { watchedFraction, type SectionStats } from "../../utils/course";
 import { formatClock, formatLength } from "../../utils/format";
@@ -97,7 +98,7 @@ export default function SectionItem({
       >
         <span className="section-item__heading">
           <strong>
-            Sección {section.index}: {section.title}
+            {t("Sección {n}: {title}", { n: section.index, title: section.title })}
           </strong>
           <span className="section-item__summary">{summary}</span>
         </span>
@@ -136,8 +137,8 @@ export default function SectionItem({
                     aria-pressed={isDone}
                     title={
                       isDone
-                        ? "Completada · pulsa para desmarcarla"
-                        : `${Math.round(watched * 100)} % visto · pulsa para marcarla completada`
+                        ? t("Completada · pulsa para desmarcarla")
+                        : t("{percent} % visto · pulsa para marcarla completada", { percent: Math.round(watched * 100) })
                     }
                   >
                     <ProgressRing value={watched} size={LECTURE_RING_SIZE} done={isDone} />
@@ -153,11 +154,11 @@ export default function SectionItem({
                       <span className="lecture-row__meta">
                         <Icon name={LECTURE_KIND_ICONS[lecture.kind]} size={14} />
                         {duration ? formatClock(duration) : lecture.ext.toUpperCase()}
-                        {subject && subject.localeCompare(lecture.title, "es", { sensitivity: "base" }) !== 0 && (
+                        {subject && subject.localeCompare(lecture.title, language, { sensitivity: "base" }) !== 0 && (
                           <SubjectChip name={subject} color={subjectColors.get(subject)} onClick={() => onSelect(lecture)} />
                         )}
                         {!hasResources && quizButton}
-                        {quiz?.status === "none" && <span title={quiz.reason}>· Sin quiz</span>}
+                        {quiz?.status === "none" && <span title={quiz.reason}>· {t("Sin quiz")}</span>}
                       </span>
                     </span>
                   </div>

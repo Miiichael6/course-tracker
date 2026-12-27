@@ -6,6 +6,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use crate::i18n;
 use crate::scanner::{Course, LectureKind};
 
 /// Hex digits of the course id used to pick its cover video.
@@ -35,7 +36,8 @@ pub fn save_custom(dir: &Path, course_id: &str, source: &Path) -> Result<PathBuf
     let ext = source.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
     let stamp = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or(0);
     let target = dir.join(format!("{course_id}-{stamp}.{ext}"));
-    fs::copy(source, &target).map_err(|e| format!("No se pudo copiar la imagen: {e}"))?;
+    fs::copy(source, &target)
+        .map_err(|e| i18n::t("No se pudo copiar la imagen: {error}", &[("error", &e.to_string())]))?;
     Ok(target)
 }
 

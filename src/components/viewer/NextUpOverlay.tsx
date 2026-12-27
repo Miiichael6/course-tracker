@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { t } from "../../i18n";
 import type { Lecture } from "../../types";
 import Icon from "../Icon";
 
@@ -27,17 +28,17 @@ export default function NextUpOverlay({ next, countdown, onPlay, onCancel }: Pro
   }, [countdown, remaining, onPlay]);
 
   return (
-    <div className="next-up" role="dialog" aria-label="Siguiente clase">
-      <span className="next-up__label">{countdown ? `Siguiente en ${remaining} s` : "Siguiente clase"}</span>
+    <div className="next-up" role="dialog" aria-label={t("Siguiente clase")}>
+      <span className="next-up__label">{countdown ? t("Siguiente en {seconds} s", { seconds: remaining }) : t("Siguiente clase")}</span>
       <strong className="next-up__title">
         {next.index}. {next.title}
       </strong>
       <div className="next-up__actions">
         <button className="button" onClick={onPlay}>
-          <Icon name="play" /> Reproducir ahora
+          <Icon name="play" /> {t("Reproducir ahora")}
         </button>
         <button className="button button--ghost" onClick={onCancel}>
-          Cancelar
+          {t("Cancelar")}
         </button>
       </div>
     </div>

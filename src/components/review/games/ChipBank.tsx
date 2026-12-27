@@ -1,4 +1,5 @@
 import { BANK_ZONE, type ChipPlacement } from "../../../hooks/useChipPlacement";
+import { t } from "../../../i18n";
 import { chipsIn } from "../../../utils/review/placement";
 import Chip from "./Chip";
 
@@ -15,7 +16,7 @@ export default function ChipBank({ chips, labelOf }: Props) {
       {waiting.map((id) => (
         <Chip key={id} id={id} label={labelOf(id)} chips={chips} disabled={false} />
       ))}
-      {waiting.length === 0 && <span className="review-bank__empty">Todo colocado</span>}
+      {waiting.length === 0 && <span className="review-bank__empty">{t("Todo colocado")}</span>}
     </div>
   );
 }

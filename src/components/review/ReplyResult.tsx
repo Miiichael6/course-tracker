@@ -1,3 +1,4 @@
+import { t, tn } from "../../i18n";
 import type { Lecture } from "../../types";
 import { describeGames } from "../../utils/review/gameTypes";
 import type { ParsedReply } from "../../utils/review/quizReply";
@@ -22,7 +23,7 @@ export default function ReplyResult({ result: { quizzes, problems }, lectures, o
             return (
               <div key={id}>
                 <dt>{title}</dt>
-                <dd>{quiz.status === "ready" ? describeGames(quiz.exercises) : `Sin quiz: ${quiz.reason}`}</dd>
+                <dd>{quiz.status === "ready" ? describeGames(quiz.exercises) : t("Sin quiz: {reason}", { reason: quiz.reason })}</dd>
               </div>
             );
           })}
@@ -37,7 +38,7 @@ export default function ReplyResult({ result: { quizzes, problems }, lectures, o
       )}
       {ready.length > 0 && (
         <button className="button" onClick={() => onPlay(ready)}>
-          <Icon name="play" size={16} /> {ready.length === 1 ? "Empezar el quiz" : `Empezar los ${ready.length} quizzes`}
+          <Icon name="play" size={16} /> {ready.length === 1 ? t("Empezar el quiz") : tn("Empezar los {n} quizzes", ready.length)}
         </button>
       )}
     </>

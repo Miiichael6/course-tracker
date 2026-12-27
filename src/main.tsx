@@ -1,12 +1,14 @@
-import React from "react";
+import React, { useSyncExternalStore } from "react";
 import ReactDOM from "react-dom/client";
 import { setTheme } from "@tauri-apps/api/app";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { api } from "./api";
 import App from "./App";
 import DesktopWidget from "./components/widget/DesktopWidget";
+import { followLanguage, language, onLanguageChange } from "./i18n";
 import { disableNativeContextMenu } from "./utils/nativeContextMenu";
 import { loadColorScheme } from "./utils/preferences";
+import "driver.js/dist/driver.css";
 import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/library.css";
@@ -28,9 +30,22 @@ if (import.meta.env.PROD) disableNativeContextMenu();
 // Light or dark as the user left it, before the window shows.
 setTheme(loadColorScheme()).catch(() => {});
 
-ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
-  <React.StrictMode>{isWidget ? <DesktopWidget /> : <App />}</React.StrictMode>,
-);
+/** Renders everything again, keeping its state, when the language changes. */
+function Root() {
+  useSyncExternalStore(onLanguageChange, () => language);
+  return isWidget ? <DesktopWidget /> : <App />;
+}
+
+function render() {
+  ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
+    <React.StrictMode>
+      <Root />
+    </React.StrictMode>,
+  );
+  // Las ventanas arrancan ocultas (tauri.conf.json y widget.rs → "visible": false) para evitar el
+  // destello blanco del WebView. Se muestran tras el primer frame pintado.
+  requestAnimationFrame(() => requestAnimationFrame(isWidget ? showWidget : showApp));
+}
 
 /** The widget appears without taking the focus from whatever the user is doing. */
 function showWidget() {
@@ -46,6 +61,12 @@ function showApp() {
     .catch(() => {});
 }
 
-// Las ventanas arrancan ocultas (tauri.conf.json y widget.rs → "visible": false) para evitar el
-// destello blanco del WebView. Se muestran tras el primer frame pintado.
-requestAnimationFrame(() => requestAnimationFrame(isWidget ? showWidget : showApp));
+if (isWidget) {
+  followLanguage();
+  render();
+} else {
+  // The app tells its language to the tray, the reminders and the scanner before asking them for anything.
+  const shareLanguage = () => api.setLanguage(language).catch(() => {});
+  onLanguageChange(shareLanguage);
+  shareLanguage().then(render);
+}

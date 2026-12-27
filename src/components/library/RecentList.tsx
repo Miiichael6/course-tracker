@@ -1,4 +1,5 @@
 import { useRecentThumbnails, recentKey } from "../../hooks/useRecentThumbnails";
+import { t } from "../../i18n";
 import type { RecentItem } from "../../types";
 import RecentLectureRow from "./RecentLectureRow";
 
@@ -12,7 +13,7 @@ export default function RecentList({ items, onOpen }: Props) {
   const thumbnails = useRecentThumbnails(items);
 
   if (items.length === 0) {
-    return <p className="tab-empty">Aún no has visto ninguna clase. Las que abras aparecerán aquí.</p>;
+    return <p className="tab-empty">{t("Aún no has visto ninguna clase. Las que abras aparecerán aquí.")}</p>;
   }
 
   return (

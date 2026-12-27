@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api";
+import { t } from "../i18n";
 import type { Outcome } from "../utils/review/grading";
 import type { CourseQuizzes } from "../utils/review/quiz";
 
@@ -29,7 +30,7 @@ export function useQuizzes(courseId: string) {
   /** Adds quizzes, replacing the ones those lectures had. Rejects if they can't be saved. */
   const addQuizzes = useCallback(
     async (added: CourseQuizzes) => {
-      if (!latest.current) throw new Error("Los quizzes de este curso no se han podido cargar");
+      if (!latest.current) throw new Error(t("Los quizzes de este curso no se han podido cargar"));
       const next = { ...latest.current, ...added };
       await api.saveQuizzes(courseId, next);
       latest.current = next;
@@ -45,7 +46,7 @@ export function useQuizzes(courseId: string) {
       setQuizzes(next);
       api.saveQuizzes(courseId, next).then(
         () => setError(null),
-        (e) => setError(`No se pudo guardar el resultado del quiz: ${e}`),
+        (e) => setError(t("No se pudo guardar el resultado del quiz: {error}", { error: String(e) })),
       );
     },
     [courseId],

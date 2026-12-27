@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { fileUrl } from "../../api";
+import { t } from "../../i18n";
 import type { Resource } from "../../types";
 import type { PreviewKind } from "../../utils/fileKinds";
 import { formatBytes } from "../../utils/format";
@@ -43,12 +44,12 @@ export default function ResourcePreview({ resource, kind, onOpenExternally, onRe
             <span className="muted">{formatBytes(resource.size)}</span>
           </div>
           <button className="button button--ghost button--small" onClick={onOpenExternally}>
-            <Icon name="external" size={16} /> Abrir con el sistema
+            <Icon name="external" size={16} /> {t("Abrir con el sistema")}
           </button>
           <button className="button button--ghost button--small" onClick={onReveal}>
-            <Icon name="folder" size={16} /> Mostrar en carpeta
+            <Icon name="folder" size={16} /> {t("Mostrar en carpeta")}
           </button>
-          <button className="icon-button" onClick={onClose} title="Cerrar (Esc)">
+          <button className="icon-button" onClick={onClose} title={t("Cerrar (Esc)")}>
             <Icon name="close" size={16} />
           </button>
         </header>

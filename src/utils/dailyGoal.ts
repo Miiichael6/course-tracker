@@ -1,3 +1,6 @@
+import { t, tn } from "../i18n";
+import { formatLength } from "./format";
+
 export const GOAL_UNITS = ["lectures", "minutes"] as const;
 export type GoalUnit = (typeof GOAL_UNITS)[number];
 
@@ -9,7 +12,7 @@ export interface DailyGoal {
 }
 
 interface UnitRules {
-  label: string;
+  label: () => string;
   min: number;
   max: number;
   /** What one click on − / + changes. */
@@ -18,10 +21,11 @@ interface UnitRules {
 }
 
 const MINUTES_PER_HOUR = 60;
+const SECONDS_PER_MINUTE = 60;
 
 export const UNIT_RULES: Record<GoalUnit, UnitRules> = {
-  lectures: { label: "Clases", min: 1, max: 30, step: 1, default: 3 },
-  minutes: { label: "Tiempo", min: 15, max: 8 * MINUTES_PER_HOUR, step: 15, default: 30 },
+  lectures: { label: () => t("Clases"), min: 1, max: 30, step: 1, default: 3 },
+  minutes: { label: () => t("Tiempo"), min: 15, max: 8 * MINUTES_PER_HOUR, step: 15, default: 30 },
 };
 
 export const DEFAULT_DAILY_GOAL: DailyGoal = { unit: "lectures", amount: UNIT_RULES.lectures.default, courseIds: [] };
@@ -54,9 +58,5 @@ export function withCourseTracked(goal: DailyGoal, courseId: string, tracked: bo
 
 /** "3 clases", "1 clase", "45 min", "1 h 30 min". */
 export function formatGoalAmount(unit: GoalUnit, amount: number): string {
-  if (unit === "lectures") return `${amount} ${amount === 1 ? "clase" : "clases"}`;
-  const hours = Math.floor(amount / MINUTES_PER_HOUR);
-  const minutes = Math.floor(amount % MINUTES_PER_HOUR);
-  if (hours === 0) return `${minutes} min`;
-  return minutes === 0 ? `${hours} h` : `${hours} h ${minutes} min`;
+  return unit === "lectures" ? tn("{n} clases", amount) : formatLength(Math.floor(amount) * SECONDS_PER_MINUTE);
 }

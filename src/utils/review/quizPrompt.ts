@@ -1,3 +1,5 @@
+import { language } from "../../i18n";
+import { gameLabels } from "./gameTypes";
 import skill from "./quiz-skill.md?raw";
 
 /** Speaking pace used to guess the length of a video whose duration isn't known yet. */
@@ -40,7 +42,14 @@ function videoBlock({ id, title, seconds, transcript }: VideoMaterial): string {
   ].join("\n");
 }
 
+/** The skill with its "%…%" filled in: the names of the minigames and the language of the quizzes, both as the app shows. */
+function localizedSkill(): string {
+  const languageName = new Intl.DisplayNames("es", { type: "language" }).of(language) ?? language;
+  const values: Record<string, string> = { ...gameLabels(), idioma: languageName };
+  return skill.trim().replace(/%([\w-]+)%/g, (token, name: string) => values[name] ?? token);
+}
+
 /** Everything Claude needs in one paste: the skill and the transcripts. */
 export function buildQuizPrompt(videos: VideoMaterial[]): string {
-  return [skill.trim(), ...videos.map(videoBlock)].join("\n\n");
+  return [localizedSkill(), ...videos.map(videoBlock)].join("\n\n");
 }

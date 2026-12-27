@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { playSound } from "../../../audio/gameSounds";
+import { t } from "../../../i18n";
 import type { FindBugExercise } from "../../../utils/review/exercises";
 import { gradeParts } from "../../../utils/review/grading";
 import CodeLine from "../CodeLine";
@@ -58,7 +59,7 @@ export default function FindBugGame({ exercise, checked, onOutcome }: GameProps<
       </div>
       {checked && (
         <p className="review-fix">
-          <span>La línea {bugLine + 1} debería ser:</span>
+          <span>{t("La línea {n} debería ser:", { n: bugLine + 1 })}</span>
           <CodeLine source={fix} language={code.language} />
         </p>
       )}

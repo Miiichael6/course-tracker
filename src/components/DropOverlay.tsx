@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import Icon from "./Icon";
 
 export default function DropOverlay() {
@@ -5,7 +6,7 @@ export default function DropOverlay() {
     <div className="drop-overlay">
       <div className="drop-overlay__box">
         <Icon name="upload" size={40} />
-        <p>Suelta la carpeta del curso para abrirlo</p>
+        <p>{t("Suelta la carpeta del curso para abrirlo")}</p>
       </div>
     </div>
   );

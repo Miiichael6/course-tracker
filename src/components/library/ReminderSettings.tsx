@@ -1,4 +1,5 @@
 import { useBackgroundSettings } from "../../hooks/useBackgroundSettings";
+import { t } from "../../i18n";
 import type { BackgroundSettings } from "../../types";
 
 type Toggle = keyof Pick<BackgroundSettings, "enabled" | "closeToTray" | "startWithWindows" | "showWidget">;
@@ -29,15 +30,15 @@ export default function ReminderSettings() {
   const toggle = (key: Toggle) => (checked: boolean) => update({ [key]: checked });
 
   return (
-    <section className="reminder-settings" aria-label="Recordatorio, bandeja y widget">
+    <section className="reminder-settings" aria-label={t("Recordatorio, bandeja y widget")}>
       <SwitchRow
-        label="Recordatorio diario"
-        hint="Un aviso al día si aún no cumpliste la meta"
+        label={t("Recordatorio diario")}
+        hint={t("Un aviso al día si aún no cumpliste la meta")}
         checked={settings.enabled}
         onChange={toggle("enabled")}
       />
       <label className="daily-goal__row reminder-settings__row">
-        <span className="daily-goal__label">Hora del aviso</span>
+        <span className="daily-goal__label">{t("Hora del aviso")}</span>
         <input
           type="time"
           className="reminder-settings__time"
@@ -49,18 +50,18 @@ export default function ReminderSettings() {
         />
       </label>
       <SwitchRow
-        label="Minimizar a la bandeja al cerrar"
-        hint="La app sigue en la bandeja para poder recordarte; «Salir» en su menú la cierra"
+        label={t("Minimizar a la bandeja al cerrar")}
+        hint={t("La app sigue en la bandeja para poder recordarte; «Salir» en su menú la cierra")}
         checked={settings.closeToTray}
         onChange={toggle("closeToTray")}
       />
       <SwitchRow
-        label="Widget en el escritorio"
-        hint="Racha, meta de hoy y la clase para continuar, sobre tu fondo de pantalla"
+        label={t("Widget en el escritorio")}
+        hint={t("Racha, meta de hoy y la clase para continuar, sobre tu fondo de pantalla")}
         checked={settings.showWidget}
         onChange={toggle("showWidget")}
       />
-      <SwitchRow label="Iniciar con Windows" checked={settings.startWithWindows} onChange={toggle("startWithWindows")} />
+      <SwitchRow label={t("Iniciar con Windows")} checked={settings.startWithWindows} onChange={toggle("startWithWindows")} />
       {error && <p className="reminder-settings__error">{error}</p>}
     </section>
   );

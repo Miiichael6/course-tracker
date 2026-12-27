@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { playSound } from "../../audio/gameSounds";
+import { t } from "../../i18n";
 import Icon from "../Icon";
 import Fold from "./Fold";
 
@@ -34,7 +35,7 @@ export default function ExerciseGroupFold({ title, solved, total, containsCurren
         >
           <Icon name="chevronDown" size={16} className={`fold-chevron ${open ? "is-open" : ""}`} />
           <span>{title}</span>
-          <small className={solved === total ? "is-done" : ""} title={`${solved} de ${total} resueltas`}>
+          <small className={solved === total ? "is-done" : ""} title={t("{solved} de {total} resueltas", { solved, total })}>
             {solved}/{total}
           </small>
         </button>

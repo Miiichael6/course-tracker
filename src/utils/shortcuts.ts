@@ -1,3 +1,5 @@
+import { t } from "../i18n";
+
 export type ShortcutAction = "next" | "previous" | "toggleSidebar" | "toggleTheater" | "toggleLights";
 
 /** Shift + letter, so plain letters and arrows stay free for the media player. */
@@ -9,12 +11,12 @@ const SHORTCUT_KEYS: Record<string, ShortcutAction> = {
   KeyL: "toggleLights",
 };
 
-export const SHORTCUT_HINTS: Record<ShortcutAction, string> = {
-  next: "Mayús+N",
-  previous: "Mayús+P",
-  toggleSidebar: "Mayús+T",
-  toggleTheater: "Mayús+C",
-  toggleLights: "Mayús+L",
+export const SHORTCUT_HINTS: Record<ShortcutAction, () => string> = {
+  next: () => t("Mayús+N"),
+  previous: () => t("Mayús+P"),
+  toggleSidebar: () => t("Mayús+T"),
+  toggleTheater: () => t("Mayús+C"),
+  toggleLights: () => t("Mayús+L"),
 };
 
 interface KeyPress {

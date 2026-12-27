@@ -1,3 +1,4 @@
+import { t } from "../../i18n";
 import type { Lecture } from "../../types";
 import type { Exercise } from "./exercises";
 import { isPerfect, type Outcome } from "./grading";
@@ -39,5 +40,5 @@ export function quizScore({ exercises, results = {} }: ReadyQuiz) {
 /** Why a lecture has no quiz to play. */
 export function missingQuizReason(state: Exclude<QuizState, { status: "ready" }>): string {
   if (state.status === "none") return state.reason;
-  return state.status === "pending" ? "Todavía no se ha creado" : "No tiene transcripción";
+  return state.status === "pending" ? t("Todavía no se ha creado") : t("No tiene transcripción");
 }

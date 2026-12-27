@@ -7,6 +7,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use chrono::{NaiveDate, NaiveDateTime};
 
+use crate::i18n;
 use crate::daily_goal::{date_key, goal_summary, DailyGoal, GoalSummary};
 use crate::history::{push_recent, RecentLecture};
 use crate::json_file;
@@ -93,6 +94,8 @@ struct Data {
     /// Local day ("AAAA-MM-DD") the last reminder went out.
     reminder_sent_on: Option<String>,
     widget: WidgetSettings,
+    /// Language of the interface; None until a page first tells it.
+    language: Option<String>,
 }
 
 pub struct Store {
@@ -220,7 +223,7 @@ impl Store {
 
     fn update_entry(&self, id: &str, change: impl FnOnce(&mut LibraryEntry)) -> Result<(), String> {
         let mut data = self.data.lock().unwrap();
-        let entry = data.library.iter_mut().find(|e| e.id == id).ok_or("El curso no está en la biblioteca")?;
+        let entry = data.library.iter_mut().find(|e| e.id == id).ok_or_else(|| i18n::t("El curso no está en la biblioteca", &[]))?;
         change(entry);
         self.persist(&data)
     }
@@ -283,13 +286,26 @@ impl Store {
         self.persist(&data)
     }
 
+    pub fn language(&self) -> Option<String> {
+        self.data.lock().unwrap().language.clone()
+    }
+
+    pub fn set_language(&self, language: String) -> Result<(), String> {
+        let mut data = self.data.lock().unwrap();
+        if data.language.as_ref() == Some(&language) {
+            return Ok(());
+        }
+        data.language = Some(language);
+        self.persist(&data)
+    }
+
     pub fn reminder_settings(&self) -> ReminderSettings {
         self.data.lock().unwrap().reminder.clone()
     }
 
     pub fn set_reminder_settings(&self, settings: ReminderSettings) -> Result<(), String> {
         if !is_valid_time(&settings.time) {
-            return Err(format!("Hora de recordatorio no válida: {}", settings.time));
+            return Err(i18n::t("Hora de recordatorio no válida: {time}", &[("time", &settings.time)]));
         }
         let mut data = self.data.lock().unwrap();
         data.reminder = settings;

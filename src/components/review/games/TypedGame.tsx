@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useState } from "react";
 import { playSound } from "../../../audio/gameSounds";
+import { t } from "../../../i18n";
 import type { TypedExercise } from "../../../utils/review/exercises";
 import { gradeParts, matchesTyped } from "../../../utils/review/grading";
 import { markClass, type GameProps } from "./gameProps";
@@ -19,7 +20,7 @@ export default function TypedGame({ exercise, checked, onOutcome }: GameProps<Ty
       <>
         <input
           className={`review-input ${markClass(checked, correct)}`}
-          aria-label={`Hueco ${index + 1}`}
+          aria-label={t("Hueco {n}", { n: index + 1 })}
           value={values[index]}
           readOnly={checked}
           spellCheck={false}
@@ -36,7 +37,7 @@ export default function TypedGame({ exercise, checked, onOutcome }: GameProps<Ty
 
   return (
     <>
-      <p className="review-hint">No importan las mayúsculas ni las tildes.</p>
+      <p className="review-hint">{t("No importan las mayúsculas ni las tildes.")}</p>
       <p className="review-cloze">
         {segments.map((segment, index) => (
           <Fragment key={index}>

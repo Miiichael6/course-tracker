@@ -1,6 +1,7 @@
 import { Marked } from "marked";
 import { escapeHtml } from "./linkify";
 import { ICON_PATHS, type IconName } from "../components/Icon";
+import { t } from "../i18n";
 import { highlightCode } from "./codeHighlight";
 import { TIMESTAMP_SOURCE, toSeconds } from "./timestamps";
 
@@ -37,9 +38,10 @@ function createRenderer(interactive: boolean) {
         },
         renderer(token) {
           const label = escapeHtml(token.label);
+          const title = t("Ir a {time}", { time: label });
           const icon = iconSvg("clock", 11);
           return interactive
-            ? `<button type="button" class="note-time" data-seek="${token.seconds}" title="Ir a ${label}">${icon}${label}</button>`
+            ? `<button type="button" class="note-time" data-seek="${token.seconds}" title="${escapeHtml(title)}">${icon}${label}</button>`
             : `<span class="note-time">${icon}${label}</span>`;
         },
       },
@@ -61,9 +63,10 @@ function createRenderer(interactive: boolean) {
       },
       code({ text, lang }) {
         const { html, language } = highlightCode(text, lang);
+        const copyLabel = escapeHtml(t("Copiar código"));
         const bar = interactive
           ? `<div class="note-code__bar"><span class="note-code__lang">${iconSvg("code", 12)}${escapeHtml(language)}</span>` +
-            `<button type="button" class="note-code__copy" data-copy-code aria-label="Copiar código" title="Copiar código">` +
+            `<button type="button" class="note-code__copy" data-copy-code aria-label="${copyLabel}" title="${copyLabel}">` +
             `${iconSvg("copy", 14)}</button></div>`
           : "";
         return `<div class="note-code">${bar}<pre><code class="hljs">${html}</code></pre></div>`;

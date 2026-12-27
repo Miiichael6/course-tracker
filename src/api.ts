@@ -9,6 +9,7 @@ import type {
   RecentLecture,
   StudyDay,
 } from "./types";
+import type { Language } from "./i18n";
 import type { DailyGoal } from "./utils/dailyGoal";
 import type { CourseQuizzes } from "./utils/review/quiz";
 
@@ -20,6 +21,7 @@ export const TRAY_HIDDEN_EVENT = "tray://hidden";
 export const WIDGET_REFRESH_EVENT = "widget://refresh";
 
 export const api = {
+  setLanguage: (language: Language) => invoke<void>("set_language", { language }),
   openCourse: (path: string) => invoke<Course>("open_course", { path }),
   scanCourse: (path: string) => invoke<Course>("scan_course", { path }),
   getLibrary: () => invoke<LibraryItem[]>("get_library"),

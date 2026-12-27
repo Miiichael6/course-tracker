@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 import { useDismiss } from "../../hooks/useDismiss";
+import { t } from "../../i18n";
 import type { Resource } from "../../types";
 import Icon from "../Icon";
 import { resourceIcon } from "../resourceIcon";
@@ -23,9 +24,9 @@ export default function ResourceMenu({ resources, onOpen }: Props) {
         className={`resource-menu__toggle ${open ? "is-open" : ""}`}
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        title="Recursos de esta clase"
+        title={t("Recursos de esta clase")}
       >
-        <Icon name="paperclip" size={14} /> Recursos
+        <Icon name="paperclip" size={14} /> {t("Recursos")}
       </button>
       {open && (
         <ul className="menu-list" role="menu">

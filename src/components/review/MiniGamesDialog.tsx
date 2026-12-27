@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import { useExerciseRun } from "../../hooks/useExerciseRun";
+import { t } from "../../i18n";
 import { isPerfect, type Outcome } from "../../utils/review/grading";
 import { SAMPLE_EXERCISES } from "../../utils/review/sampleExercises";
 import ExerciseCard from "./ExerciseCard";
@@ -26,13 +27,13 @@ export default function MiniGamesDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <ReviewDialog
-      title="Minijuegos de repaso"
-      status={`${solved} de ${SAMPLE_EXERCISES.length} resueltos`}
+      title={t("Minijuegos de repaso")}
+      status={t("{solved} de {total} resueltas", { solved, total: SAMPLE_EXERCISES.length })}
       actions={<SoundToggle />}
       onClose={onClose}
     >
       <ExerciseList
-        label="Minijuegos"
+        label={t("Minijuegos")}
         groups={GROUPS}
         currentId={exercise.id}
         results={results}

@@ -1,5 +1,6 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useEffect, useState } from "react";
+import { t } from "../../i18n";
 
 const appWindow = getCurrentWindow();
 
@@ -17,7 +18,7 @@ export default function WindowControls() {
 
   return (
     <div className="window-controls">
-      <button className="window-controls__button" onClick={() => appWindow.minimize()} title="Minimizar" aria-label="Minimizar">
+      <button className="window-controls__button" onClick={() => appWindow.minimize()} title={t("Minimizar")} aria-label={t("Minimizar")}>
         <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
           <path d="M0 5.5h10" stroke="currentColor" />
         </svg>
@@ -25,8 +26,8 @@ export default function WindowControls() {
       <button
         className="window-controls__button"
         onClick={() => appWindow.toggleMaximize()}
-        title={maximized ? "Restaurar" : "Maximizar"}
-        aria-label={maximized ? "Restaurar" : "Maximizar"}
+        title={maximized ? t("Restaurar") : t("Maximizar")}
+        aria-label={maximized ? t("Restaurar") : t("Maximizar")}
       >
         {maximized ? (
           <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" fill="none">
@@ -41,8 +42,8 @@ export default function WindowControls() {
       <button
         className="window-controls__button window-controls__button--close"
         onClick={() => appWindow.close()}
-        title="Cerrar"
-        aria-label="Cerrar"
+        title={t("Cerrar")}
+        aria-label={t("Cerrar")}
       >
         <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
           <path d="M0 0l10 10M10 0L0 10" stroke="currentColor" />

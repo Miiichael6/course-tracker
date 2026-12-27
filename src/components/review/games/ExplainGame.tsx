@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { playSound } from "../../../audio/gameSounds";
+import { t } from "../../../i18n";
 import type { ExplainExercise } from "../../../utils/review/exercises";
 import { gradeParts } from "../../../utils/review/grading";
 import type { GameProps } from "./gameProps";
@@ -20,8 +21,8 @@ export default function ExplainGame({ exercise, checked, onOutcome }: GameProps<
       <textarea
         className="review-textarea"
         rows={checked ? 3 : 6}
-        aria-label="Tu explicación"
-        placeholder="Escribe tu explicación sin mirar los apuntes…"
+        aria-label={t("Tu explicación")}
+        placeholder={t("Escribe tu explicación sin mirar los apuntes…")}
         value={text}
         readOnly={checked}
         onChange={(event) => {
@@ -31,9 +32,9 @@ export default function ExplainGame({ exercise, checked, onOutcome }: GameProps<
       />
       {checked && (
         <div className="review-model">
-          <h4>Una buena respuesta</h4>
+          <h4>{t("Una buena respuesta")}</h4>
           <p>{modelAnswer}</p>
-          <h4>¿Qué ideas mencionaste?</h4>
+          <h4>{t("¿Qué ideas mencionaste?")}</h4>
           {keyPoints.map((point, index) => (
             <label key={point}>
               <input

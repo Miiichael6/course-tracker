@@ -7,8 +7,6 @@ export interface CodeSample {
 
 interface ExerciseBase {
   id: string;
-  /** Name of the minigame as the gallery lists it. */
-  name: string;
   prompt: string;
   /** Why the answer is the answer, shown after checking. */
   explanation: string;

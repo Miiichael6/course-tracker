@@ -1,5 +1,7 @@
 use serde::{Deserialize, Serialize};
 
+use crate::i18n;
+
 /// What was studied of one course on one local day ("AAAA-MM-DD", as the frontend's clock says).
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(rename_all = "camelCase")]
@@ -29,7 +31,7 @@ fn is_date_key(date: &str) -> bool {
 /// date ("AAAA-MM-DD" sorts like the calendar) and then by course.
 pub fn add_study(log: &mut Vec<StudyDay>, batch: StudyBatch) -> Result<(), String> {
     if !is_date_key(batch.date) {
-        return Err(format!("Fecha de estudio no válida: {}", batch.date));
+        return Err(i18n::t("Fecha de estudio no válida: {date}", &[("date", batch.date)]));
     }
     let key = (batch.date, batch.course_id);
     match log.binary_search_by(|day| (day.date.as_str(), day.course_id.as_str()).cmp(&key)) {

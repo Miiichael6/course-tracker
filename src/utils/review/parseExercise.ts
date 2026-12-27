@@ -1,5 +1,5 @@
+import { t } from "../../i18n";
 import type { CodeSample, Exercise } from "./exercises";
-import { GAME_TYPES } from "./gameTypes";
 
 /** Turns a question written by Claude (see quiz-skill.md) into an exercise, or throws why it can't be used. */
 
@@ -13,7 +13,7 @@ export function isRecord(value: unknown): value is Raw {
 
 function text(raw: Raw, field: string): string {
   const value = raw[field];
-  if (typeof value !== "string" || value.trim() === "") throw new Error(`falta "${field}"`);
+  if (typeof value !== "string" || value.trim() === "") throw new Error(t('falta "{field}"', { field }));
   return value;
 }
 
@@ -23,32 +23,32 @@ function optionalText(raw: Raw, field: string): string {
 
 function list(raw: Raw, field: string, min: number): unknown[] {
   const value = raw[field];
-  if (!Array.isArray(value) || value.length < min) throw new Error(`"${field}" necesita al menos ${min}`);
+  if (!Array.isArray(value) || value.length < min) throw new Error(t('"{field}" necesita al menos {min}', { field, min }));
   return value;
 }
 
 function texts(raw: Raw, field: string, min: number): string[] {
   return list(raw, field, min).map((item) => {
-    if (typeof item !== "string" || item.trim() === "") throw new Error(`"${field}" tiene un texto vacío`);
+    if (typeof item !== "string" || item.trim() === "") throw new Error(t('"{field}" tiene un texto vacío', { field }));
     return item;
   });
 }
 
 function records(raw: Raw, field: string, min: number): Raw[] {
   return list(raw, field, min).map((item) => {
-    if (!isRecord(item)) throw new Error(`"${field}" no tiene el formato esperado`);
+    if (!isRecord(item)) throw new Error(t('"{field}" no tiene el formato esperado', { field }));
     return item;
   });
 }
 
 /** The games tell their pieces apart by their text. */
 function requireUnique(values: string[], field: string) {
-  if (new Set(values).size < values.length) throw new Error(`"${field}" tiene elementos repetidos`);
+  if (new Set(values).size < values.length) throw new Error(t('"{field}" tiene elementos repetidos', { field }));
 }
 
 function codeSample(raw: Raw): CodeSample {
   const { code } = raw;
-  if (!isRecord(code)) throw new Error('falta "code"');
+  if (!isRecord(code)) throw new Error(t('falta "{field}"', { field: "code" }));
   return { source: text(code, "source").replace(/\r\n?/g, "\n"), language: optionalText(code, "language") };
 }
 
@@ -56,7 +56,7 @@ function codeSample(raw: Raw): CodeSample {
 function cloze(raw: Raw): { segments: string[]; gaps: string[] } {
   // Splitting by a pattern with one group alternates what surrounds the gaps with the gaps.
   const parts = text(raw, "text").split(GAP);
-  if (parts.length < 2) throw new Error('"text" no tiene ningún hueco {{así}}');
+  if (parts.length < 2) throw new Error(t('"{field}" no tiene ningún hueco {example}', { field: "text", example: "{{…}}" }));
   return {
     segments: parts.filter((_, index) => index % 2 === 0),
     gaps: parts.filter((_, index) => index % 2 === 1).map((gap) => gap.trim()),
@@ -69,13 +69,12 @@ function parseChoice(raw: Raw) {
   const answers = texts(raw, "correct", 1);
   requireUnique(answers, "correct");
   const correct = answers.map((answer) => options.indexOf(answer));
-  if (correct.includes(-1)) throw new Error('"correct" no coincide con ninguna opción');
+  if (correct.includes(-1)) throw new Error(t('"{field}" no coincide con ninguna opción', { field: "correct" }));
   return {
     kind: "choice" as const,
     options,
     correct,
     ...(raw.code ? { code: codeSample(raw) } : {}),
-    ...(correct.length > 1 ? { name: "Elegir varias" } : {}),
   };
 }
 
@@ -87,7 +86,7 @@ function parseWordBank(raw: Raw) {
 function parseTyped(raw: Raw) {
   const { segments, gaps } = cloze(raw);
   const answers = gaps.map((gap) => gap.split("|").map((option) => option.trim()).filter(Boolean));
-  if (answers.some((accepted) => accepted.length === 0)) throw new Error("un hueco no tiene respuesta");
+  if (answers.some((accepted) => accepted.length === 0)) throw new Error(t("un hueco no tiene respuesta"));
   return { kind: "typed" as const, segments, answers };
 }
 
@@ -117,8 +116,8 @@ function parseFindBug(raw: Raw) {
   const faulty = text(raw, "bugLine").trim();
   const lines = code.source.split("\n").map((line) => line.trim());
   const bugLine = lines.indexOf(faulty);
-  if (bugLine === -1) throw new Error('"bugLine" no es una línea del código');
-  if (lines.lastIndexOf(faulty) !== bugLine) throw new Error('"bugLine" aparece más de una vez en el código');
+  if (bugLine === -1) throw new Error(t('"{field}" no es una línea del código', { field: "bugLine" }));
+  if (lines.lastIndexOf(faulty) !== bugLine) throw new Error(t('"{field}" aparece más de una vez en el código', { field: "bugLine" }));
   return { kind: "find-bug" as const, code, bugLine, fix: text(raw, "fix") };
 }
 
@@ -151,12 +150,11 @@ function isKind(type: unknown): type is Exercise["kind"] {
 }
 
 export function parseExercise(raw: unknown, id: string): Exercise {
-  if (!isRecord(raw)) throw new Error("no tiene el formato esperado");
+  if (!isRecord(raw)) throw new Error(t("no tiene el formato esperado"));
   const { type } = raw;
-  if (!isKind(type)) throw new Error(`el minijuego "${String(type)}" no existe`);
+  if (!isKind(type)) throw new Error(t('el minijuego "{type}" no existe', { type: String(type) }));
   return {
     id,
-    name: GAME_TYPES[type].name,
     prompt: text(raw, "prompt"),
     explanation: optionalText(raw, "explanation"),
     ...PARSERS[type](raw),

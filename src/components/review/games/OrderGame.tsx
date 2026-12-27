@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { playSound } from "../../../audio/gameSounds";
 import { useRowDrag } from "../../../hooks/useRowDrag";
+import { t } from "../../../i18n";
 import type { OrderExercise } from "../../../utils/review/exercises";
 import { gradeParts } from "../../../utils/review/grading";
 import { moveItem, shuffledIndexes } from "../../../utils/review/shuffle";
@@ -28,7 +29,7 @@ export default function OrderGame({ exercise, checked, onOutcome }: GameProps<Or
 
   return (
     <>
-      <p className="review-hint">Arrastra las filas o usa las flechas.</p>
+      <p className="review-hint">{t("Arrastra las filas o usa las flechas.")}</p>
       <ol className={`review-order ${dragging ? "is-sorting" : ""}`}>
         {order.map((item, position) => (
           <li key={item}>
@@ -37,12 +38,12 @@ export default function OrderGame({ exercise, checked, onOutcome }: GameProps<Or
               <span className="review-row__text">
                 {language ? <CodeLine source={items[item]} language={language} /> : items[item]}
               </span>
-              {checked && item !== position && <span className="review-solution">Va en el {item + 1}</span>}
+              {checked && item !== position && <span className="review-solution">{t("Va en el {n}", { n: item + 1 })}</span>}
               {!checked && (
                 <span className="review-row__arrows">
                   <button
                     className="icon-button review-row__up"
-                    aria-label={`Subir "${items[item]}"`}
+                    aria-label={t('Subir "{item}"', { item: items[item] })}
                     disabled={position === 0}
                     onClick={() => step(position, position - 1)}
                   >
@@ -50,7 +51,7 @@ export default function OrderGame({ exercise, checked, onOutcome }: GameProps<Or
                   </button>
                   <button
                     className="icon-button"
-                    aria-label={`Bajar "${items[item]}"`}
+                    aria-label={t('Bajar "{item}"', { item: items[item] })}
                     disabled={position === order.length - 1}
                     onClick={() => step(position, position + 1)}
                   >

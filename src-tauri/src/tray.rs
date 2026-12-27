@@ -4,6 +4,7 @@ use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{App, AppHandle, Emitter, Manager, Window, WindowEvent, Wry};
 
+use crate::i18n;
 use crate::store::Store;
 use crate::widget;
 
@@ -19,18 +20,25 @@ const CONTINUE_ID: &str = "continue";
 const WIDGET_ID: &str = "widget";
 const QUIT_ID: &str = "quit";
 
-/// The menu's widget check, kept so it follows the widget when the settings show or hide it.
-struct WidgetItem(CheckMenuItem<Wry>);
+/// The menu's items, kept so their texts follow the language, and the widget check follows the
+/// widget when the settings show or hide it.
+struct TrayItems {
+    open: MenuItem<Wry>,
+    resume: MenuItem<Wry>,
+    widget: CheckMenuItem<Wry>,
+    quit: MenuItem<Wry>,
+}
 
 pub fn create(app: &App) -> tauri::Result<()> {
-    let open = MenuItem::with_id(app, OPEN_ID, "Abrir", true, None::<&str>)?;
-    let resume = MenuItem::with_id(app, CONTINUE_ID, "Continuar estudiando", true, None::<&str>)?;
+    let open = MenuItem::with_id(app, OPEN_ID, "", true, None::<&str>)?;
+    let resume = MenuItem::with_id(app, CONTINUE_ID, "", true, None::<&str>)?;
     let widget_shown = app.state::<Store>().widget_settings().visible;
-    let widget_item = CheckMenuItem::with_id(app, WIDGET_ID, "Widget en el escritorio", true, widget_shown, None::<&str>)?;
-    let quit = MenuItem::with_id(app, QUIT_ID, "Salir", true, None::<&str>)?;
+    let widget = CheckMenuItem::with_id(app, WIDGET_ID, "", true, widget_shown, None::<&str>)?;
+    let quit = MenuItem::with_id(app, QUIT_ID, "", true, None::<&str>)?;
     let separator = PredefinedMenuItem::separator(app)?;
-    let menu = Menu::with_items(app, &[&open, &resume, &widget_item, &separator, &quit])?;
-    app.manage(WidgetItem(widget_item));
+    let menu = Menu::with_items(app, &[&open, &resume, &widget, &separator, &quit])?;
+    app.manage(TrayItems { open, resume, widget, quit });
+    translate(app.handle());
 
     let mut tray = TrayIconBuilder::new()
         .tooltip(TOOLTIP)
@@ -42,7 +50,7 @@ pub fn create(app: &App) -> tauri::Result<()> {
             WIDGET_ID => {
                 // The check already flipped itself; the widget follows it. Best effort: if the
                 // choice can't be saved, the widget still changes for this session.
-                let shown = app.state::<WidgetItem>().0.is_checked().unwrap_or(false);
+                let shown = app.state::<TrayItems>().widget.is_checked().unwrap_or(false);
                 let _ = widget::set_visible(app, shown);
             }
             QUIT_ID => app.exit(0),
@@ -60,6 +68,16 @@ pub fn create(app: &App) -> tauri::Result<()> {
     Ok(())
 }
 
+/// Writes the menu in the current language.
+pub fn translate(app: &AppHandle) {
+    let items = app.state::<TrayItems>();
+    // Best effort: an item that can't change keeps its previous text.
+    let _ = items.open.set_text(i18n::t("Abrir", &[]));
+    let _ = items.resume.set_text(i18n::t("Continuar estudiando", &[]));
+    let _ = items.widget.set_text(i18n::t("Widget en el escritorio", &[]));
+    let _ = items.quit.set_text(i18n::t("Salir", &[]));
+}
+
 /// Opens the main window on the lecture the library's "Continuar" card shows.
 pub fn continue_studying(app: &AppHandle) {
     show_main_window(app);
@@ -69,9 +87,9 @@ pub fn continue_studying(app: &AppHandle) {
 
 /// Keeps the menu's widget check in step with the widget.
 pub fn check_widget_item(app: &AppHandle, shown: bool) {
-    if let Some(item) = app.try_state::<WidgetItem>() {
+    if let Some(items) = app.try_state::<TrayItems>() {
         // Best effort: a wrong check only means one more click to get the wanted state.
-        let _ = item.0.set_checked(shown);
+        let _ = items.widget.set_checked(shown);
     }
 }
 

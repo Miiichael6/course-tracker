@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { SubjectFilterState } from "../../hooks/useSubjectFilter";
+import { t } from "../../i18n";
 import type { Course, Lecture, Progress, Resource, Section } from "../../types";
 import { filterSections, lectureExtensions, sectionStats } from "../../utils/course";
+import { glideScroll } from "../../utils/glide";
 import { completedBySubject, filterBySubjects, type CourseSubjects } from "../../utils/subjects";
 import Icon from "../Icon";
 import type { QuizActions } from "../review/quizActions";
@@ -11,6 +13,9 @@ import SectionContextMenu, { type SectionMenuTarget } from "./SectionContextMenu
 import SectionItem from "./SectionItem";
 import SubjectFilter from "./SubjectFilter";
 import SubjectMenu, { type SubjectMenuTarget } from "./SubjectMenu";
+
+/** Space left under the current lecture when the list scrolls down to it. */
+const LECTURE_SCROLL_GAP = 72;
 
 interface Props {
   course: Course;
@@ -112,22 +117,42 @@ export default function Sidebar({
   const filtering = query.trim() !== "" || activeExtension !== null || subjectFilter.selected.length > 0;
   const filterKey = filtering ? JSON.stringify([query.trim(), activeExtension, subjectFilter.selected]) : null;
 
-  // Keep the current lecture visible when it changes (after its section unfolds).
+  // Opening the course brings the current lecture's section to the top of the list. After that the list
+  // only moves when the new lecture is out of view, and to its section when that one changed too.
+  const locatedSection = useRef<Element | null>(null);
   useEffect(() => {
-    const frame = requestAnimationFrame(() =>
-      listRef.current?.querySelector(".lecture-row--current")?.scrollIntoView({ block: "nearest" }),
-    );
-    return () => cancelAnimationFrame(frame);
+    const list = listRef.current;
+    if (!list || currentId === null) return;
+    let toSection: boolean | null = null;
+    return glideScroll(list, (from) => {
+      const row = list.querySelector(".lecture-row--current");
+      const section = row?.closest(".section-item");
+      if (!row || !section) return null;
+      const origin = list.getBoundingClientRect().top + list.clientTop - list.scrollTop;
+      const sectionTop = section.getBoundingClientRect().top - origin;
+      const { top, bottom } = row.getBoundingClientRect();
+      // The section header stays pinned over the list, so what it covers isn't in view.
+      const highest = top - origin - (section.firstElementChild?.clientHeight ?? 0);
+      const lowest = bottom - origin - list.clientHeight;
+      if (toSection === null) {
+        const inView = from <= highest && from >= lowest;
+        toSection = locatedSection.current === null || (locatedSection.current !== section && !inView);
+        locatedSection.current = section;
+      }
+      // Far down a long section, its lecture wins: the pinned header still tells the section.
+      if (toSection) return Math.max(sectionTop, lowest + LECTURE_SCROLL_GAP);
+      return Math.min(Math.max(from, lowest), highest);
+    });
   }, [currentId]);
 
   return (
     <aside className="sidebar">
       <header className="sidebar__header">
-        <h2>Contenido del curso</h2>
-        <button className="icon-button" onClick={() => quiz.onCreate([])} title="Crear quizzes">
+        <h2>{t("Contenido del curso")}</h2>
+        <button className="icon-button" onClick={() => quiz.onCreate([])} title={t("Crear quizzes")}>
           <Icon name="gamepad" size={18} />
         </button>
-        <button className="icon-button" onClick={onClose} title="Ocultar">
+        <button className="icon-button" onClick={onClose} title={t("Ocultar")}>
           <Icon name="close" size={16} />
         </button>
       </header>
@@ -137,7 +162,7 @@ export default function Sidebar({
           <Icon name="search" size={16} />
           <input
             type="search"
-            placeholder="Buscar clase o extensión"
+            placeholder={t("Buscar clase o extensión")}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
@@ -147,9 +172,9 @@ export default function Sidebar({
             className="sidebar__types"
             aria-expanded={showTypes}
             onClick={() => setShowTypes(!showTypes)}
-            title="Filtrar por tipo de archivo"
+            title={t("Filtrar por tipo de archivo")}
           >
-            {activeExtension ?? "Tipo"} <Icon name="chevronDown" size={14} />
+            {activeExtension ?? t("Tipo")} <Icon name="chevronDown" size={14} />
           </button>
         )}
       </div>
@@ -189,10 +214,11 @@ export default function Sidebar({
           />
         ))}
         {sections.length === 0 && <p className="sidebar__empty muted">
-            Ninguna clase coincide
-            {query.trim() && <> con "{query.trim()}"</>}
-            {activeExtension && <> en archivos .{activeExtension}</>}
-            {subjectFilter.selected.length > 0 && <> en {subjectFilter.selected.join(", ")}</>}.
+            {t("Ninguna clase coincide con {filters}.", {
+              filters: [query.trim() && `"${query.trim()}"`, activeExtension && `.${activeExtension}`, ...subjectFilter.selected]
+                .filter(Boolean)
+                .join(", "),
+            })}
           </p>}
       </div>
       {menu && (

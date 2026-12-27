@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { t } from "../../i18n";
 import type { Lecture, Progress, Resource } from "../../types";
 import { courseStats, lecturesWithNotes, type LectureEntry } from "../../utils/course";
 import { loadLectureTab, saveLectureTab, LECTURE_TABS, type LectureTab } from "../../utils/preferences";
@@ -7,11 +8,11 @@ import OverviewTab from "./OverviewTab";
 import ResourcesTab from "./ResourcesTab";
 import TranscriptTab from "./TranscriptTab";
 
-const TAB_LABELS: Record<LectureTab, string> = {
-  overview: "Resumen",
-  transcript: "Transcripción",
-  resources: "Recursos",
-  notes: "Notas",
+const TAB_LABELS: Record<LectureTab, () => string> = {
+  overview: () => t("Resumen"),
+  transcript: () => t("Transcripción"),
+  resources: () => t("Recursos"),
+  notes: () => t("Notas"),
 };
 
 interface Props {
@@ -92,7 +93,7 @@ export default function LectureTabs({
             className={`tab-strip__tab ${tab === active ? "is-selected" : ""}`}
             onClick={() => setSelected(tab)}
           >
-            {TAB_LABELS[tab]}
+            {TAB_LABELS[tab]()}
             {counts[tab] > 0 && <span className="tab-strip__count">{counts[tab]}</span>}
           </button>
         ))}

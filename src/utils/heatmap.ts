@@ -1,9 +1,11 @@
+import { language, perLanguage, t, tn } from "../i18n";
 import type { StudyDay } from "../types";
 import type { DailyGoal } from "./dailyGoal";
 import { addDays, isoWeekKey, type DateKey } from "./localDate";
 
 const SECONDS_PER_MINUTE = 60;
 const DAYS_PER_WEEK = 7;
+const MS_PER_DAY = 86_400_000;
 /** A year of weeks, so the same week last year is still on the map. */
 export const HEATMAP_WEEKS = 53;
 
@@ -104,23 +106,32 @@ export function weeklySummary(log: StudyDay[], today: DateKey): WeeklySummary {
   };
 }
 
-const shortDate = new Intl.DateTimeFormat("es", { day: "numeric", month: "short", timeZone: "UTC" });
-const monthName = new Intl.DateTimeFormat("es", { month: "short", timeZone: "UTC" });
+const shortDate = perLanguage((language) => new Intl.DateTimeFormat(language, { day: "numeric", month: "short", timeZone: "UTC" }));
+const weekdayName = perLanguage((language) => new Intl.DateTimeFormat(language, { weekday: "short", timeZone: "UTC" }));
+const monthName = perLanguage((language) => new Intl.DateTimeFormat(language, { month: "short", timeZone: "UTC" }));
 
 const utcDate = (key: DateKey) => new Date(`${key}T00:00:00Z`);
 
 /** "3 dic: 42 min · 2 clases", or "3 dic: sin estudio". */
 export function dayLabel(day: HeatmapDay): string {
-  const date = shortDate.format(utcDate(day.date)).replace(".", "");
-  if (day.minutes === 0 && day.lectures === 0) return `${date}: sin estudio`;
-  const lectures = day.lectures === 1 ? "1 clase" : `${day.lectures} clases`;
-  return `${date}: ${day.minutes} min · ${lectures}`;
+  const date = shortDate().format(utcDate(day.date)).replace(".", "");
+  if (day.minutes === 0 && day.lectures === 0) return t("{date}: sin estudio", { date });
+  return `${date}: ${t("{m} min", { m: day.minutes })} · ${tn("{n} clases", day.lectures)}`;
+}
+
+/** "Lun", "Mar"… from Monday to Sunday. */
+export function weekdayNames(): string[] {
+  const monday = utcDate("2024-01-01");
+  return Array.from({ length: DAYS_PER_WEEK }, (_, day) => {
+    const name = weekdayName().format(monday.getTime() + day * MS_PER_DAY).replace(".", "");
+    return name[0].toLocaleUpperCase(language) + name.slice(1);
+  });
 }
 
 /** Month names over the weeks where a month begins: [week index, "dic"]. */
 export function monthStarts(weeks: HeatmapDay[][]): [number, string][] {
   return weeks.flatMap((week, index) => {
     const startsMonth = week.find((day) => day.date.endsWith("-01"));
-    return startsMonth ? [[index, monthName.format(utcDate(startsMonth.date)).replace(".", "")] as [number, string]] : [];
+    return startsMonth ? [[index, monthName().format(utcDate(startsMonth.date)).replace(".", "")] as [number, string]] : [];
   });
 }

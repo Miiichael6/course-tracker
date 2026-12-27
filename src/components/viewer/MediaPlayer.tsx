@@ -10,9 +10,11 @@ import { useSubtitleTracks } from "../../hooks/useSubtitleTracks";
 import { useNoiseSuppression } from "../../hooks/useNoiseSuppression";
 import { useVoiceBoost } from "../../hooks/useVoiceBoost";
 import { useVoiceChain } from "../../hooks/useVoiceChain";
+import { language } from "../../i18n";
 import type { Lecture } from "../../types";
 import { reachedCompletion, resumePosition } from "../../utils/playback";
 import { loadVolume, saveVolume } from "../../utils/preferences";
+import EndTime from "./EndTime";
 import NoteMarkers from "./NoteMarkers";
 import NoteOverlay, { type NoteOverlayProps } from "./NoteOverlay";
 import SeekControls from "./SeekControls";
@@ -22,8 +24,6 @@ import UnsupportedMedia from "./UnsupportedMedia";
 import VoiceSwitches from "./VoiceSwitches";
 import "@videojs/react/audio/skin.css";
 import "@videojs/react/video/skin.css";
-
-const PLAYER_LOCALE = "es";
 
 interface Props {
   lecture: Lecture;
@@ -136,7 +136,7 @@ export default function MediaPlayer({
   };
 
   return (
-    <I18nProvider locale={PLAYER_LOCALE}>
+    <I18nProvider locale={language}>
       {lecture.kind === "audio" ? (
         <div className="media-stage media-stage--audio" ref={setAudioStage}>
           <AudioPlayer>
@@ -144,6 +144,7 @@ export default function MediaPlayer({
               <Audio {...mediaProps} ref={setAudioElement} />
             </AudioSkin>
           </AudioPlayer>
+          <EndTime stage={audioStage} media={audioElement} />
           <VoiceSwitches stage={audioStage} />
         </div>
       ) : (
@@ -157,6 +158,7 @@ export default function MediaPlayer({
             </VideoSkin>
           </VideoPlayer>
           {note && <NoteMarkers stage={stage} media={videoElement} note={note.text} />}
+          <EndTime stage={stage} media={videoElement} />
           <VoiceSwitches stage={stage} />
           {theater && <TheaterButton stage={stage} active={theater.active} onToggle={theater.onToggle} />}
           {failed && <UnsupportedMedia lecture={lecture} />}

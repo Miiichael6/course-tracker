@@ -1,4 +1,5 @@
 import { useEffect, type CSSProperties } from "react";
+import { t } from "../i18n";
 import type { Milestone } from "../utils/milestones";
 import { prefersReducedMotion } from "../utils/motion";
 import Icon, { type IconName } from "./Icon";
@@ -17,22 +18,22 @@ const ICONS: Record<Milestone["kind"], IconName> = { course: "trophy", section: 
 function headline(milestone: Milestone): string {
   switch (milestone.kind) {
     case "course":
-      return milestone.percent === 100 ? "¡Curso terminado!" : `¡Ya llevas el ${milestone.percent} % del curso!`;
+      return milestone.percent === 100 ? t("¡Curso terminado!") : t("¡Ya llevas el {percent} % del curso!", { percent: milestone.percent });
     case "section":
-      return "¡Sección completada!";
+      return t("¡Sección completada!");
     case "goal":
-      return "¡Meta de hoy cumplida!";
+      return t("¡Meta de hoy cumplida!");
   }
 }
 
 function detail(milestone: Milestone): string {
   switch (milestone.kind) {
     case "course":
-      return milestone.percent === 100 ? "Lo terminaste de principio a fin." : "Sigue así, cada clase cuenta.";
+      return milestone.percent === 100 ? t("Lo terminaste de principio a fin.") : t("Sigue así, cada clase cuenta.");
     case "section":
       return milestone.title;
     case "goal":
-      return "Tu racha suma un día más.";
+      return t("Tu racha suma un día más.");
   }
 }
 
@@ -61,7 +62,7 @@ export default function Celebration({ milestone, onDone }: Props) {
         <strong>{headline(milestone)}</strong>
         <span>{detail(milestone)}</span>
       </span>
-      <button className="icon-button celebration__close" onClick={onDone} title="Cerrar">
+      <button className="icon-button celebration__close" onClick={onDone} title={t("Cerrar")}>
         <Icon name="close" size={14} />
       </button>
     </div>

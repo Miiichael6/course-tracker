@@ -9,6 +9,7 @@ import { findAccent, type AccentId } from "./accentPalette";
 import { sanitizeDailyGoal, type DailyGoal } from "./dailyGoal";
 import { findShadowStyle, type ShadowStyle } from "./shadowPattern";
 import { findWallpaper, type WallpaperId } from "./wallpapers";
+import type { TourId } from "./tour";
 import { findReadingFont, TEXT_THEMES, type ReadingFontId, type TextTheme } from "./readingStyle";
 
 export interface PlayerPreferences {
@@ -420,6 +421,25 @@ function saveSwitch(key: string, enabled: boolean): void {
   } catch {
     // Storage unavailable: the choice only lasts this session.
   }
+}
+
+const TOUR_KEYS: Record<TourId, string> = {
+  welcome: "pirate-course-tracker:tour-welcome-seen",
+  library: "pirate-course-tracker:tour-library-seen",
+};
+
+/** Whether the user already completed or skipped a guided tour (utils/tour.ts). */
+export function loadTourSeen(tour: TourId): boolean {
+  return loadSwitch(TOUR_KEYS[tour]);
+}
+
+export function saveTourSeen(tour: TourId): void {
+  saveSwitch(TOUR_KEYS[tour], true);
+}
+
+/** Leaves the tours as for a new user, to check them in development. */
+export function forgetToursSeen(): void {
+  Object.values(TOUR_KEYS).forEach((key) => saveSwitch(key, false));
 }
 
 const VOICE_BOOST_KEY = "pirate-course-tracker:voice-boost";

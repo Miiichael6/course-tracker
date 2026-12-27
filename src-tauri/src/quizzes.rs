@@ -4,6 +4,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{Map, Value};
 
+use crate::i18n;
 use crate::json_file;
 
 /// Quizzes of a course by lecture id. Their shape belongs to the frontend (utils/review/quiz.ts).
@@ -12,7 +13,7 @@ pub type Quizzes = Map<String, Value>;
 /// One file per course. Course ids are hexadecimal, so anything else can't name a file.
 fn file(dir: &Path, course_id: &str) -> Result<PathBuf, String> {
     if course_id.is_empty() || !course_id.chars().all(|c| c.is_ascii_hexdigit()) {
-        return Err("El identificador del curso no es válido".into());
+        return Err(i18n::t("El identificador del curso no es válido", &[]));
     }
     Ok(dir.join(format!("{course_id}.json")))
 }
@@ -20,9 +21,9 @@ fn file(dir: &Path, course_id: &str) -> Result<PathBuf, String> {
 /// An unreadable file is an error, not an empty list: saving over it would lose the quizzes.
 pub fn load(dir: &Path, course_id: &str) -> Result<Quizzes, String> {
     match fs::read_to_string(file(dir, course_id)?) {
-        Ok(json) => serde_json::from_str(&json).map_err(|e| format!("No se pudieron leer los quizzes guardados: {e}")),
+        Ok(json) => serde_json::from_str(&json).map_err(unreadable),
         Err(e) if e.kind() == ErrorKind::NotFound => Ok(Quizzes::new()),
-        Err(e) => Err(format!("No se pudieron leer los quizzes guardados: {e}")),
+        Err(e) => Err(unreadable(e)),
     }
 }
 
@@ -35,6 +36,10 @@ pub fn remove(dir: &Path, course_id: &str) -> Result<(), String> {
         Err(e) if e.kind() != ErrorKind::NotFound => Err(e.to_string()),
         _ => Ok(()),
     }
+}
+
+fn unreadable(error: impl std::fmt::Display) -> String {
+    i18n::t("No se pudieron leer los quizzes guardados: {error}", &[("error", &error.to_string())])
 }
 
 #[cfg(test)]

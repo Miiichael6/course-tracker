@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { t } from "../../i18n";
 import type { Lecture } from "../../types";
 import type { CourseQuizzes } from "../../utils/review/quiz";
 import { parseQuizReply, type ParsedReply } from "../../utils/review/quizReply";
@@ -36,18 +37,18 @@ export default function PasteReplyStep({ lectures, copied, onSave, onPlay }: Pro
 
   return (
     <section className="quiz-step">
-      <h3>2. Pega aquí la respuesta de Claude</h3>
+      <h3>{t("2. Pega aquí la respuesta de Claude")}</h3>
       <textarea
         className="review-textarea"
         rows={5}
         value={reply}
         onChange={(event) => setReply(event.target.value)}
-        placeholder="Pega la respuesta completa. La app encuentra el JSON y lo guarda en tu PC."
-        aria-label="Respuesta de Claude"
+        placeholder={t("Pega la respuesta completa. La app encuentra el JSON y lo guarda en tu PC.")}
+        aria-label={t("Respuesta de Claude")}
         spellCheck={false}
       />
       <button className="button" disabled={reply.trim() === ""} onClick={create}>
-        Crear quizzes
+        {t("Crear quizzes")}
       </button>
       <div aria-live="polite">
         {error && <p className="quiz-step__error">{error}</p>}
