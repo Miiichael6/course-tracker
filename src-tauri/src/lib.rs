@@ -1,3 +1,4 @@
+mod app_icon;
 mod background;
 mod cover;
 mod daily_goal;
@@ -14,6 +15,7 @@ mod study_log;
 mod tray;
 mod widget;
 mod widget_position;
+mod work_folder;
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -40,7 +42,7 @@ fn set_language(app: AppHandle, store: State<Store>, language: String) -> Result
 
 #[tauri::command]
 fn open_course(app: AppHandle, store: State<Store>, path: String) -> Result<Course, String> {
-    let mut course = scanner::scan(Path::new(&path))?;
+    let mut course = work_folder::scan_course_at(&store, &path)?;
     allow_files(&app, &path)?;
     store.touch_course(&course, cover::pick_video(&course))?;
     if let Some(title) = store.custom_title(&course.id) {
@@ -51,8 +53,8 @@ fn open_course(app: AppHandle, store: State<Store>, path: String) -> Result<Cour
 
 /// Reads a course's structure without opening it (the library's "Continuar" card needs its sections).
 #[tauri::command]
-fn scan_course(path: String) -> Result<Course, String> {
-    scanner::scan(Path::new(&path))
+fn scan_course(store: State<Store>, path: String) -> Result<Course, String> {
+    work_folder::scan_course_at(&store, &path)
 }
 
 /// Lets the webview stream videos/html/pdf/images from this folder through the asset protocol.
@@ -88,7 +90,7 @@ fn set_reading_background(app: AppHandle, source: String) -> Result<String, Stri
 #[tauri::command]
 fn get_library(app: AppHandle, store: State<Store>) -> Result<Vec<LibraryItem>, String> {
     for root in store.roots_without_cover_video() {
-        if let Ok(course) = scanner::scan(Path::new(&root)) {
+        if let Ok(course) = work_folder::scan_course_at(&store, &root) {
             store.set_cover_video(&course.id, cover::pick_video(&course))?;
         }
     }
@@ -318,6 +320,10 @@ pub fn run() {
             set_reading_background,
             set_course_favorite,
             set_course_title,
+            work_folder::get_work_folder,
+            work_folder::set_work_folder,
+            work_folder::get_folder_apps,
+            work_folder::open_folder_with,
             get_progress,
             save_progress,
             get_quizzes,

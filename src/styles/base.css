@@ -67,84 +67,6 @@ body {
   pointer-events: none;
 }
 
-/* Wallpaper chosen in the theme panel (hooks/useWallpaper.ts), fixed behind everything.
-   useWallpaper measures whether the image is light or dark where text sits on it
-   (data-wallpaper-tone), and what lies right on the image takes ink of the opposite tone instead of
-   the theme's: dark text on a light sky, light text on a night one, in either color scheme. */
-
-/* The theme's own colors, kept to restore them inside panels that open over the app bar. */
-:root {
-  --page-text: var(--text);
-  --page-muted: var(--muted);
-  --page-border: var(--border);
-  --page-edge: var(--edge);
-  --page-surface-alt: var(--surface-alt);
-}
-
-/* Until the tone is measured, and for dark images: light ink on a dark tint. */
-html[data-wallpaper] {
-  --wall-tint: 10 12 16;
-  --wall-ink: 243 245 248;
-}
-
-html[data-wallpaper-tone="light"] {
-  --wall-tint: 255 255 255;
-  --wall-ink: 17 21 28;
-}
-
-/* The veil takes the image's own tone, so it adds depth at the top without graying the colors. */
-html[data-wallpaper] body {
-  background:
-    linear-gradient(rgb(var(--wall-tint) / 0.22), rgb(var(--wall-tint) / 0) 60%) fixed,
-    var(--wallpaper) center / cover no-repeat fixed,
-    var(--bg);
-}
-
-html[data-wallpaper] :is(.appbar, .library__title, .library__tabs, .library__loading, .library__empty-filter) {
-  --text: rgb(var(--wall-ink));
-  --muted: rgb(var(--wall-ink) / 0.72);
-  --border: rgb(var(--wall-ink) / 0.24);
-  --surface-alt: rgb(var(--wall-ink) / 0.1);
-  --edge: rgb(var(--wall-ink) / 0.5);
-  color: var(--text);
-}
-
-/* The accent ink follows the theme, not the image, so the active tab is marked in the image's ink. */
-html[data-wallpaper] .library__tabs {
-  --accent-ink: rgb(var(--wall-ink));
-  --accent-mark: rgb(var(--wall-ink));
-}
-
-html[data-wallpaper] .accent-picker__toggle {
-  color: var(--text);
-}
-
-/* Ghost buttons on the bar let the image through. */
-html[data-wallpaper] .appbar__actions > .button--ghost:not(:hover) {
-  background: transparent;
-}
-
-html[data-wallpaper] :is(.library__title, .library__tabs) {
-  text-shadow: 0 1px 14px rgb(var(--wall-tint) / 0.45);
-}
-
-/* The app bar turns into tinted glass that lets the image through. */
-html[data-wallpaper] .appbar {
-  background: rgb(var(--wall-tint) / 0.28);
-  backdrop-filter: blur(20px) saturate(1.6);
-  border-bottom-color: rgb(var(--wall-ink) / 0.3);
-}
-
-/* Menus and panels that open from the bar are opaque: they go back to the theme's colors. */
-html[data-wallpaper] .appbar :is(.menu-list, .daily-goal__panel) {
-  --text: var(--page-text);
-  --muted: var(--page-muted);
-  --border: var(--page-border);
-  --edge: var(--page-edge);
-  --surface-alt: var(--page-surface-alt);
-  color: var(--text);
-}
-
 h1,
 h2,
 h3 {
@@ -187,11 +109,6 @@ button {
 
 .button:hover:not(:disabled) {
   background: var(--accent-hover);
-}
-
-/* The block appears under the button and it presses into it on click (motion.css). */
-.button:hover:not(:disabled) {
-  box-shadow: var(--shadow-small);
 }
 
 .button:disabled {
@@ -271,7 +188,7 @@ button {
 .tab-strip__count {
   min-width: 20px;
   padding: 1px 6px;
-  border-radius: var(--radius-small);
+  border-radius: var(--radius-pill);
   background: var(--surface-alt);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
@@ -411,6 +328,17 @@ button {
   height: 1px;
   margin: 4px 8px;
   background: var(--border);
+}
+
+.context-menu__image {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.menu-list .context-menu__check {
+  flex: none;
+  margin-left: auto;
 }
 
 .context-menu__footer {

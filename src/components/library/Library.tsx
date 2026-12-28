@@ -10,7 +10,6 @@ import { t } from "../../i18n";
 import type { LibraryItem, OpenOptions, RecentItem } from "../../types";
 import type { AccentId } from "../../utils/accentPalette";
 import type { ShadowStyle } from "../../utils/shadowPattern";
-import type { WallpaperId } from "../../utils/wallpapers";
 import { PICKABLE_IMAGE_EXTENSIONS } from "../../utils/fileKinds";
 import { arrangeLibrary, countFavorites, withFavorite } from "../../utils/library";
 import {
@@ -54,8 +53,6 @@ interface Props {
   onAccentChange: (accent: AccentId) => void;
   shadow: ShadowStyle;
   onShadowChange: (shadow: ShadowStyle) => void;
-  wallpaper: WallpaperId | null;
-  onWallpaperChange: (wallpaper: WallpaperId | null) => void;
 }
 
 export default function Library({
@@ -67,8 +64,6 @@ export default function Library({
   onAccentChange,
   shadow,
   onShadowChange,
-  wallpaper,
-  onWallpaperChange,
 }: Props) {
   const [savedItems, setItems] = useState<LibraryItem[] | null>(null);
   const [previewEmpty, setPreviewEmpty] = useState(false);
@@ -196,8 +191,6 @@ export default function Library({
             onAccentChange={onAccentChange}
             shadow={shadow}
             onShadowChange={onShadowChange}
-            wallpaper={wallpaper}
-            onWallpaperChange={onWallpaperChange}
           />
           <button
             className="accent-picker__toggle"

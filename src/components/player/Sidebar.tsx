@@ -12,6 +12,7 @@ import LectureContextMenu, { type LectureMenuTarget } from "./LectureContextMenu
 import SectionContextMenu, { type SectionMenuTarget } from "./SectionContextMenu";
 import SectionItem from "./SectionItem";
 import SubjectFilter from "./SubjectFilter";
+import WorkFolderBar from "./WorkFolderBar";
 import SubjectMenu, { type SubjectMenuTarget } from "./SubjectMenu";
 
 /** Space left under the current lecture when the list scrolls down to it. */
@@ -156,6 +157,8 @@ export default function Sidebar({
           <Icon name="close" size={16} />
         </button>
       </header>
+
+      <WorkFolderBar courseId={course.id} />
 
       <div className="sidebar__tools">
         <label className="sidebar__search">

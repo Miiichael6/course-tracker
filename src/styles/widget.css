@@ -5,22 +5,17 @@ html.is-widget body {
   overflow: hidden;
 }
 
-/* Room around the card for its shadow, inside the window. */
 .widget {
-  --widget-gap: 6px;
-
   position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 10px;
-  height: calc(100% - 2 * var(--widget-gap));
-  margin: var(--widget-gap);
+  height: 100%;
   padding: 12px 14px;
   border: 1px solid var(--edge);
   border-radius: var(--radius-card);
   background: var(--surface);
-  box-shadow: var(--shadow);
   color: var(--text);
   user-select: none;
   cursor: default;

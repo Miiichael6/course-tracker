@@ -2,12 +2,14 @@ import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import type {
   BackgroundSettings,
   Course,
+  FolderApp,
   GoalSummary,
   LibraryItem,
   Progress,
   RecentItem,
   RecentLecture,
   StudyDay,
+  WorkFolder,
 } from "./types";
 import type { Language } from "./i18n";
 import type { DailyGoal } from "./utils/dailyGoal";
@@ -31,6 +33,12 @@ export const api = {
   setCourseFavorite: (id: string, favorite: boolean) => invoke<void>("set_course_favorite", { id, favorite }),
   /** Null goes back to the folder's name. */
   setCourseTitle: (id: string, title: string | null) => invoke<void>("set_course_title", { id, title }),
+  getWorkFolder: (id: string) => invoke<WorkFolder | null>("get_work_folder", { id }),
+  /** Null forgets the link; the folder itself is never touched. */
+  setWorkFolder: (id: string, folder: string | null) => invoke<void>("set_work_folder", { id, folder }),
+  /** The code editors and the terminal installed on this computer, then the `added` programs that still exist. */
+  getFolderApps: (added: string[]) => invoke<FolderApp[]>("get_folder_apps", { added }),
+  openFolderWith: (app: string, folder: string) => invoke<void>("open_folder_with", { app, folder }),
   getProgress: (id: string) => invoke<Progress>("get_progress", { id }),
   saveProgress: (id: string, progress: Progress) => invoke<void>("save_progress", { id, progress }),
   getQuizzes: (id: string) => invoke<CourseQuizzes>("get_quizzes", { id }),

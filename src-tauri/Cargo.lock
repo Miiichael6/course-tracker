@@ -2628,8 +2628,10 @@ dependencies = [
 name = "pirate-course-tracker"
 version = "0.1.0"
 dependencies = [
+ "base64 0.23.1",
  "chrono",
  "percent-encoding",
+ "png",
  "serde",
  "serde_json",
  "tauri",
@@ -2640,6 +2642,7 @@ dependencies = [
  "tauri-plugin-opener",
  "tauri-plugin-single-instance",
  "windows",
+ "windows-registry",
 ]
 
 [[package]]

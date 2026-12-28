@@ -8,7 +8,6 @@ import { DEFAULT_SIDEBAR_WIDTH } from "./sidebarWidth";
 import { findAccent, type AccentId } from "./accentPalette";
 import { sanitizeDailyGoal, type DailyGoal } from "./dailyGoal";
 import { findShadowStyle, type ShadowStyle } from "./shadowPattern";
-import { findWallpaper, type WallpaperId } from "./wallpapers";
 import type { TourId } from "./tour";
 import { findReadingFont, TEXT_THEMES, type ReadingFontId, type TextTheme } from "./readingStyle";
 
@@ -208,26 +207,6 @@ export function saveShadowStyle(style: ShadowStyle): void {
     localStorage.setItem(SHADOW_KEY, style);
   } catch {
     // Storage unavailable: the shadow only lasts this session.
-  }
-}
-
-const WALLPAPER_KEY = "pirate-course-tracker:wallpaper";
-
-/** Wallpaper the user chose for the app, or null for none (also when an unknown one is stored). */
-export function loadWallpaper(): WallpaperId | null {
-  try {
-    return findWallpaper(localStorage.getItem(WALLPAPER_KEY))?.id ?? null;
-  } catch {
-    return null;
-  }
-}
-
-export function saveWallpaper(wallpaper: WallpaperId | null): void {
-  try {
-    if (wallpaper) localStorage.setItem(WALLPAPER_KEY, wallpaper);
-    else localStorage.removeItem(WALLPAPER_KEY);
-  } catch {
-    // Storage unavailable: the wallpaper only lasts this session.
   }
 }
 
@@ -505,5 +484,45 @@ export function saveSubjectFilter(courseId: string, subjects: string[]): void {
     else localStorage.removeItem(key);
   } catch {
     // Storage unavailable: the filter only lasts this session.
+  }
+}
+
+const FOLDER_APPS_KEY = "pirate-course-tracker:folder-apps";
+
+/** Programs the user added to the work folder's "Abrir con", by path. */
+export function loadFolderApps(): string[] {
+  try {
+    const stored = JSON.parse(localStorage.getItem(FOLDER_APPS_KEY) ?? "null");
+    return Array.isArray(stored) ? stored.filter((path) => typeof path === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveFolderApps(paths: string[]): void {
+  try {
+    localStorage.setItem(FOLDER_APPS_KEY, JSON.stringify(paths));
+  } catch {
+    // Storage unavailable: the program only opens the folder this time.
+  }
+}
+
+const DEFAULT_FOLDER_APP_KEY = "pirate-course-tracker:default-folder-app";
+
+/** The program that opens the work folder of every course, by path; null until the user chooses one. */
+export function loadDefaultFolderApp(): string | null {
+  try {
+    return localStorage.getItem(DEFAULT_FOLDER_APP_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function saveDefaultFolderApp(path: string | null): void {
+  try {
+    if (path === null) localStorage.removeItem(DEFAULT_FOLDER_APP_KEY);
+    else localStorage.setItem(DEFAULT_FOLDER_APP_KEY, path);
+  } catch {
+    // Storage unavailable: it is only remembered while the course is open.
   }
 }

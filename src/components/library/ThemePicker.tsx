@@ -6,7 +6,6 @@ import { t } from "../../i18n";
 import { ACCENT_COLORS, type AccentColor, type AccentId } from "../../utils/accentPalette";
 import type { ColorScheme } from "../../utils/preferences";
 import { SHADOW_STYLES, shadowVariables, type ShadowStyle } from "../../utils/shadowPattern";
-import { WALLPAPERS, type WallpaperId } from "../../utils/wallpapers";
 import Icon from "../Icon";
 
 interface Props {
@@ -14,8 +13,6 @@ interface Props {
   onAccentChange: (accent: AccentId) => void;
   shadow: ShadowStyle;
   onShadowChange: (shadow: ShadowStyle) => void;
-  wallpaper: WallpaperId | null;
-  onWallpaperChange: (wallpaper: WallpaperId | null) => void;
 }
 
 const SCHEMES: { value: ColorScheme; label: () => string }[] = [
@@ -32,17 +29,10 @@ const swatchTones = (color: AccentColor) =>
   ({ "--swatch-light": color.light.accent, "--swatch-dark": color.dark.accent }) as CSSProperties;
 
 /**
- * Button in the library bar that opens the theme panel: light or dark mode, the accent color, the
- * shadows and the wallpaper of the whole interface. It stays open while choosing, so the options can be tried one after another.
+ * Button in the library bar that opens the theme panel: light or dark mode, the accent color and the
+ * shadows of the whole interface. It stays open while choosing, so the options can be tried one after another.
  */
-export default function ThemePicker({
-  accent,
-  onAccentChange,
-  shadow,
-  onShadowChange,
-  wallpaper,
-  onWallpaperChange,
-}: Props) {
+export default function ThemePicker({ accent, onAccentChange, shadow, onShadowChange }: Props) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const [scheme, setScheme] = useColorScheme();
@@ -57,7 +47,7 @@ export default function ThemePicker({
         onClick={() => setOpen(!open)}
         aria-expanded={open}
         aria-haspopup="dialog"
-        title={t("Tema: modo claro u oscuro, color, sombra y fondo")}
+        title={t("Tema: modo claro u oscuro, color y sombra")}
       >
         <Icon name="palette" size={16} />
       </button>
@@ -126,33 +116,6 @@ export default function ThemePicker({
                 </span>
                 {style.label()}
               </button>
-            ))}
-          </div>
-
-          <p className="accent-picker__heading" id="theme-wallpaper-heading">
-            {t("Fondo")}
-          </p>
-          <div className="wallpaper-grid" role="radiogroup" aria-labelledby="theme-wallpaper-heading">
-            <button
-              className="wallpaper-grid__tile wallpaper-grid__tile--none"
-              role="radio"
-              aria-checked={wallpaper === null}
-              onClick={() => onWallpaperChange(null)}
-              title={t("Sin fondo")}
-            >
-              <span>{t("Ninguno")}</span>
-            </button>
-            {WALLPAPERS.map((item) => (
-              <button
-                key={item.id}
-                className="wallpaper-grid__tile"
-                role="radio"
-                aria-checked={item.id === wallpaper}
-                aria-label={item.label()}
-                title={item.label()}
-                style={{ backgroundImage: `url("${item.src}")` }}
-                onClick={() => onWallpaperChange(item.id)}
-              />
             ))}
           </div>
         </div>

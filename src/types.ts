@@ -44,6 +44,20 @@ export interface Course {
   totalLectures: number;
 }
 
+/** The folder where the user practices and takes notes for a course. */
+export interface WorkFolder {
+  path: string;
+  exists: boolean;
+}
+
+/** A program that can open the work folder. */
+export interface FolderApp {
+  name: string;
+  path: string;
+  /** Its own icon, as a data URL. */
+  icon: string | null;
+}
+
 export interface Progress {
   completed: string[];
   positions: Record<string, number>;

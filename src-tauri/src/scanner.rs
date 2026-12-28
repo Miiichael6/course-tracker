@@ -101,15 +101,18 @@ pub fn course_id(root: &Path) -> String {
     format!("{hash:016x}")
 }
 
-pub fn scan(root: &Path) -> Result<Course, String> {
+/// Reads the course in `root`. The user's work folder, when it is inside the course, isn't part of it.
+pub fn scan(root: &Path, work_folder: Option<&Path>) -> Result<Course, String> {
     if !root.is_dir() {
         return Err(i18n::t("No es una carpeta: {path}", &[("path", &root.to_string_lossy())]));
     }
 
+    let skip = work_folder.filter(|folder| *folder != root && folder.starts_with(root) && !has_videos(folder));
+
     // Skip wrapper folders like "Curso/Curso/<secciones>".
     let mut base = root.to_path_buf();
     loop {
-        let (dirs, files) = list_dir(&base)?;
+        let (dirs, files) = list_dir(&base, skip)?;
         let has_lectures = files.iter().any(|f| matches!(classify(f), FileClass::Lecture(_)));
         if !has_lectures && dirs.len() == 1 {
             base = dirs[0].clone();
@@ -118,7 +121,7 @@ pub fn scan(root: &Path) -> Result<Course, String> {
         }
     }
 
-    let (dirs, root_files) = list_dir(&base)?;
+    let (dirs, root_files) = list_dir(&base, skip)?;
     let mut sections = Vec::new();
     let mut counter = 0usize;
 
@@ -127,7 +130,7 @@ pub fn scan(root: &Path) -> Result<Course, String> {
     }
     for dir in dirs {
         let mut files = Vec::new();
-        walk(&dir, &mut files)?;
+        walk(&dir, skip, &mut files)?;
         files.sort_by(|a, b| natural_cmp(&rel(&dir, a), &rel(&dir, b)));
         let title = clean_title(&file_name(&dir));
         if let Some(section) = build_section(title, rel(root, &dir), files, root, &mut counter) {
@@ -303,7 +306,17 @@ fn to_resource(path: &Path) -> Resource {
     }
 }
 
-fn list_dir(dir: &Path) -> Result<(Vec<PathBuf>, Vec<PathBuf>), String> {
+/// Whether a folder holds course videos: linking one as the work folder must not hide its lectures.
+/// ".ts" doesn't count, since in a work folder it is TypeScript.
+fn has_videos(dir: &Path) -> bool {
+    let mut files = Vec::new();
+    // An unreadable folder has nothing to show anyway.
+    let _ = walk(dir, None, &mut files);
+    files.iter().any(|f| ext_of(f) != "ts" && matches!(classify(f), FileClass::Lecture(LectureKind::Video)))
+}
+
+/// The folders (without `skip`) and files directly inside `dir`, in natural order.
+fn list_dir(dir: &Path, skip: Option<&Path>) -> Result<(Vec<PathBuf>, Vec<PathBuf>), String> {
     let mut dirs = Vec::new();
     let mut files = Vec::new();
     let entries = fs::read_dir(dir).map_err(|e| {
@@ -311,7 +324,7 @@ fn list_dir(dir: &Path) -> Result<(Vec<PathBuf>, Vec<PathBuf>), String> {
     })?;
     for entry in entries.flatten() {
         let path = entry.path();
-        if file_name(&path).starts_with('.') {
+        if file_name(&path).starts_with('.') || skip == Some(path.as_path()) {
             continue;
         }
         if path.is_dir() {
@@ -325,11 +338,11 @@ fn list_dir(dir: &Path) -> Result<(Vec<PathBuf>, Vec<PathBuf>), String> {
     Ok((dirs, files))
 }
 
-fn walk(dir: &Path, out: &mut Vec<PathBuf>) -> Result<(), String> {
-    let (dirs, files) = list_dir(dir)?;
+fn walk(dir: &Path, skip: Option<&Path>, out: &mut Vec<PathBuf>) -> Result<(), String> {
+    let (dirs, files) = list_dir(dir, skip)?;
     out.extend(files);
     for d in dirs {
-        walk(&d, out)?;
+        walk(&d, skip, out)?;
     }
     Ok(())
 }
@@ -420,6 +433,23 @@ mod tests {
     }
 
     #[test]
+    fn the_work_folder_is_not_a_section_unless_it_has_videos() {
+        let dir = std::env::temp_dir().join(format!("pct-scan-work-{}", std::process::id()));
+        let (section, extra, work) = (dir.join("01 Intro"), dir.join("02 Hooks"), dir.join("practica"));
+        for folder in [&section, &extra, &work] {
+            fs::create_dir_all(folder).unwrap();
+        }
+        for file in [section.join("001 Hola.mp4"), extra.join("002 Hooks.mp4"), work.join("app.ts"), work.join("README.md")] {
+            fs::write(file, "x").unwrap();
+        }
+        let total = |folder: Option<&Path>| scan(&dir, folder).unwrap().total_lectures;
+        let (unlinked, linked, with_videos, whole_course) = (total(None), total(Some(&work)), total(Some(&extra)), total(Some(&dir)));
+        fs::remove_dir_all(&dir).ok();
+
+        assert_eq!((unlinked, linked, with_videos, whole_course), (4, 2, 4, 4));
+    }
+
+    #[test]
     fn transcripts_attach_to_their_video() {
         let dir = std::env::temp_dir().join(format!("pct-scan-{}", std::process::id()));
         let section = dir.join("01 Intro");
@@ -427,7 +457,7 @@ mod tests {
         for name in ["001 Hola.mp4", "001 Hola.txt", "002 Notas.txt", "003 Video.mp4", "003 Video.es.txt"] {
             fs::write(section.join(name), "x").unwrap();
         }
-        let course = scan(&dir).unwrap();
+        let course = scan(&dir, None).unwrap();
         fs::remove_dir_all(&dir).ok();
 
         let lectures = &course.sections[0].lectures;
@@ -449,7 +479,7 @@ mod tests {
         for name in ["001 Intro.mp4", "002 Lineal.mp4", "Transcriptions/001 Intro.txt", "Transcriptions/002 Lineal.txt"] {
             fs::write(section.join(name), "x").unwrap();
         }
-        let course = scan(&dir).unwrap();
+        let course = scan(&dir, None).unwrap();
         fs::remove_dir_all(&dir).ok();
 
         let lectures = &course.sections[0].lectures;
@@ -469,7 +499,7 @@ mod tests {
         fs::write(section.join("001 Hola.txt"), "1\r\n00:00:01,000 --> 00:00:03,500\r\nHola a todos\r\n").unwrap();
         fs::write(section.join("002 Video.mp4"), "x").unwrap();
         fs::write(section.join("002 Video.txt"), "Hola a todos, hoy veremos --> flechas en el texto.").unwrap();
-        let course = scan(&dir).unwrap();
+        let course = scan(&dir, None).unwrap();
         fs::remove_dir_all(&dir).ok();
 
         let lectures = &course.sections[0].lectures;

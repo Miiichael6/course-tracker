@@ -1,19 +1,3 @@
-/* No solid blocks under buttons and chips while a course is open, so that nothing competes with the video.
-   Only a chip being dragged keeps one (--shadow-hover). On the root because menus and dialogs are
-   portaled out of .course-player. */
-:root:has(.course-player) {
-  --shadow-small: none;
-}
-
-:root:has(.course-player) .review-chip:not([data-dragging]) {
-  box-shadow: none;
-}
-
-/* With no block to press into, buttons only sink a little. */
-:root:has(.course-player) .button:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
 .course-player {
   /* Set from the saved width; the clamp also keeps it fitting when the window shrinks. */
   --sidebar-width: 380px;
@@ -125,7 +109,7 @@
 .course-player__viewer--video {
   height: min(calc(70vh - 16px), calc(56.25vw - 16px));
   margin: 8px 8px 0;
-  border-radius: var(--radius);
+  border-radius: var(--radius-card);
   overflow: hidden;
 }
 
@@ -197,8 +181,8 @@
   width: 40px;
   height: 40px;
   padding: 0;
-  border: 1px solid rgb(255 255 255 / 0.35);
-  border-radius: var(--radius);
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 50%;
   background: rgb(17 17 17 / 0.85);
   color: var(--chrome-text);
   font: inherit;
@@ -292,8 +276,8 @@
   width: 40px;
   height: 40px;
   padding: 0;
-  border: 1px solid rgb(255 255 255 / 0.35);
-  border-radius: var(--radius);
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 50%;
   background: rgb(17 17 17 / 0.85);
   color: var(--chrome-text);
   cursor: pointer;
@@ -636,7 +620,7 @@
   min-width: 104px;
   margin-inline: 32px;
   padding: 18px 22px;
-  border-radius: var(--radius);
+  border-radius: var(--radius-pill);
   background-color: color-mix(in oklab, var(--media-backdrop) 35%, transparent);
   backdrop-filter: var(--media-backdrop-filter-indicator);
   justify-items: center;
@@ -846,11 +830,11 @@
   --media-accent-color: var(--accent);
   --media-accent-text-color: var(--on-accent);
   --media-border-radius: 0;
-  --media-control-radius: var(--radius-small);
-  --media-controls-radius: var(--radius);
-  --media-popup-radius: var(--radius);
+  --media-control-radius: var(--radius-pill);
+  --media-controls-radius: var(--radius-pill);
+  --media-popup-radius: var(--radius-card);
   --media-menu-item-radius: var(--radius-small);
-  --media-dialog-radius: var(--radius);
+  --media-dialog-radius: var(--radius-panel);
   --media-border-color: transparent;
   --media-font-family: var(--font);
   width: 100%;
@@ -907,7 +891,7 @@
 }
 
 .media-stage--audio .media-skin {
-  --media-border-radius: var(--radius);
+  --media-border-radius: var(--radius-card);
 }
 
 .unsupported-media,
@@ -1111,7 +1095,7 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  border-left: 1px solid var(--edge);
+  border-left: 1px solid var(--border);
   background: var(--surface);
 }
 
@@ -1125,6 +1109,115 @@
 .sidebar__header h2 {
   margin-right: auto;
   font-size: 16px;
+}
+
+/* The user's own folder for the course (WorkFolderBar.tsx) */
+.work-folder {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  margin: 0 16px 12px;
+  padding-right: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.work-folder--empty {
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-style: dashed;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.work-folder--empty:hover {
+  border-color: var(--accent-ink);
+  color: var(--text);
+}
+
+.work-folder__open {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 6px 12px;
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.work-folder__open:hover {
+  background: var(--surface-alt);
+}
+
+.work-folder__open > svg {
+  flex: none;
+}
+
+.work-folder__text {
+  display: grid;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.work-folder__text > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.work-folder__text small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.work-folder__with {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 8px;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.work-folder__with:hover,
+.work-folder__with[aria-expanded="true"] {
+  color: var(--accent-ink);
+}
+
+.work-folder__app img {
+  width: 20px;
+  height: 20px;
+}
+
+/* Next to the program's icon, as one button with it. */
+.work-folder .work-folder__change {
+  width: 18px;
+  margin-left: -4px;
+}
+
+.work-folder--missing {
+  border-style: dashed;
+}
+
+.work-folder__error {
+  margin: 0 16px 12px;
 }
 
 .sidebar__tools {
@@ -1407,7 +1500,7 @@
 .filter-chip {
   padding: 3px 10px;
   border: 1px solid var(--edge);
-  border-radius: var(--radius-small);
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--muted);
   font: inherit;
@@ -1446,7 +1539,7 @@
   flex: 1;
   overflow-x: hidden;
   overflow-y: auto;
-  border-top: 1px solid var(--edge);
+  border-top: 1px solid var(--border);
 }
 
 .sidebar__empty {
@@ -1521,7 +1614,9 @@
   display: flex;
   align-items: flex-start;
   gap: 4px;
-  padding-left: 16px;
+  margin: 2px 8px;
+  padding-left: 8px;
+  border-radius: var(--radius);
 }
 
 .lecture-row:hover {
@@ -1580,6 +1675,7 @@
   content: "";
   position: absolute;
   inset: 0;
+  border-radius: var(--radius);
 }
 
 /* One line, whole in its tooltip. Above that cover, so the tooltip answers to the text alone and not to the whole row. */
@@ -1628,7 +1724,7 @@
   flex-direction: column;
   align-items: flex-end;
   gap: 4px;
-  padding: 8px 12px 8px 0;
+  padding: 8px 8px 8px 0;
 }
 
 .lecture-row__actions .lecture-row__quiz {
@@ -1700,9 +1796,9 @@
   cursor: pointer;
   overflow: hidden;
   max-width: 18ch;
-  padding: 0 6px;
-  border: 1px solid var(--edge);
-  border-radius: var(--radius-small);
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
   color: var(--text);
   font-size: 11px;
   font-weight: 600;
@@ -2454,11 +2550,11 @@ button.note-time:focus-visible {
   background: var(--surface);
   text-align: left;
   cursor: pointer;
-  transition: transform var(--duration-base) var(--ease-out);
+  transition: background var(--duration-fast);
 }
 
 .notes-tab__item:hover .note-card {
-  transform: translate(2px, -2px);
+  background: var(--surface-alt);
 }
 
 .note-card--current {

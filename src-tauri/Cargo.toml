@@ -31,7 +31,20 @@ chrono = { version = "0.4", default-features = false, features = ["clock", "std"
 
 # Rounded corners for the undecorated window on Windows 11 (same version Tauri already uses).
 [target.'cfg(windows)'.dependencies]
-windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Graphics_Dwm"] }
+windows = { version = "0.62", features = [
+  "Win32_Foundation",
+  "Win32_Graphics_Dwm",
+  "Win32_Graphics_Gdi",
+  "Win32_Storage_FileSystem",
+  "Win32_System_Com",
+  "Win32_UI_Shell",
+  "Win32_UI_Shell_Common",
+  "Win32_UI_WindowsAndMessaging",
+] }
+windows-registry = "0.6"
+# The icons of the programs in "Abrir con" (same versions Tauri already uses).
+base64 = "0.23"
+png = "0.18"
 
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration

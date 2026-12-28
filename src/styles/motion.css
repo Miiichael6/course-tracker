@@ -556,14 +556,12 @@
 .daily-goal__toggle,
 .stepper__button,
 .lecture-row__ring {
-  transition-property: background, border-color, color, box-shadow, transform;
+  transition-property: background, border-color, color, transform;
   transition-duration: var(--duration-fast);
 }
 
-/* Buttons with a block press down onto it. */
 .button:active:not(:disabled) {
-  box-shadow: 0 0 0 var(--block);
-  transform: translate(-3px, 3px);
+  transform: translateY(1px);
 }
 
 .icon-button:active:not(:disabled),
@@ -640,8 +638,6 @@
   }
 
   .course-card:hover,
-  .recent-list li:hover .recent-row:not(:disabled),
-  .notes-tab__item:hover .note-card,
   .button:active:not(:disabled),
   .daily-goal__toggle:hover .progress-ring {
     transform: none;

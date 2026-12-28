@@ -20,8 +20,7 @@ export default function StudyMapDialog({ log, goal, today, onClose }: Props) {
   const boxRef = useRef<HTMLDivElement>(null);
   useDismiss(true, boxRef, onClose);
 
-  // Portaled to <body>: the app bar's backdrop-filter (with a wallpaper) would
-  // otherwise become the containing block of this fixed backdrop and clip it.
+  // Portaled to <body>, so nothing around the button that opens it can clip this fixed backdrop.
   return createPortal(
     <div className="modal-backdrop">
       <div className="study-map-dialog" role="dialog" aria-modal="true" aria-labelledby="study-map-title" ref={boxRef}>

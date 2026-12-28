@@ -8,7 +8,6 @@ import { useAccentColor } from "./hooks/useAccentColor";
 import { useFolderDrop } from "./hooks/useFolderDrop";
 import { useAppEvent } from "./hooks/useAppEvent";
 import { useShadowStyle } from "./hooks/useShadowStyle";
-import { useWallpaper } from "./hooks/useWallpaper";
 import type { Course, OpenOptions } from "./types";
 
 function pauseAllMedia() {
@@ -22,7 +21,6 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [accent, setAccent] = useAccentColor();
   const [shadow, setShadow] = useShadowStyle(accent);
-  const [wallpaper, setWallpaper] = useWallpaper();
 
   const openCourse = useCallback(async (path: string, options: OpenOptions = {}) => {
     setOpening(true);
@@ -44,7 +42,7 @@ export default function App() {
 
   return (
     <>
-      {!course && !wallpaper && <DotField />}
+      {!course && <DotField />}
       {course ? (
         <CoursePlayer key={course.id} course={course} options={openOptions} onBack={() => setCourse(null)} />
       ) : (
@@ -57,8 +55,6 @@ export default function App() {
           onAccentChange={setAccent}
           shadow={shadow}
           onShadowChange={setShadow}
-          wallpaper={wallpaper}
-          onWallpaperChange={setWallpaper}
         />
       )}
       {dragging && <DropOverlay />}

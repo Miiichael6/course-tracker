@@ -433,39 +433,6 @@
   width: 20px;
 }
 
-.wallpaper-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  padding: 4px 10px 0;
-}
-
-.menu-list .wallpaper-grid__tile {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 16 / 10;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface-alt) center / cover no-repeat;
-  color: var(--muted);
-  font-size: 11px;
-}
-
-.menu-list .wallpaper-grid__tile:hover {
-  border-color: var(--muted);
-  background-color: var(--surface-alt);
-}
-
-.menu-list .wallpaper-grid__tile[aria-checked="true"] {
-  border-color: var(--accent-ink);
-  box-shadow: 0 0 0 2px var(--accent);
-}
-
-.menu-list .wallpaper-grid__tile--none {
-  border-style: dashed;
-}
-
 .accent-picker__menu svg {
   margin-left: auto;
   color: var(--accent-ink);
@@ -832,7 +799,7 @@
 .chip__count {
   min-width: 18px;
   padding: 0 5px;
-  border-radius: var(--radius-small);
+  border-radius: var(--radius-pill);
   font-variant-numeric: tabular-nums;
   background: var(--surface-alt);
   font-size: 12px;
@@ -1145,12 +1112,12 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: transform var(--duration-base) var(--ease-out);
+  transition: background var(--duration-fast), border-color var(--duration-fast);
 }
 
-/* Hovered through its list item, which stays put: the row lifting can't drop its own hover. */
 .recent-list li:hover .recent-row:not(:disabled) {
-  transform: translate(2px, -2px);
+  border-color: var(--lit-edge);
+  background: var(--surface-alt);
 }
 
 .recent-row:disabled {

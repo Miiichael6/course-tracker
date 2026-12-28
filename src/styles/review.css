@@ -335,11 +335,11 @@
   background: transparent;
   text-align: left;
   cursor: pointer;
-  transition: background var(--duration-fast), border-color var(--duration-fast), box-shadow var(--duration-fast);
+  transition: background var(--duration-fast), border-color var(--duration-fast);
 }
 
 .review-option:hover:not(:disabled, .is-selected) {
-  box-shadow: var(--shadow-small);
+  border-color: var(--accent-ink);
 }
 
 /* Round picks one, square picks several. */
@@ -386,7 +386,6 @@
   border: 1px solid var(--edge);
   border-radius: var(--radius);
   background: var(--surface);
-  box-shadow: -2px 2px 0 var(--block);
   font-size: 14px;
   line-height: 1.35;
   text-align: left;
@@ -401,7 +400,7 @@
 
 :is(.review-chip, .review-row)[data-dragging] {
   z-index: 5;
-  box-shadow: var(--shadow-hover);
+  box-shadow: var(--shadow-drag);
   cursor: grabbing;
 }
 

@@ -49,6 +49,9 @@ pub struct LibraryEntry {
     pub cover_image: Option<String>,
     #[serde(default)]
     pub favorite: bool,
+    /// Folder where the user keeps their own notes and practice for this course, anywhere on disk.
+    #[serde(default)]
+    pub work_folder: Option<String>,
 }
 
 impl LibraryEntry {
@@ -166,6 +169,7 @@ impl Store {
                 cover_video,
                 cover_image: None,
                 favorite: false,
+                work_folder: None,
             }),
         }
         forget_reclassified(&mut data, course);
@@ -219,6 +223,15 @@ impl Store {
     /// The user's own name for a course, if it has one.
     pub fn custom_title(&self, id: &str) -> Option<String> {
         self.data.lock().unwrap().library.iter().find(|e| e.id == id)?.custom_title.clone()
+    }
+
+    /// Links the course to the user's own folder; None only forgets the link.
+    pub fn set_work_folder(&self, id: &str, folder: Option<String>) -> Result<(), String> {
+        self.update_entry(id, |e| e.work_folder = folder)
+    }
+
+    pub fn work_folder(&self, id: &str) -> Option<PathBuf> {
+        self.data.lock().unwrap().library.iter().find(|e| e.id == id)?.work_folder.as_ref().map(PathBuf::from)
     }
 
     fn update_entry(&self, id: &str, change: impl FnOnce(&mut LibraryEntry)) -> Result<(), String> {
@@ -380,6 +393,7 @@ mod tests {
             cover_video: None,
             cover_image: None,
             favorite: false,
+            work_folder: None,
         }
     }
 
@@ -401,6 +415,17 @@ mod tests {
         assert!(is_favorite(&Store::load(path.clone()), "fav"));
         store.set_favorite("fav", false).unwrap();
         assert!(!is_favorite(&store, "fav"));
+        let _ = fs::remove_file(path);
+    }
+
+    #[test]
+    fn remembers_and_forgets_the_work_folder() {
+        let (store, path) = store_with("work");
+        assert_eq!(store.work_folder("work"), None);
+        store.set_work_folder("work", Some("D:/practicas/react".into())).unwrap();
+        assert_eq!(Store::load(path.clone()).work_folder("work"), Some(PathBuf::from("D:/practicas/react")));
+        store.set_work_folder("work", None).unwrap();
+        assert_eq!(store.work_folder("work"), None);
         let _ = fs::remove_file(path);
     }
 

@@ -25,6 +25,10 @@ export type ContextMenuItem =
       title?: string;
       /** Color slot of a subject, shown as a dot instead of the icon. */
       dot?: number;
+      /** Picture shown instead of the icon, such as the one of a program. */
+      image?: string | null;
+      /** Marks the option in use. */
+      checked?: boolean;
       /** Turns red when pointed at: it removes something. */
       danger?: boolean;
     }
@@ -147,13 +151,21 @@ export default function ContextMenu({ at, label, items, footer, onClose }: Props
               className={item.danger ? "is-danger" : undefined}
               disabled={item.disabled || !item.onSelect}
               title={item.title}
+              aria-current={item.checked || undefined}
               onClick={() => {
                 onClose();
                 item.onSelect?.();
               }}
             >
-              {item.dot === undefined ? <Icon name={item.icon} size={14} /> : <SubjectDot color={item.dot} />}
+              {item.image ? (
+                <img className="context-menu__image" src={item.image} alt="" />
+              ) : item.dot === undefined ? (
+                <Icon name={item.icon} size={14} />
+              ) : (
+                <SubjectDot color={item.dot} />
+              )}
               <span>{item.label}</span>
+              {item.checked && <Icon name="check" size={14} className="context-menu__check" />}
             </button>
           </li>
         ),

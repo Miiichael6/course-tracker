@@ -1,7 +1,7 @@
 import { t } from "../i18n";
 import { findAccent, type AccentId } from "./accentPalette";
 
-/** Shadows the user can choose for cards, panels and dialogs. The first one is the default. */
+/** Shadows the user can choose for the library's course cards and "continue" panel. The first one is the default. */
 export const SHADOW_STYLES = [
   { id: "mixed", label: () => t("Mixta"), title: () => t("Puntos en lo pequeño y rayas en los paneles grandes") },
   { id: "dots", label: () => t("Puntos"), title: () => t("Puntos en todas las sombras") },
@@ -23,7 +23,7 @@ const SMALL_OFFSET = 6;
 const BIG_OFFSET = 8;
 
 /** Corners of the boxes that cast each shadow, in px: `--radius-card` and `--radius-panel` in tokens.css. */
-const BOX_RADII = { small: 12, big: 16 };
+const BOX_RADII = { small: 14, big: 18 };
 
 const PAGE = { light: "#f4f4f4", dark: "#0a0a0a" };
 /** How much of the accent tints the page color behind the texture. */

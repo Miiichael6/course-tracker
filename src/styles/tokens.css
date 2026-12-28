@@ -7,7 +7,7 @@
   --text: #111111;
   --muted: #5a5a5a;
   --border: #d2d2d2;
-  /* Ink outline of cards, panels and buttons, and the solid block they cast; --border is the quiet line inside them. */
+  /* Ink outline of cards, panels and buttons, and the solid block under what is dragged; --border is the quiet line inside them. */
   --edge: #111111;
   --block: #111111;
 
@@ -37,16 +37,16 @@
 
   /* --radius is for buttons, fields and boxes inside others; --radius-small, for chips and boxes under
      ~28 px. Cards, rows, menus and toasts take --radius-card, and the large panels and dialogs
-     --radius-panel: the textured shadows are drawn with those two (shadowPattern.ts). */
-  --radius: 8px;
-  --radius-small: 5px;
-  --radius-card: 12px;
-  --radius-panel: 16px;
-  /* Everything is cast down and to the left. Solid offset blocks, never blurred, under small things. Cards,
-     panels and dialogs cast the shadow the user chose instead (hatch.css). */
-  --shadow-small: -3px 3px 0 var(--block);
-  --shadow: -4px 4px 0 var(--block);
-  --shadow-hover: -6px 6px 0 var(--block);
+     --radius-panel: the textured shadows are drawn with those two (shadowPattern.ts). Tags and filters
+     are pills, and what floats over the video is round. */
+  --radius: 10px;
+  --radius-small: 6px;
+  --radius-card: 14px;
+  --radius-panel: 18px;
+  --radius-pill: 999px;
+  /* Only what is being dragged casts this solid block. The library's course cards and its "continue" panel
+     cast the shadow the user chose (hatch.css); nothing else has one. */
+  --shadow-drag: -6px 6px 0 var(--block);
 
   /* Outline of what is lit, and the background dots' color and light (DotField.tsx). */
   --lit-edge: var(--edge);
@@ -102,7 +102,7 @@
   }
 }
 
-/* "Ninguna" in the theme panel also clears the solid blocks. */
+/* "Ninguna" in the theme panel also clears the block under what is dragged. */
 :root[data-shadow="none"] {
   --block: transparent;
 }
