@@ -107,15 +107,24 @@
 }
 
 .course-player__viewer--video {
-  height: min(calc(70vh - 16px), calc(56.25vw - 16px));
-  margin: 8px 8px 0;
+  /* The box takes the video's shape, as wide as fits, so there are no black bars around it. */
+  --video-max-height: calc(70vh - 16px);
+  width: min(calc(100% - 16px), calc(var(--video-max-height) * 16 / 9));
+  height: auto;
+  aspect-ratio: 16 / 9;
+  margin: 8px auto 0;
   border-radius: var(--radius-card);
   overflow: hidden;
 }
 
+/* Without the sidebar there is width to spare: a taller video uses it. */
+.course-player--wide .course-player__viewer--video {
+  --video-max-height: calc(80vh - 16px);
+}
+
 /*
- * Theater mode, as on YouTube: the video spans the full width at 75% of the window height, with the
- * toolbar and tabs below it; the whole page scrolls. The sidebar is hidden (its content floats over
+ * Theater mode, as on YouTube: the video spans the full width, up to 75% of the window height (less
+ * in a narrow window, where the video itself is shorter), with the toolbar and tabs below it; the whole page scrolls. The sidebar is hidden (its content floats over
  * the video instead, see .theater-panel). Only CSS changes, so the player
  * isn't remounted and playback carries on. The content column is unwrapped (display: contents) so
  * its children sit in the page grid:
@@ -124,7 +133,8 @@
 .course-player--theater {
   overflow-x: hidden;
   overflow-y: auto;
-  grid-template-rows: auto auto auto auto 1fr;
+  /* max-content: the video hides its overflow, so an auto row may shrink below it and the toolbar overlaps. */
+  grid-template-rows: auto auto max-content auto 1fr;
   background: var(--surface);
 }
 
@@ -150,7 +160,8 @@
 .course-player--theater .course-player__viewer--theater {
   grid-column: 1 / -1;
   grid-row: 3;
-  height: 75vh;
+  width: 100%;
+  max-height: 75vh;
   margin: 0;
   border-radius: 0;
 }
@@ -216,7 +227,7 @@
 
 .theater-panel__window {
   /* Leaves room for the player's control bar at the bottom. */
-  height: calc(75vh - 12px - 48px - 72px);
+  height: calc(min(75vh, 56.25vw) - 12px - 48px - 72px);
   width: min(520px, calc(100vw - 24px));
   overflow: hidden;
   border: 1px solid var(--edge);
