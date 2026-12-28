@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { fileUrl } from "../api";
+import { mediaUrl } from "../api";
 import type { Progress } from "../types";
 import { nextLectureWithoutDuration, type LectureEntry } from "../utils/course";
 
@@ -22,7 +22,7 @@ function probeDuration(path: string): { result: Promise<number | null>; cancel: 
     media.onloadedmetadata = () => resolve(Number.isFinite(media.duration) ? media.duration : null);
     media.onerror = () => resolve(null);
     media.preload = "metadata";
-    media.src = fileUrl(path);
+    media.src = mediaUrl(path);
   }).finally(release);
 
   return { result, cancel: release };

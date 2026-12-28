@@ -4,6 +4,7 @@ mod daily_goal;
 mod history;
 mod i18n;
 mod json_file;
+mod media_protocol;
 mod quizzes;
 mod reminder;
 mod reminder_service;
@@ -272,6 +273,8 @@ fn create_main_window(app: &tauri::App) -> tauri::Result<WebviewWindow> {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .manage(media_protocol::MediaIndex::default())
+        .register_asynchronous_uri_scheme_protocol(media_protocol::SCHEME, media_protocol::handle)
         // First, so a second launch (Start menu, a click on the reminder) shows the running app instead.
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| tray::show_main_window(app)))
         .plugin(tauri_plugin_opener::init())

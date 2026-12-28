@@ -60,5 +60,20 @@ const ASSET_BASE = convertFileSrc("");
  * encoded separately so relative links inside local html files keep resolving.
  */
 export function fileUrl(path: string): string {
-  return ASSET_BASE + path.replace(/\\/g, "/").split("/").map(encodeURIComponent).join("/");
+  return ASSET_BASE + encodePath(path);
+}
+
+const MEDIA_BASE = convertFileSrc("", "media");
+const MP4_FILE = /\.(mp4|m4v|mov|m4a)$/i;
+
+/**
+ * URL to play or capture a video or audio file. MP4 files go through the app's own protocol, which
+ * makes slow-to-open ones load at once (src-tauri/src/media_protocol.rs).
+ */
+export function mediaUrl(path: string): string {
+  return MP4_FILE.test(path) ? MEDIA_BASE + encodePath(path) : fileUrl(path);
+}
+
+function encodePath(path: string): string {
+  return path.replace(/\\/g, "/").split("/").map(encodeURIComponent).join("/");
 }

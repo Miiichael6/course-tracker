@@ -2,7 +2,7 @@ import { Audio, AudioPlayer, AudioSkin } from "@videojs/react/audio";
 import { I18nProvider } from "@videojs/react/i18n";
 import { Video, VideoPlayer, VideoSkin } from "@videojs/react/video";
 import { useEffect, useRef, useState } from "react";
-import { fileUrl } from "../../api";
+import { mediaUrl } from "../../api";
 import { clearActiveMedia, setActiveMedia } from "../../hooks/useActiveMedia";
 import { useFullscreenMotion } from "../../hooks/useFullscreenMotion";
 import { isHoldingSpeed } from "../../hooks/useHoldSpeed";
@@ -86,7 +86,7 @@ export default function MediaPlayer({
   useVoiceChain(media, { voiceBoost: voiceBoost.enabled, noiseSuppression: noiseSuppression.active });
 
   const mediaProps = {
-    src: fileUrl(lecture.path),
+    src: mediaUrl(lecture.path),
     // Web Audio ("Voz clara", "Quitar ruido") only hears media loaded with CORS; without it the audio goes silent.
     crossOrigin: "anonymous" as const,
     preload: "metadata" as const,

@@ -1,4 +1,4 @@
-import { fileUrl } from "../api";
+import { mediaUrl } from "../api";
 import { THUMBNAIL_WIDTH, thumbnailCaptureTime, thumbnailSize } from "../utils/thumbnail";
 
 const CAPTURE_TIMEOUT_MS = 15_000;
@@ -45,7 +45,7 @@ export function captureThumbnail(
     video.crossOrigin = "anonymous";
     video.muted = true;
     video.preload = "auto";
-    video.src = fileUrl(path);
+    video.src = mediaUrl(path);
   }).finally(release);
 
   return { result, cancel: release };

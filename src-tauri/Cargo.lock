@@ -2629,6 +2629,7 @@ name = "pirate-course-tracker"
 version = "0.1.0"
 dependencies = [
  "chrono",
+ "percent-encoding",
  "serde",
  "serde_json",
  "tauri",
