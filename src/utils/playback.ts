@@ -23,6 +23,16 @@ export function seekTarget(position: number, seconds: number, duration: number, 
   return Math.min(Math.max(0, position + seconds), limit);
 }
 
+/** Seconds a held key moves in a second, for each second of its single jump: the arrows go at 50 s/s. */
+const HELD_RATE = 10;
+/** A held key takes this long to reach its full speed. */
+const HELD_RAMP_MS = 300;
+
+/** Seconds a key that jumps `step` moves in a frame of `frameMs`, `heldMs` after it started to move. */
+export function heldAdvance(step: number, heldMs: number, frameMs: number): number {
+  return step * HELD_RATE * Math.min(1, heldMs / HELD_RAMP_MS) * (frameMs / 1000);
+}
+
 /** The jump shown on the seek bar: jumps in a row the same way add up. */
 export interface SeekJump {
   total: number;

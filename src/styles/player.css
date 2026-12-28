@@ -549,6 +549,30 @@
 /* While the video catches up with a jump, the bar already shows where it is going (useSeekSteps). */
 .media-stage[data-seek-target] .media-time-slider {
   --media-slider-fill: var(--seek-target) !important;
+  transition: --media-slider-fill 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* A held key already moves the bar on every frame: easing it too would make it lag and pulse. */
+.media-stage[data-seek-held] .media-time-slider {
+  transition: none;
+}
+
+.media-stage[data-seek-held] .media-buffering-indicator {
+  visibility: hidden;
+}
+
+/* The times next to the bar say where it is going too, in place of the player's text. */
+.media-stage[data-seek-target] .video-time-slider-group time[data-seek-text] {
+  position: relative;
+  color: transparent;
+}
+
+.media-stage[data-seek-target] .video-time-slider-group time[data-seek-text]::after {
+  content: attr(data-seek-text);
+  position: absolute;
+  inset: 0;
+  color: var(--media-foreground, #fff);
+  white-space: nowrap;
 }
 
 /* Seconds jumped, over the seek bar's thumb (SeekControls): grows out of the thumb, as on YouTube. */

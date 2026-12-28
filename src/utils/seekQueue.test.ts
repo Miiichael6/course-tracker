@@ -43,6 +43,23 @@ test("mientras el video busca solo se guarda el último destino", () => {
   assert.deepEqual(targets, [5, 10, 15, 20, null]);
 });
 
+test("con la tecla mantenida el destino no se suelta aunque el video lo alcance", () => {
+  const { media, targets, queue } = setup();
+  queue.hold();
+  queue.goTo(5);
+  media.finish();
+  assert.deepEqual(targets, [5]);
+  queue.goTo(6);
+  queue.goTo(7);
+  media.finish();
+  assert.deepEqual(media.seeks, [5, 6]);
+
+  queue.release();
+  assert.deepEqual(media.seeks, [5, 6, 7]);
+  media.finish();
+  assert.deepEqual(targets, [5, 6, 7, null]);
+});
+
 test("un clic en la barra descarta el salto pendiente", () => {
   const { media, targets, queue } = setup();
   queue.goTo(5);

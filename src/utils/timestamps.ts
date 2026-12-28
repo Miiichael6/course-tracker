@@ -27,6 +27,16 @@ export function formatTimestamp(totalSeconds: number): string {
   return hours > 0 ? `${hours}:${String(minutes).padStart(2, "0")}:${seconds}` : `${String(minutes).padStart(2, "0")}:${seconds}`;
 }
 
+/** As the player writes its times: with the digits that `duration` needs, so the width never changes. */
+export function formatPlayerTime(seconds: number, duration: number): string {
+  const whole = Math.max(0, Math.floor(seconds));
+  const twoDigits = (value: number) => String(value).padStart(2, "0");
+  const minutes = Math.floor((whole % 3600) / 60);
+  const rest = twoDigits(whole % 60);
+  if (duration >= 3600) return `${Math.floor(whole / 3600)}:${twoDigits(minutes)}:${rest}`;
+  return `${duration >= 600 ? twoDigits(minutes) : minutes}:${rest}`;
+}
+
 /** Markdown signs that only style words, dropped from a moment's text. */
 function plainLine(line: string): string {
   return line

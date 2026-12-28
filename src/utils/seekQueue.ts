@@ -18,6 +18,8 @@ export class SeekQueue {
   private target: number | null = null;
   /** The last place the video was sent to on the way to the target. */
   private sent: number | null = null;
+  /** A key is held: the target keeps moving, so reaching it is not the end of the jump. */
+  private held = false;
   private readonly media: SeekableMedia;
   private readonly onTarget: (target: number | null) => void;
 
@@ -40,6 +42,17 @@ export class SeekQueue {
     if (this.sent === null || !this.media.seeking) this.send(seconds);
   }
 
+  /** While held, the target stays even if the video catches up with it, and only `goTo` starts seeks. */
+  hold(): void {
+    this.held = true;
+  }
+
+  release(): void {
+    if (!this.held) return;
+    this.held = false;
+    this.settle();
+  }
+
   destroy(): void {
     this.media.removeEventListener("seeking", this.onSeeking);
     this.media.removeEventListener("seeked", this.onSeeked);
@@ -58,10 +71,15 @@ export class SeekQueue {
   };
 
   private readonly onSeeked = () => {
+    // The next step of a held key comes a frame later, which leaves time to paint this picture.
+    if (!this.held) this.settle();
+  };
+
+  private settle(): void {
     if (this.target === null || this.media.seeking) return;
     if (this.target === this.sent) this.clear();
     else this.send(this.target);
-  };
+  }
 
   private readonly clear = () => {
     if (this.target === null) return;

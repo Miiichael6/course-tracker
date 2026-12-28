@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addSeekStep, endsAt, IDLE_SEEK, seekLabel, seekTarget, steadyEnd } from "./playback.ts";
+import { addSeekStep, endsAt, heldAdvance, IDLE_SEEK, seekLabel, seekTarget, steadyEnd } from "./playback.ts";
 
 test("los saltos no se salen del video", () => {
   assert.equal(seekTarget(20, 5, 100), 25);
@@ -50,4 +50,11 @@ test("la hora de término ignora el temblor del reloj, pero no una pausa larga",
   assert.equal(steadyEnd(60_000, 62_000), 62_000);
   assert.equal(steadyEnd(null, 62_000), 62_000);
   assert.equal(steadyEnd(60_000, null), null);
+});
+
+test("una tecla mantenida acelera hasta su velocidad y ya no pasa de ella", () => {
+  assert.equal(heldAdvance(5, 0, 20), 0);
+  assert.equal(heldAdvance(5, 150, 20), 0.5);
+  assert.equal(heldAdvance(5, 300, 20), 1);
+  assert.equal(heldAdvance(-5, 5000, 20), -1);
 });
